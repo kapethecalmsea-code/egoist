@@ -4,14 +4,15 @@ import { useRouter } from 'next/navigation';
 import type { Settings } from '@/lib/settings';
 import type { Order } from '@/lib/orders';
 import { SIZES, type Size } from '@/lib/products';
+import Alerts from './Alerts';
 
 type Giveaway = { limit: number; codes: { code: string; slot: number; claimedAt: string; redeemed: { orderId: string; at: string } | null }[] };
-type Props = { initial: Settings; giveaway: Giveaway; orders: Order[]; ordersOpen: boolean };
+type Props = { initial: Settings; giveaway: Giveaway; orders: Order[]; ordersOpen: boolean; alertKey: string; alertDevices: number };
 
 const naira = (n: number) => '₦' + n.toLocaleString('en-NG');
 const when = (iso: string) => new Date(iso).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
 
-export default function AdminPanel({ initial, giveaway, orders, ordersOpen }: Props) {
+export default function AdminPanel({ initial, giveaway, orders, ordersOpen, alertKey, alertDevices }: Props) {
   const router = useRouter();
   const [s, setS] = useState<Settings>(initial);
   const [stock, setStock] = useState<Record<Size, string>>(() => Object.fromEntries(SIZES.map(z => [z, initial.stock[z] === null ? '' : String(initial.stock[z])])) as Record<Size, string>);
@@ -57,6 +58,8 @@ export default function AdminPanel({ initial, giveaway, orders, ordersOpen }: Pr
         <div><span>Giveaway</span><b>{giveaway.codes.length} of {giveaway.limit} claimed · {used} used</b></div>
         <div><span>Orders so far</span><b>{orders.length}</b></div>
       </section>
+
+      <Alerts publicKey={alertKey} devices={alertDevices} />
 
       <form onSubmit={save}>
         <section className="card">

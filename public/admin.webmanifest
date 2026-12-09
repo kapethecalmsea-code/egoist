@@ -1,0 +1,15 @@
+{
+  "name": "Egoist Owner",
+  "short_name": "Egoist",
+  "description": "Egoist store owner page: orders, stock, giveaway, alerts.",
+  "id": "/admin",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

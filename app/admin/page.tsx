@@ -3,12 +3,18 @@ import { adminEnabled, isAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { overview } from '@/lib/giveaway';
 import { listOrders, ordersOpen } from '@/lib/orders';
+import { deviceCount, publicKey } from '@/lib/push';
 import AdminPanel from './AdminPanel';
 import Login from './Login';
 import './admin.css';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Owner · Egoist', robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: 'Owner · Egoist',
+  robots: { index: false, follow: false },
+  manifest: '/admin.webmanifest',
+  appleWebApp: { capable: true, title: 'Egoist', statusBarStyle: 'black' },
+};
 
 export default async function AdminPage() {
   if (!adminEnabled()) {
@@ -21,6 +27,6 @@ export default async function AdminPage() {
   }
   if (!(await isAdmin())) return <main className="admin narrow"><Login /></main>;
 
-  const [settings, giveaway, orders] = await Promise.all([getSettings(), overview(), listOrders()]);
-  return <AdminPanel initial={settings} giveaway={giveaway} orders={orders} ordersOpen={ordersOpen()} />;
+  const [settings, giveaway, orders, devices] = await Promise.all([getSettings(), overview(), listOrders(), deviceCount()]);
+  return <AdminPanel initial={settings} giveaway={giveaway} orders={orders} ordersOpen={ordersOpen()} alertKey={publicKey()} alertDevices={devices} />;
 }

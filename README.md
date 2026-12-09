@@ -11,6 +11,7 @@ The Egoist Drop 01 store. Next.js (App Router, TypeScript) on Vercel.
 | `lib/markup.ts`, `lib/store-css.ts` | Storefront markup and styles. |
 | `/admin` | Owner page (password: `ADMIN_PASSWORD`). Stock per size, size guide, contact links, returns policy, giveaway codes, orders. |
 | `/returns` | Returns policy (only exists once a policy is saved). |
+| `/api/admin/alerts`, `public/sw.js`, `public/admin.webmanifest` | Phone alerts. Save `/admin` to the home screen, tap **Turn on order alerts**, and the phone pings for every new order and every giveaway find. Standard web push: no extra app, no cost. On iPhone this needs iOS 16.4+ and the page added to the home screen first. |
 | `/api/giveaway/claim` | Issues giveaway codes: at most `GIVEAWAY_LIMIT` ever, one per connection, each usable once. |
 | `/api/orders` | Places an order. **Off** until `ORDERS_OPEN=true`. Checks prices and stock on the server and redeems a giveaway code (one tee free, delivery still paid). |
 | `lib/storage.ts` | JSON storage: private Vercel Blob store on Vercel, `./.data` files locally. |
@@ -23,6 +24,7 @@ The Egoist Drop 01 store. Next.js (App Router, TypeScript) on Vercel.
 | `GIVEAWAY_LIMIT` | Most free tees the giveaway can give out (set to 2). |
 | `ORDERS_OPEN` | `false` until checkout is built. |
 | `GIVEAWAY_SALT` | Private salt for hashing connections (already set on Vercel). |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Keys for phone alerts (already set on Vercel). Generate new ones with `npx web-push generate-vapid-keys`. |
 | `ORDER_WEBHOOK_URL` | Optional. Gets a JSON POST for every new order. |
 | `BLOB_READ_WRITE_TOKEN` | Set automatically by the connected Blob store `egoist-data`. |
 

@@ -50,3 +50,9 @@ html, body { margin: 0; background: #000; color: #efe9e1; }
 .admin .orders p { margin: 4px 0; }
 .admin .login { display: grid; gap: 10px; }
 .admin .login label { color: var(--ash); font-size: 12px; margin-top: 12px; }
+
+.admin .steps { margin: 0 0 12px; padding-left: 20px; font-size: 13px; display: grid; gap: 6px; }
+.admin .steps b { color: var(--gold); font-weight: 500; }
+.admin .row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.admin .tip { margin: 12px 0 0; }
+.admin .card .ok { margin: 10px 0 0; font-size: 12px; min-height: 0; }

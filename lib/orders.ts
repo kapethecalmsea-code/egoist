@@ -4,6 +4,7 @@ import { listPaths, readJSON, writeJSON } from './storage';
 import { PRODUCTS, SIZES, type Size } from './products';
 import { getSettings } from './settings';
 import { check, redeem } from './giveaway';
+import { alertOwner } from './push';
 
 // Orders are built but switched off until checkout (Flutterwave) is ready: set ORDERS_OPEN=true to turn them on.
 export const ordersOpen = () => process.env.ORDERS_OPEN === 'true';
@@ -79,6 +80,11 @@ export async function placeOrder(body: unknown): Promise<{ ok: true; order: Orde
 
 /** Optional alert: point ORDER_WEBHOOK_URL at anything that accepts a JSON POST (Slack, Discord, Make, Zapier…). */
 async function notify(order: Order) {
+  await alertOwner({
+    title: `New order · ₦${order.total.toLocaleString('en-NG')}`,
+    body: `${order.lines.map(l => `${l.name} (${l.size})`).join(', ')} · ${order.customer.name}, ${order.customer.phone}`,
+    url: '/admin', tag: order.id,
+  });
   const url = process.env.ORDER_WEBHOOK_URL;
   if (!url) return;
   const text = `New Egoist order ${order.id}: ${order.lines.map(l => `${l.name} (${l.size})`).join(', ')} for ₦${order.total.toLocaleString('en-NG')} from ${order.customer.name}, ${order.customer.phone}`;

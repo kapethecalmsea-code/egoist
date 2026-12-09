@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 import { createJSON, readJSON, writeJSON, listPaths } from './storage';
+import { alertOwner } from './push';
 
 // Hidden giveaway: double-tap the header crest. Codes come only from here.
 // - At most GIVEAWAY_LIMIT codes ever (default 2). Each is a numbered slot that can be created once.
@@ -38,6 +39,7 @@ export async function claim(ipHash: string): Promise<ClaimResult> {
     const rec: CodeRecord = { code: newCode(), slot, claimedAt: new Date().toISOString() };
     if (await createJSON(`giveaway/slots/${slot}.json`, rec)) {
       await writeJSON(`giveaway/codes/${rec.code}.json`, rec);
+      await alertOwner({ title: 'Giveaway found', body: `Someone found free tee ${slot} of ${LIMIT}. Code ${rec.code}.`, url: '/admin', tag: rec.code });
       return { status: 'won', code: rec.code, claimedAt: rec.claimedAt };
     }
   }
