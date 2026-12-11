@@ -4,6 +4,10 @@ import { getSettings } from '@/lib/settings';
 import { overview } from '@/lib/giveaway';
 import { listOrders, ordersOpen } from '@/lib/orders';
 import { deviceCount, publicKey } from '@/lib/push';
+import { paymentsMode } from '@/lib/flutterwave';
+import { shippingMode } from '@/lib/shipbubble';
+import { emailReady } from '@/lib/email';
+import { DEFAULT_DELIVERY, DEFAULT_PRIVACY, DEFAULT_RETURNS } from '@/lib/policies';
 import AdminPanel from './AdminPanel';
 import Login from './Login';
 import './admin.css';
@@ -28,5 +32,6 @@ export default async function AdminPage() {
   if (!(await isAdmin())) return <main className="admin narrow"><Login /></main>;
 
   const [settings, giveaway, orders, devices] = await Promise.all([getSettings(), overview(), listOrders(), deviceCount()]);
-  return <AdminPanel initial={settings} giveaway={giveaway} orders={orders} ordersOpen={ordersOpen()} alertKey={publicKey()} alertDevices={devices} />;
+  return <AdminPanel initial={settings} giveaway={giveaway} orders={orders} ordersOpen={ordersOpen()} alertKey={publicKey()} alertDevices={devices}
+    modes={{ payments: paymentsMode(), shipping: shippingMode(), email: emailReady() }} defaults={{ returns: DEFAULT_RETURNS, delivery: DEFAULT_DELIVERY, privacy: DEFAULT_PRIVACY }} />;
 }

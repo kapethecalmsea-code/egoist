@@ -56,3 +56,23 @@ html, body { margin: 0; background: #000; color: #efe9e1; }
 .admin .row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .admin .tip { margin: 12px 0 0; }
 .admin .card .ok { margin: 10px 0 0; font-size: 12px; min-height: 0; }
+
+.admin .parcel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 460px) { .admin .parcel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.admin .stack { display: grid; gap: 4px; }
+.admin .small { font-size: 11px; }
+.admin .orders-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.admin .orders-head h2 { margin: 0; }
+.admin .orders-head .unit { margin: 0; }
+.admin .order { border-top: 1px solid var(--line); padding: 12px 0 4px; font-size: 12px; }
+.admin .order header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.admin .order header b { color: #efe9e1; font-weight: 500; }
+.admin .order p { margin: 4px 0; }
+.admin .order a:not(.link) { color: #efe9e1; }
+.admin .badge { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; border: 1px solid var(--line); color: var(--ash); white-space: nowrap; }
+.admin .s-paid .badge { background: var(--gold); border-color: var(--gold); color: #000; }
+.admin .s-booked .badge { color: var(--gold); border-color: var(--gold); }
+.admin .s-delivered .badge { color: #efe9e1; }
+.admin .flag { color: #ff8a7a; }
+.admin .order .row-btns { margin-top: 8px; }
+.admin .order .btn { min-height: 44px; }

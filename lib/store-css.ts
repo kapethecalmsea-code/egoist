@@ -398,4 +398,7 @@ footer .links a:hover, footer .links a:focus-visible { color: var(--gold); }
 /* the music button sits bottom-left; keep it out of the way while the prize screen or the bag is open */
 .sound { transition: opacity .3s; }
 body.won .sound, body:has(.bag.open) .sound { opacity: 0; pointer-events: none; }
+
+/* checkout link in the bag (when orders are open) */
+.bag a.btn.checkout { display: block; text-align: center; text-decoration: none; }
 `;

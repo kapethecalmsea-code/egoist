@@ -6,6 +6,7 @@ import { MARKUP } from '@/lib/markup';
 import { STORE_CSS } from '@/lib/store-css';
 import { getSettings, guideFilled, whatsappLink, type Settings } from '@/lib/settings';
 import { SIZES } from '@/lib/products';
+import { ordersOpen } from '@/lib/orders';
 
 export const revalidate = 300;
 
@@ -38,7 +39,9 @@ function footer(s: Settings) {
     instagram && `<a href="https://instagram.com/${esc(instagram)}" rel="noopener" target="_blank">Instagram</a>`,
     whatsapp && `<a href="${esc(whatsappLink(whatsapp))}" rel="noopener" target="_blank">WhatsApp</a>`,
     email && `<a href="mailto:${esc(email)}">${esc(email)}</a>`,
-    s.returnsPolicy && `<a href="/returns">Returns</a>`,
+    `<a href="/delivery">Delivery</a>`,
+    `<a href="/returns">Returns</a>`,
+    `<a href="/privacy">Privacy</a>`,
   ].filter(Boolean);
   return `<footer class="wrap">
     <span>Egoist © ${new Date().getFullYear()} · Lagos</span>
@@ -83,6 +86,10 @@ export async function GET() {
   let body = MARKUP.replace('{{SIZES}}', sizes(settings)).replace('{{FOOTER}}', footer(settings));
   if (SIZES.every(z => settings.stock[z] === 0)) {
     body = body.replace('<button class="btn add" type="button">Add to bag</button>', '<button class="btn add" type="button" disabled>Sold out</button>');
+  }
+  if (ordersOpen()) {
+    body = body.replace('<button class="btn" type="button" disabled>Checkout</button>', '<a class="btn checkout" href="/checkout">Checkout</a>')
+      .replace('<span class="note">Checkout opens soon.</span>', '<span class="note">Delivery options and payment on the next page.</span>');
   }
   const html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n${head()}\n<style>\n${STORE_CSS}\n</style>\n</head>\n<body>\n${body}\n<script src="/egoist.js" defer></script>\n</body>\n</html>\n`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });

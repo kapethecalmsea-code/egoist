@@ -12,7 +12,7 @@ export async function PUT(req: Request) {
   try {
     const settings = await saveSettings(body);
     revalidatePath('/');          // the store shows the change on the next visit
-    revalidatePath('/returns');
+    for (const path of ['/returns', '/delivery', '/privacy', '/checkout']) revalidatePath(path);
     return NextResponse.json({ ok: true, settings });
   } catch (e) {
     console.error('settings save failed', e);

@@ -5,16 +5,22 @@ import type { Settings } from '@/lib/settings';
 import type { Order } from '@/lib/orders';
 import { SIZES, type Size } from '@/lib/products';
 import Alerts from './Alerts';
+import DeliverySetup from './DeliverySetup';
+import Orders from './Orders';
 
 type Giveaway = { limit: number; codes: { code: string; slot: number; claimedAt: string; redeemed: { orderId: string; at: string } | null }[] };
-type Props = { initial: Settings; giveaway: Giveaway; orders: Order[]; ordersOpen: boolean; alertKey: string; alertDevices: number };
+type Modes = { payments: string; shipping: string; email: boolean };
+type Defaults = { returns: string; delivery: string; privacy: string };
+type Props = { initial: Settings; giveaway: Giveaway; orders: Order[]; ordersOpen: boolean; alertKey: string; alertDevices: number; modes: Modes; defaults: Defaults };
 
-const naira = (n: number) => '₦' + n.toLocaleString('en-NG');
+const MODE: Record<string, string> = { off: 'Not set up', mock: 'Mock (local test)', test: 'Test mode', live: 'Live' };
+
 const when = (iso: string) => new Date(iso).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
 
-export default function AdminPanel({ initial, giveaway, orders, ordersOpen, alertKey, alertDevices }: Props) {
+export default function AdminPanel({ initial, giveaway, orders, ordersOpen, alertKey, alertDevices, modes, defaults }: Props) {
   const router = useRouter();
-  const [s, setS] = useState<Settings>(initial);
+  const withDrafts = (x: Settings): Settings => ({ ...x, returnsPolicy: x.returnsPolicy || defaults.returns, policies: { delivery: x.policies.delivery || defaults.delivery, privacy: x.policies.privacy || defaults.privacy } });
+  const [s, setS] = useState<Settings>(() => withDrafts(initial));
   const [stock, setStock] = useState<Record<Size, string>>(() => Object.fromEntries(SIZES.map(z => [z, initial.stock[z] === null ? '' : String(initial.stock[z])])) as Record<Size, string>);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,12 +32,14 @@ export default function AdminPanel({ initial, giveaway, orders, ordersOpen, aler
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setMsg(null);
-    const body = { ...s, stock: Object.fromEntries(SIZES.map(z => [z, stock[z].trim() === '' ? null : Number(stock[z])])) };
+    const draft = (v: string, d: string) => (v.trim() === d.trim() ? '' : v);
+    const body = { ...s, returnsPolicy: draft(s.returnsPolicy, defaults.returns), policies: { delivery: draft(s.policies.delivery, defaults.delivery), privacy: draft(s.policies.privacy, defaults.privacy) },
+      stock: Object.fromEntries(SIZES.map(z => [z, stock[z].trim() === '' ? null : Number(stock[z])])) };
     const r = await fetch('/api/admin/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
     const j = await r?.json().catch(() => null);
     setBusy(false);
     if (!r?.ok) return setMsg({ ok: false, text: j?.error || 'Could not save. Check your connection.' });
-    setS(j.settings);
+    setS(withDrafts(j.settings));
     setStock(Object.fromEntries(SIZES.map(z => [z, j.settings.stock[z] === null ? '' : String(j.settings.stock[z])])) as Record<Size, string>);
     setMsg({ ok: true, text: 'Saved. The store shows it on the next visit.' });
   }
@@ -56,10 +64,16 @@ export default function AdminPanel({ initial, giveaway, orders, ordersOpen, aler
       <section className="status" aria-label="Status">
         <div><span>Orders</span><b className={ordersOpen ? 'on' : ''}>{ordersOpen ? 'Open' : 'Off until checkout'}</b></div>
         <div><span>Giveaway</span><b>{giveaway.codes.length} of {giveaway.limit} claimed · {used} used</b></div>
-        <div><span>Orders so far</span><b>{orders.length}</b></div>
+        <div><span>Payments</span><b className={modes.payments === 'live' ? 'on' : ''}>{MODE[modes.payments]}</b></div>
+        <div><span>Delivery</span><b className={modes.shipping === 'live' ? 'on' : ''}>{MODE[modes.shipping]}</b></div>
+        <div><span>Order emails</span><b>{modes.email ? 'On' : 'Not set up'}</b></div>
       </section>
 
+      <Orders initial={orders} ordersOpen={ordersOpen} />
+
       <Alerts publicKey={alertKey} devices={alertDevices} />
+
+      <DeliverySetup initial={initial.shipping.sender} mode={modes.shipping} />
 
       <form onSubmit={save}>
         <section className="card">
@@ -99,6 +113,18 @@ export default function AdminPanel({ initial, giveaway, orders, ordersOpen, aler
         </section>
 
         <section className="card">
+          <h2>Parcel</h2>
+          <p className="muted">One packed tee, used to get delivery prices. Each extra tee in an order adds 2 cm to the height. Check these against your real mailer bag.</p>
+          <div className="parcel">
+            {([['weightKg', 'Weight (kg)'], ['length', 'Length (cm)'], ['width', 'Width (cm)'], ['height', 'Height (cm)']] as const).map(([k, label]) => (
+              <label key={k} className="field">{label}
+                <input inputMode="decimal" value={String(s.shipping.parcel[k])} onChange={e => { const v = e.target.value.replace(/[^\d.]/g, '').slice(0, 6); setS(p => ({ ...p, shipping: { ...p.shipping, parcel: { ...p.shipping.parcel, [k]: v as unknown as number } } })); }} />
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className="card">
           <h2>Contact</h2>
           <p className="muted">Each one shows as a link in the store footer once filled in.</p>
           <label className="field">Instagram handle<input value={s.contact.instagram} onChange={e => contact('instagram', e.target.value)} placeholder="yourhandle" autoCapitalize="none" /></label>
@@ -107,9 +133,11 @@ export default function AdminPanel({ initial, giveaway, orders, ordersOpen, aler
         </section>
 
         <section className="card">
-          <h2>Returns policy</h2>
-          <p className="muted">Shows at /returns with a link in the footer. Leave empty to hide it. A blank line starts a new paragraph.</p>
-          <textarea rows={6} value={s.returnsPolicy} onChange={e => setS(p => ({ ...p, returnsPolicy: e.target.value }))} maxLength={3000} />
+          <h2>Policies</h2>
+          <p className="muted">Shown at /returns, /delivery and /privacy, linked from the footer and checkout. These start as drafts written for Egoist: read them and change anything that isn&apos;t how you work. A blank line starts a new paragraph.</p>
+          <label className="field">Returns<textarea rows={5} value={s.returnsPolicy} onChange={e => setS(p => ({ ...p, returnsPolicy: e.target.value }))} maxLength={4000} /></label>
+          <label className="field">Delivery<textarea rows={7} value={s.policies.delivery} onChange={e => setS(p => ({ ...p, policies: { ...p.policies, delivery: e.target.value } }))} maxLength={4000} /></label>
+          <label className="field">Privacy<textarea rows={10} value={s.policies.privacy} onChange={e => setS(p => ({ ...p, policies: { ...p.policies, privacy: e.target.value } }))} maxLength={8000} /></label>
         </section>
 
         <div className="save">
@@ -131,19 +159,6 @@ export default function AdminPanel({ initial, giveaway, orders, ordersOpen, aler
         )}
       </section>
 
-      <section className="card">
-        <h2>Orders</h2>
-        {orders.length === 0 ? <p className="empty">{ordersOpen ? 'No orders yet.' : 'No orders yet. Ordering is switched off until checkout is built.'}</p> : (
-          <div className="orders">{orders.map(o => (
-            <article key={o.id}>
-              <header><b className="mono">{o.id}</b><span>{when(o.createdAt)}</span></header>
-              <p>{o.lines.map(l => `${l.name} (${l.size})`).join(', ')}</p>
-              <p>{o.customer.name} · {o.customer.phone}<br />{o.customer.address}</p>
-              <p><b>{naira(o.total)}</b>{o.discount ? ` · giveaway ${o.giveawayCode}` : ''} · {o.status.replace('_', ' ')}</p>
-            </article>
-          ))}</div>
-        )}
-      </section>
     </main>
   );
 }

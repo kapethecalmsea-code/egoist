@@ -1,5 +1,5 @@
 import 'server-only';
-import { put, get, list, head, BlobNotFoundError } from '@vercel/blob';
+import { put, get, list, head, BlobNotFoundError, BlobPreconditionFailedError } from '@vercel/blob';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
@@ -82,4 +82,36 @@ export async function listPaths(prefix: string): Promise<string[]> {
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
   return out.sort();
+}
+
+/**
+ * Read, change and write back safely when two requests may update the same file at once
+ * (e.g. stock going down as payments arrive). Retries if someone else wrote in between.
+ */
+export async function updateJSON<T>(p: string, change: (current: T | null) => T): Promise<T> {
+  if (!useBlob()) {
+    const next = change(await readJSON<T>(p));
+    await writeJSON(p, next);
+    return next;
+  }
+  for (let attempt = 0; attempt < 8; attempt++) {
+    let current: T | null = null, etag: string | undefined;
+    try {
+      const r = await get(p, { access: 'private', useCache: false });
+      if (r && r.statusCode === 200 && r.stream) { current = JSON.parse(await new Response(r.stream).text()) as T; etag = r.blob.etag; }
+    } catch (e) { if (!(e instanceof BlobNotFoundError)) throw e; }
+    const next = change(current);
+    try {
+      await put(p, JSON.stringify(next), {
+        access: 'private', addRandomSuffix: false, contentType: 'application/json',
+        ...(etag ? { ifMatch: etag } : { allowOverwrite: false }),
+      });
+      return next;
+    } catch (e) {
+      const clash = e instanceof BlobPreconditionFailedError || (!etag && (await exists(p)));
+      if (!clash) throw e;
+      await new Promise(r => setTimeout(r, 60 * (attempt + 1) + Math.random() * 60));
+    }
+  }
+  throw new Error(`Could not update ${p}: too many simultaneous changes`);
 }

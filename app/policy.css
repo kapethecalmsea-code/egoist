@@ -4,3 +4,7 @@ html, body { margin: 0; background: #000; color: #efe9e1; }
 .policy p { margin: 0 0 16px; white-space: pre-line; color: #efe9e1; }
 .policy .back { color: #8d8580; text-decoration: none; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
 .policy .back:hover, .policy .back:focus-visible { color: #fbce0e; }
+.policy p b { color: #fbce0e; font-weight: 500; }
+.policy-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 36px; }
+.policy-links a { color: #8d8580; text-decoration: none; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 8px 0; }
+.policy-links a:hover, .policy-links a:focus-visible { color: #fbce0e; }
