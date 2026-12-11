@@ -30,7 +30,7 @@ export default function Orders({ initial, ordersOpen }: { initial: Order[]; orde
     if (!r?.ok) return setMsg(m => ({ ...m, [id]: j?.error || 'Could not book. Check your connection.' }));
     setOrders(os => os.map(o => (o.id === id ? j.order : o)));
     setRecent(r => [...r, id]);
-    setMsg(m => ({ ...m, [id]: j.emailed ? 'Booked. The buyer has been emailed the tracking link.' : 'Booked. Order emails aren\u2019t set up, so send the buyer the tracking link on WhatsApp.' }));
+    setMsg(m => ({ ...m, [id]: j.emailed ? 'Booked. The buyer has been emailed. Their order page shows the tracking too.' : 'Booked. Their order page now shows the tracking. Order emails aren\u2019t set up, so send them the link on WhatsApp.' }));
   }
 
   return (
@@ -48,9 +48,10 @@ export default function Orders({ initial, ordersOpen }: { initial: Order[]; orde
         <div className="orders">
           {list.map(o => {
             const first = o.customer.name.split(' ')[0] || o.customer.name;
+            const page = o.key ? `${o.site}/order/${o.id}?k=${o.key}` : '';
             const wa = waLink(o.customer.phone, o.shipment
-              ? `Hi ${first}, your Egoist order ${o.id} is with ${o.shipment.courier}. Track it here: ${o.shipment.trackingUrl}`
-              : `Hi ${first}, thanks for your Egoist order ${o.id}. `);
+              ? `Hi ${first}, your Egoist order ${o.id} is with ${o.shipment.courier}. Follow it here: ${page || o.shipment.trackingUrl}`
+              : `Hi ${first}, thanks for your Egoist order ${o.id}. ${page ? `You can follow it here: ${page}` : ''}`);
             return (
               <article key={o.id} className={'order s-' + o.status}>
                 <header><b className="mono">{o.id}</b><span className="badge">{LABEL[o.status]}</span></header>
@@ -64,6 +65,7 @@ export default function Orders({ initial, ordersOpen }: { initial: Order[]; orde
                   {o.status === 'paid' && <button type="button" className="btn" disabled={busy === o.id} onClick={() => bookDelivery(o.id)}>{busy === o.id ? 'Booking…' : 'Book delivery'}</button>}
                   {o.shipment?.trackingUrl && <a className="link" href={o.shipment.trackingUrl} target="_blank" rel="noopener">Tracking</a>}
                   {wa && o.status !== 'pending_payment' && <a className="link" href={wa} target="_blank" rel="noopener">WhatsApp buyer</a>}
+                  {page && <a className="link" href={page} target="_blank" rel="noopener noreferrer">Buyer&apos;s page</a>}
                 </div>
                 {msg[o.id] && <p className="ok small" role="status">{msg[o.id]}</p>}
               </article>

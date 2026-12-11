@@ -1,5 +1,5 @@
 import 'server-only';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { createJSON, listPaths, readJSON, updateJSON, writeJSON } from './storage';
 import { PRODUCTS, SIZES, naira, type Size } from './products';
 import { getSettings, takeStock } from './settings';
@@ -18,6 +18,10 @@ export const ordersOpen = () => process.env.ORDERS_OPEN === 'true';
 export type OrderLine = { id: string; name: string; size: Size; price: number };
 export type Order = {
   id: string;
+  /** Secret part of the buyer's order-page link, so nobody can open an order by guessing its number. */
+  key: string;
+  /** The site address the order was placed on, for links in messages and emails. */
+  site: string;
   createdAt: string;
   status: 'pending_payment' | 'paid' | 'booked' | 'delivered' | 'cancelled';
   customer: { name: string; email: string; phone: string; address: string; city: string; state: string; note: string };
@@ -138,7 +142,8 @@ export async function placeOrder(body: unknown, origin: string): Promise<{ ok: t
     discount = Math.min(...lines.map(l => l.price));   // one tee free; delivery is still paid
   }
   const order: Order = {
-    id, createdAt: new Date().toISOString(), status: 'pending_payment', customer: c, lines, subtotal, discount, giveawayCode,
+    id, key: randomBytes(12).toString('base64url'), site: origin,
+    createdAt: new Date().toISOString(), status: 'pending_payment', customer: c, lines, subtotal, discount, giveawayCode,
     delivery: { courierId: rate.courierId, serviceCode: rate.serviceCode, courier: rate.name, eta: rate.eta, fee: rate.price, quoteId: q.id, requestToken: q.requestToken, receiverCode: q.receiver.addressCode, address: q.receiver.formatted },
     total: subtotal - discount + rate.price, payment: null, shipment: null, flags: [],
   };
@@ -149,6 +154,17 @@ export async function placeOrder(body: unknown, origin: string): Promise<{ ok: t
 
 export async function getOrder(id: string) {
   return validId(id) ? readJSON<Order>(path(id)) : null;
+}
+
+/** The buyer's private order page. */
+export const orderUrl = (o: Pick<Order, 'id' | 'key' | 'site'>) => `${o.site}/order/${o.id}?k=${o.key}`;
+
+/** An order for the buyer's page: only with the right key. */
+export async function getOrderForBuyer(id: string, key: string) {
+  const o = await getOrder(id);
+  if (!o?.key || !key) return null;
+  const a = Buffer.from(o.key), b = Buffer.from(key);
+  return a.length === b.length && timingSafeEqual(a, b) ? o : null;
 }
 
 /**
@@ -184,7 +200,7 @@ export async function confirmPayment(txRef: string, transactionId: string): Prom
     body: `${paid.lines.map(l => `${l.name} (${l.size})`).join(', ')} · ${paid.customer.name}, ${paid.customer.city}${flags.length ? ' · CHECK: ' + flags.join('; ') : ''}`,
     url: '/admin', tag: paid.id,
   });
-  await sendReceipt({ to: paid.customer.email, name: paid.customer.name, orderId: paid.id, lines: paid.lines, discount: paid.discount, delivery: paid.delivery.fee, courier: paid.delivery.courier, eta: paid.delivery.eta, total: paid.total });
+  await sendReceipt({ to: paid.customer.email, name: paid.customer.name, orderId: paid.id, link: orderUrl(paid), lines: paid.lines, discount: paid.discount, delivery: paid.delivery.fee, courier: paid.delivery.courier, eta: paid.delivery.eta, total: paid.total });
   await webhookNotify(paid);
   return { ok: true, order: paid };
 }
@@ -221,7 +237,7 @@ export async function bookDelivery(id: string): Promise<{ ok: true; order: Order
     ...(cur ?? order), status: 'booked',
     shipment: { id: booked.shipmentId, status: booked.status, trackingUrl: booked.trackingUrl, courier: booked.courier || order.delivery.courier, bookedAt: now, updatedAt: now, history: [{ status: booked.status, at: now }] },
   }));
-  const emailed = await sendShipped({ to: updated.customer.email, name: updated.customer.name, orderId: updated.id, courier: updated.shipment!.courier, trackingUrl: updated.shipment!.trackingUrl });
+  const emailed = await sendShipped({ to: updated.customer.email, name: updated.customer.name, orderId: updated.id, link: orderUrl(updated), courier: updated.shipment!.courier, trackingUrl: updated.shipment!.trackingUrl });
   return { ok: true, order: updated, emailed };
 }
 

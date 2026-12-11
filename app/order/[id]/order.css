@@ -1,0 +1,24 @@
+/* The buyer's order page: the checkout look, plus a progress line. */
+.ord-id { margin: 18px 0 -8px; color: var(--ash); font-size: 11px; letter-spacing: .08em; }
+.ord-id b { color: var(--gold); font-weight: 500; letter-spacing: .06em; }
+.ord-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.ord-steps li { position: relative; padding: 0 0 20px 32px; font-size: 13px; line-height: 18px; color: var(--ash); }
+.ord-steps li:last-child { padding-bottom: 0; }
+.ord-steps li::before { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--line); border-radius: 50%; background: #000; }
+.ord-steps li::after { content: ""; position: absolute; left: 8px; top: 20px; bottom: 2px; width: 2px; background: var(--line); }
+.ord-steps li:last-child::after { display: none; }
+.ord-steps li.done { color: #efe9e1; }
+.ord-steps li.done::before { background: var(--gold); border-color: var(--gold); }
+.ord-steps li.done::after { background: var(--gold); }
+.ord-steps li.now { color: var(--gold); font-weight: 500; }
+.ord-steps li.now::before { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(251, 206, 14, .18); }
+.ord-steps small { display: block; margin-top: 2px; color: var(--ash); font-size: 11px; font-weight: 400; }
+.ord-line { margin: 0; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.ord-line span { color: var(--ash); }
+.ord-line b { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.ord-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 12px; }
+.ord-history li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.ord-history small { color: var(--ash); white-space: nowrap; }
+.ord-refresh { background: none; color: #efe9e1; border-color: var(--line); }
+.ord-refresh:hover { border-color: #efe9e1; background: none; color: #efe9e1; }
+.ord-help a, .co-story a.co-link { color: var(--gold); }

@@ -401,4 +401,30 @@ body.won .sound, body:has(.bag.open) .sound { opacity: 0; pointer-events: none; 
 
 /* checkout link in the bag (when orders are open) */
 .bag a.btn.checkout { display: block; text-align: center; text-decoration: none; }
+
+/* waitlist: in the bag before checkout opens, and on the tee once every size is sold out */
+.waitlist { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); background: var(--panel); }
+.bag .waitlist { padding: 12px; }
+.wl-title { margin: 0; font: 900 16px/1.1 var(--display); font-stretch: 125%; color: var(--gold); text-transform: uppercase; }
+.wl-sub, .wl-fine { margin: 0; font-size: 11px; line-height: 1.6; color: var(--ash); }
+.wl-fine a { color: var(--ash); }
+.wl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.wl-row[hidden] { display: none; }
+.waitlist input { min-width: 0; min-height: 46px; padding: 0 12px; background: #000; color: var(--bone); border: 1px solid var(--line); border-radius: 0;
+  font: 16px/1.2 var(--mono); -webkit-user-select: text; user-select: text; }
+.waitlist input::placeholder { color: #5e5954; }
+.waitlist input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.waitlist .btn { padding: 0 16px; min-height: 46px; }
+.waitlist .btn:disabled { opacity: .55; }
+.wl-msg { margin: 0; font-size: 12px; line-height: 1.5; color: var(--gold); }
+.wl-msg:empty { display: none; }
+.wl-msg.err { color: #ff8a7a; }
+.wl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+/* back to the buyer's order page */
+.my-order { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--gold); color: var(--bone);
+  text-decoration: none; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.my-order b { color: var(--gold); font-weight: 500; letter-spacing: .06em; }
+.my-order:hover, .my-order:focus-visible { background: #15130a; }
+/* room under the footer so the music button never covers "Replay intro" or the links */
+footer.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 `;

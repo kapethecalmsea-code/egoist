@@ -7,17 +7,19 @@ import { SIZES, type Size } from '@/lib/products';
 import Alerts from './Alerts';
 import DeliverySetup from './DeliverySetup';
 import Orders from './Orders';
+import Waitlist from './Waitlist';
+import type { WaitEntry } from '@/lib/waitlist';
 
 type Giveaway = { limit: number; codes: { code: string; slot: number; claimedAt: string; redeemed: { orderId: string; at: string } | null }[] };
 type Modes = { payments: string; shipping: string; email: boolean };
 type Defaults = { returns: string; delivery: string; privacy: string };
-type Props = { initial: Settings; giveaway: Giveaway; orders: Order[]; ordersOpen: boolean; alertKey: string; alertDevices: number; modes: Modes; defaults: Defaults };
+type Props = { initial: Settings; giveaway: Giveaway; orders: Order[]; waitlist: WaitEntry[]; ordersOpen: boolean; alertKey: string; alertDevices: number; modes: Modes; defaults: Defaults };
 
 const MODE: Record<string, string> = { off: 'Not set up', mock: 'Mock (local test)', test: 'Test mode', live: 'Live' };
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' });
 
-export default function AdminPanel({ initial, giveaway, orders, ordersOpen, alertKey, alertDevices, modes, defaults }: Props) {
+export default function AdminPanel({ initial, giveaway, orders, waitlist, ordersOpen, alertKey, alertDevices, modes, defaults }: Props) {
   const router = useRouter();
   const withDrafts = (x: Settings): Settings => ({ ...x, returnsPolicy: x.returnsPolicy || defaults.returns, policies: { delivery: x.policies.delivery || defaults.delivery, privacy: x.policies.privacy || defaults.privacy } });
   const [s, setS] = useState<Settings>(() => withDrafts(initial));
@@ -67,9 +69,12 @@ export default function AdminPanel({ initial, giveaway, orders, ordersOpen, aler
         <div><span>Payments</span><b className={modes.payments === 'live' ? 'on' : ''}>{MODE[modes.payments]}</b></div>
         <div><span>Delivery</span><b className={modes.shipping === 'live' ? 'on' : ''}>{MODE[modes.shipping]}</b></div>
         <div><span>Order emails</span><b>{modes.email ? 'On' : 'Not set up'}</b></div>
+        <div><span>Waitlist</span><b className={waitlist.length ? 'on' : ''}>{waitlist.length} waiting</b></div>
       </section>
 
       <Orders initial={orders} ordersOpen={ordersOpen} />
+
+      <Waitlist initial={waitlist} />
 
       <Alerts publicKey={alertKey} devices={alertDevices} />
 

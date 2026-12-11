@@ -96,6 +96,15 @@ script = one("won = true; openBag(false); stampIt();", "won = true; openBag(fals
 script = one("document.body.classList.add('landed'); burst(); }", "document.body.classList.add('landed'); landedOnce = true; if (claim && claim.status === 'won') burst(); }", script)
 script = one("hero.src = 'crest-hero.webp'; }\n    document.body.classList.add('won');", "hero.src = '/crest-hero.webp'; }\n    document.body.classList.add('won');", script) if "hero.src = 'crest-hero.webp'; }\n    document.body.classList.add('won');" in script else script
 assert "'crest-hero.webp'" not in script and 'stampIt' not in script
+# returning visitors go straight to the store (the intro is for first visits); "Replay intro" in the footer still plays it
+script = one("""  render(performance.now());
+  raf = requestAnimationFrame(tick);
+})();""", """  let seen = false; try { seen = localStorage.getItem('egoist-seen') === '1'; } catch (_) {}
+  if (seen && !new URLSearchParams(location.search).has('intro')) { soundBtn.hidden = false; paintSound(); enter(); }
+
+  render(performance.now());
+  raf = requestAnimationFrame(tick);
+})();""", script)
 
 open('lib/markup.ts', 'w').write('// The storefront markup, moved over from the original single-page site. {{SIZES}} and {{FOOTER}} are filled in by app/page.tsx.\nexport const MARKUP = `' + markup + '`;\n')
 open('lib/store-css.ts', 'w').write('// Storefront styles, inlined into the page by app/route.ts.\nexport const STORE_CSS = `' + css.replace('\\', '\\\\').replace('`', '\\`').replace('${', '\\${') + '`;\n')

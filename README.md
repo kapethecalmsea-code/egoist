@@ -7,9 +7,13 @@ The Egoist Drop 01 store. Next.js (App Router, TypeScript) on Vercel.
 | Path | What it is |
 | --- | --- |
 | `/` (`app/route.ts`) | The storefront. Served as one hand-built HTML page (the same page as the original prototype: hold-to-protect intro, 3D crest, front/back flip, zoom, bag, add-to-bag animation, hidden giveaway). Sizes, stock, size guide and footer links are filled in from the owner settings. Cached; rebuilt every 5 minutes or straight away when settings are saved. |
-| `public/egoist.js` | All storefront interaction. |
+| `public/egoist.js` | All storefront interaction. Returning visitors skip the intro (add `?intro` to the address to see it again). |
+| `public/store-extras.js` | The waitlist sign-up and the "Your order" link back to a buyer's order page. |
 | `lib/markup.ts`, `lib/store-css.ts` | Storefront markup and styles. |
-| `/admin` | Owner page (password: `ADMIN_PASSWORD`). Stock per size, size guide, contact links, returns policy, giveaway codes, orders. |
+| `/admin` | Owner page (password: `ADMIN_PASSWORD`). Orders, waitlist, phone alerts, delivery setup, stock per size, size guide, contact links, policies, giveaway codes. |
+| `/order/<id>?k=<key>` | The buyer's own order page: paid → courier booked → on the way → delivered, with the courier's tracking. Opens only with the private key in the link (from the confirmation page, the emails, or the owner's WhatsApp message). |
+| `/api/waitlist` | Waitlist sign-up (WhatsApp number or email). Shows in the bag before checkout opens, and on the tee once every size is sold out. Max 5 sign-ups per connection per day; stored in `waitlist.json`. |
+| `public/story.jpg` | The "Ego protected." Instagram story picture offered after buying. Made from `scripts/story/story.html` (render it at 1080×1920 to change it). |
 | `/returns` | Returns policy (only exists once a policy is saved). |
 | `/api/admin/alerts`, `public/sw.js`, `public/admin.webmanifest` | Phone alerts. Save `/admin` to the home screen, tap **Turn on order alerts**, and the phone pings for every new order and every giveaway find. Standard web push: no extra app, no cost. On iPhone this needs iOS 16.4+ and the page added to the home screen first. |
 | `/api/giveaway/claim` | Issues giveaway codes: at most `GIVEAWAY_LIMIT` ever, one per connection, each usable once. |
@@ -49,7 +53,7 @@ The Vercel project `egoist` (team ARCHIVE) already exists, with its Blob store a
 
 ## Changing the storefront
 
-`scripts/split-live.py` produced `lib/markup.ts`, `lib/store-css.ts` and `public/egoist.js` from the original single-file site, once. From now on, edit those three files directly.
+`scripts/split-live.py` produces `lib/markup.ts`, `lib/store-css.ts` and `public/egoist.js` from the original single-file site, adding the store's changes and `scripts/store-additions.css`. If you don't have that original file, edit the three files directly instead (and stop using the script, or it will undo your edits).
 
 ## Going live with checkout
 

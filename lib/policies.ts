@@ -15,14 +15,14 @@ If a delivery attempt fails, we'll contact you on the phone number or email you 
 
 export const DEFAULT_PRIVACY = `This notice explains what Egoist ("we") collects when you use this site and buy from us, and what we do with it.
 
-What we collect: when you order, your name, email address, phone number and delivery address, plus what you bought and how much you paid. If you take part in the hidden giveaway, we keep a scrambled (hashed) form of your connection's IP address so each person can claim only once.
+What we collect: when you order, your name, email address, phone number and delivery address, plus what you bought and how much you paid. If you take part in the hidden giveaway, we keep a scrambled (hashed) form of your connection's IP address so each person can claim only once. If you join the waitlist, we keep the WhatsApp number or email address you give us.
 
-Why: to take your payment, deliver your order, and contact you about it. We don't sell your details and we don't use them for advertising.
+Why: to take your payment, deliver your order, and contact you about it. Waitlist details are used only to tell you when checkout opens or a new drop lands, and we remove them whenever you ask. We don't sell your details and we don't use them for advertising.
 
 Who we share them with, only as needed: Flutterwave, to take your payment (your card details go to Flutterwave, never to us); Shipbubble and the courier you choose, to deliver your order; and the companies that host this site and send our emails.
 
 How long we keep them: for as long as we need them to handle your order and keep proper business records.
 
-On your device: the site remembers your bag and your checkout details in your own browser, so they aren't lost when you refresh. We don't use advertising or tracking cookies. The site's fonts load from Google Fonts, which receives your device's IP address when they load.
+On your device: the site remembers your bag, your checkout details and a link to your order page in your own browser, so they aren't lost when you refresh. We don't use advertising or tracking cookies. The site's fonts load from Google Fonts, which receives your device's IP address when they load.
 
 Your rights: you can ask us to show you, correct or delete the details we hold about you. Contact us using the details at the bottom of the site.`;

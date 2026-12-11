@@ -63,3 +63,7 @@ html, body { margin: 0; background: #000; color: #efe9e1; }
 .co-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 36px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 .co-foot a { text-decoration: none; padding: 8px 0; }
 .co-foot a:hover { color: var(--gold); }
+.co-story img { width: min(180px, 46%); height: auto; justify-self: center; border: 1px solid var(--line); }
+.co-save { justify-self: center; padding-left: 0; }
+.co-btn.ghost { background: none; color: #efe9e1; border-color: var(--line); }
+.co-btn.ghost:hover { border-color: #efe9e1; color: #efe9e1; }

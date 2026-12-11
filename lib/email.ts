@@ -34,18 +34,21 @@ ${body}
 type Line = { name: string; size: string; price: number };
 const rows = (lines: Line[]) => lines.map(l => `<tr><td style="padding:6px 0">${esc(l.name)} · ${esc(l.size)}</td><td style="padding:6px 0;text-align:right">${naira(l.price)}</td></tr>`).join('');
 
-export function sendReceipt(o: { to: string; name: string; orderId: string; lines: Line[]; discount: number; delivery: number; courier: string; eta: string; total: number }) {
+export function sendReceipt(o: { to: string; name: string; orderId: string; link: string; lines: Line[]; discount: number; delivery: number; courier: string; eta: string; total: number }) {
   const body = `<p>Hi ${esc(o.name.split(' ')[0] || o.name)}, we've got your payment. Order <b style="color:#fbce0e">${esc(o.orderId)}</b>.</p>
 <table style="width:100%;border-collapse:collapse;margin:16px 0;border-top:1px solid #26241f;border-bottom:1px solid #26241f">${rows(o.lines)}
 ${o.discount ? `<tr><td style="padding:6px 0">Free-tee code</td><td style="padding:6px 0;text-align:right">−${naira(o.discount)}</td></tr>` : ''}
 <tr><td style="padding:6px 0">Delivery · ${esc(o.courier)}</td><td style="padding:6px 0;text-align:right">${naira(o.delivery)}</td></tr>
 <tr><td style="padding:8px 0;font-weight:bold">Total paid</td><td style="padding:8px 0;text-align:right;font-weight:bold;color:#fbce0e">${naira(o.total)}</td></tr></table>
-<p>${o.eta ? `Courier estimate: ${esc(o.eta)}. ` : ''}We'll email you a tracking link as soon as the courier has your order.</p>`;
+<p>${o.eta ? `Courier estimate: ${esc(o.eta)}. ` : ''}We'll email you again as soon as the courier has your order.</p>
+<p><a href="${esc(o.link)}" style="display:inline-block;padding:12px 18px;background:#fbce0e;color:#000;text-decoration:none;font-weight:bold">See your order</a></p>
+<p style="color:#8d8580;font-size:12px">That link shows your order's progress. Keep it to yourself: it shows your delivery address.</p>`;
   return send(o.to, `Order ${o.orderId} confirmed`, body);
 }
 
-export function sendShipped(o: { to: string; name: string; orderId: string; courier: string; trackingUrl: string }) {
+export function sendShipped(o: { to: string; name: string; orderId: string; link: string; courier: string; trackingUrl: string }) {
   const body = `<p>Hi ${esc(o.name.split(' ')[0] || o.name)}, your order <b style="color:#fbce0e">${esc(o.orderId)}</b> is booked with ${esc(o.courier || 'the courier')}.</p>
-<p><a href="${esc(o.trackingUrl)}" style="display:inline-block;padding:12px 18px;background:#fbce0e;color:#000;text-decoration:none;font-weight:bold">Track your order</a></p>`;
+<p><a href="${esc(o.link)}" style="display:inline-block;padding:12px 18px;background:#fbce0e;color:#000;text-decoration:none;font-weight:bold">Track your order</a></p>
+${o.trackingUrl ? `<p style="font-size:12px">Or go straight to <a href="${esc(o.trackingUrl)}" style="color:#fbce0e">the courier's tracking page</a>.</p>` : ''}`;
   return send(o.to, `Order ${o.orderId} is on its way`, body);
 }

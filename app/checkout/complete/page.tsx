@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import { confirmPayment, getOrder } from '@/lib/orders';
+import { getSettings } from '@/lib/settings';
+import { emailReady } from '@/lib/email';
 import { findTransactionId } from '@/lib/flutterwave';
 import { naira } from '@/lib/products';
 import ClearBag from './ClearBag';
+import ShareStory from './ShareStory';
+import RememberOrder from '../../order/[id]/RememberOrder';
 import '../checkout.css';
 
 export const dynamic = 'force-dynamic';
@@ -26,6 +30,8 @@ export default async function Complete({ searchParams }: { searchParams: Promise
     } catch (e) { console.error('confirm on return failed', e); problem = 'unreachable'; }
   }
 
+  const { contact } = await getSettings();
+  const mine = order ? `/order/${order.id}?k=${order.key}` : '';
   return (
     <main className="co">
       <header className="co-top">
@@ -37,8 +43,9 @@ export default async function Complete({ searchParams }: { searchParams: Promise
       ) : confirmed ? (
         <>
           <ClearBag usedCode={!!order.giveawayCode} />
+          {order.key && <RememberOrder id={order.id} url={mine} />}
           <h1>Ego protected.</h1>
-          <p className="co-msg">Payment received. Your order is <b className="co-gold">{order.id}</b>. A receipt is on its way to {order.customer.email}.</p>
+          <p className="co-msg">Payment received. Your order is <b className="co-gold">{order.id}</b>.{emailReady() ? ` A receipt is on its way to ${order.customer.email}.` : ''}</p>
           <section className="co-card">
             <ul className="co-items co-items-plain">{order.lines.map((l, i) => <li key={i}><span>{l.name} · {l.size}</span><span className="co-price">{naira(l.price)}</span></li>)}</ul>
             <table className="co-sum"><tbody>
@@ -46,9 +53,12 @@ export default async function Complete({ searchParams }: { searchParams: Promise
               <tr><td>Delivery · {order.delivery.courier}</td><td>{naira(order.delivery.fee)}</td></tr>
               <tr className="co-total"><td>Paid</td><td>{naira(order.total)}</td></tr>
             </tbody></table>
-            <p className="co-hint">Delivering to {order.delivery.address}.{order.delivery.eta ? ` Courier estimate: ${order.delivery.eta}.` : ''} We&apos;ll email your tracking link once the courier has it.</p>
+            <p className="co-hint">Delivering to {order.delivery.address}.{order.delivery.eta ? ` Courier estimate: ${order.delivery.eta}.` : ''}</p>
           </section>
-          <a className="co-btn" href="/">Back to the drop</a>
+          {order.key && <a className="co-btn" href={mine}>Track your order</a>}
+          {order.key && <p className="co-hint">Your order page shows where your tee is, from now until it reaches you. This browser remembers it: tap Your order in the bag to get back to it.</p>}
+          <ShareStory instagram={contact.instagram} />
+          <a className="co-btn ghost" href="/">Back to the drop</a>
         </>
       ) : /cancel/i.test(status) ? (
         <><h1>Payment cancelled</h1><p className="co-msg">Nothing was charged. Your bag is still saved.</p><a className="co-btn" href="/checkout">Back to checkout</a></>

@@ -1,5 +1,5 @@
 import 'server-only';
-import { put, get, list, head, BlobNotFoundError, BlobPreconditionFailedError } from '@vercel/blob';
+import { put, get, list, head, del, BlobNotFoundError, BlobPreconditionFailedError } from '@vercel/blob';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
@@ -57,6 +57,11 @@ export async function createJSON(p: string, data: unknown): Promise<boolean> {
     }
     throw e;
   }
+}
+
+export async function removeJSON(p: string): Promise<void> {
+  if (!useBlob()) { await fs.rm(localPath(p), { force: true }); return; }
+  await del(p);
 }
 
 export async function exists(p: string): Promise<boolean> {

@@ -511,6 +511,9 @@
   crest.addEventListener('dblclick', e => e.preventDefault());
   $('winClose').addEventListener('click', closeWin);
 
+  let seen = false; try { seen = localStorage.getItem('egoist-seen') === '1'; } catch (_) {}
+  if (seen && !new URLSearchParams(location.search).has('intro')) { soundBtn.hidden = false; paintSound(); enter(); }
+
   render(performance.now());
   raf = requestAnimationFrame(tick);
 })();

@@ -50,6 +50,20 @@ function footer(s: Settings) {
   </footer>`;
 }
 
+function waitlist(reason: 'soldout' | 'launch') {
+  const [title, sub] = reason === 'soldout'
+    ? ['Sold out.', 'Drop 02 is coming. Leave your WhatsApp number or email and you\u2019ll hear first.']
+    : ['Checkout opens soon.', 'Leave your WhatsApp number or email and we\u2019ll message you the moment it opens.'];
+  return `<form class="waitlist" data-reason="${reason}" novalidate>
+        <p class="wl-title">${title}</p>
+        <p class="wl-sub">${sub}</p>
+        <div class="wl-row"><input name="contact" type="text" inputmode="email" autocomplete="email" maxlength="120" placeholder="080… or you@email.com" aria-label="WhatsApp number or email"><button class="btn" type="submit">Notify me</button></div>
+        <input class="wl-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="wl-msg" role="status" aria-live="polite"></p>
+        <p class="wl-fine">Only for Egoist drops. Ask us any time to take you off. <a href="/privacy">Privacy</a></p>
+      </form>`;
+}
+
 function head() {
   const img = SITE ? `${SITE}/opengraph-image.png` : '/opengraph-image.png';
   return `<meta charset="utf-8">
@@ -84,13 +98,16 @@ ${SITE ? `<meta property="og:url" content="${SITE}/">` : ''}
 export async function GET() {
   const settings = await getSettings();
   let body = MARKUP.replace('{{SIZES}}', sizes(settings)).replace('{{FOOTER}}', footer(settings));
-  if (SIZES.every(z => settings.stock[z] === 0)) {
-    body = body.replace('<button class="btn add" type="button">Add to bag</button>', '<button class="btn add" type="button" disabled>Sold out</button>');
+  const soldOut = SIZES.every(z => settings.stock[z] === 0);
+  if (soldOut) {
+    body = body.replace('<button class="btn add" type="button">Add to bag</button>', `<button class="btn add" type="button" disabled>Sold out</button>\n      ${waitlist('soldout')}`);
+  } else if (!ordersOpen()) {
+    body = body.replace('<span class="note">Checkout opens soon.</span>', waitlist('launch'));
   }
   if (ordersOpen()) {
     body = body.replace('<button class="btn" type="button" disabled>Checkout</button>', '<a class="btn checkout" href="/checkout">Checkout</a>')
       .replace('<span class="note">Checkout opens soon.</span>', '<span class="note">Delivery options and payment on the next page.</span>');
   }
-  const html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n${head()}\n<style>\n${STORE_CSS}\n</style>\n</head>\n<body>\n${body}\n<script src="/egoist.js" defer></script>\n</body>\n</html>\n`;
+  const html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n${head()}\n<style>\n${STORE_CSS}\n</style>\n</head>\n<body>\n${body}\n<script src="/egoist.js" defer></script>\n<script src="/store-extras.js" defer></script>\n</body>\n</html>\n`;
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
