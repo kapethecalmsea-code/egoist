@@ -96,6 +96,11 @@ script = one("won = true; openBag(false); stampIt();", "won = true; openBag(fals
 script = one("document.body.classList.add('landed'); burst(); }", "document.body.classList.add('landed'); landedOnce = true; if (claim && claim.status === 'won') burst(); }", script)
 script = one("hero.src = 'crest-hero.webp'; }\n    document.body.classList.add('won');", "hero.src = '/crest-hero.webp'; }\n    document.body.classList.add('won');", script) if "hero.src = 'crest-hero.webp'; }\n    document.body.classList.add('won');" in script else script
 assert "'crest-hero.webp'" not in script and 'stampIt' not in script
+# add-to-bag feel: buzz + paper-bag sounds (scripts/feel.js)
+sys.path.insert(0, __import__('os').path.dirname(__file__))
+import feel_patch
+script = feel_patch.apply(script, one)
+
 # returning visitors go straight to the store (the intro is for first visits); "Replay intro" in the footer still plays it
 script = one("""  render(performance.now());
   raf = requestAnimationFrame(tick);
