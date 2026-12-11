@@ -76,3 +76,5 @@ html, body { margin: 0; background: #000; color: #efe9e1; }
 .admin .flag { color: #ff8a7a; }
 .admin .order .row-btns { margin-top: 8px; }
 .admin .order .btn { min-height: 44px; }
+.admin .list a { color: #efe9e1; text-decoration: none; border-bottom: 1px solid var(--line); }
+.admin .list a:hover, .admin .list a:focus-visible { color: var(--gold); border-color: var(--gold); }

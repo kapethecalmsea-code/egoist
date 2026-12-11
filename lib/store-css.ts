@@ -427,4 +427,10 @@ body.won .sound, body:has(.bag.open) .sound { opacity: 0; pointer-events: none; 
 .my-order:hover, .my-order:focus-visible { background: #15130a; }
 /* room under the footer so the music button never covers "Replay intro" or the links */
 footer.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+/* keep the sign-up inside the bag drawer on narrow phones */
+.bag > div { grid-template-columns: minmax(0, 1fr); }
+.waitlist, .waitlist > * { min-width: 0; }
+.waitlist input { width: 100%; }
+/* the bag drawer's padding was added on top of its width, pushing its left edge off narrow phones */
+.bag { box-sizing: border-box; }
 `;
