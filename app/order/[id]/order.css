@@ -9,7 +9,7 @@
 .ord-steps li:last-child::after { display: none; }
 .ord-steps li.done { color: #efe9e1; }
 .ord-steps li.done::before { background: var(--gold); border-color: var(--gold); }
-.ord-steps li.done::after { background: var(--gold); }
+.ord-steps li.done:not(.now)::after { background: var(--gold); }
 .ord-steps li.now { color: var(--gold); font-weight: 500; }
 .ord-steps li.now::before { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(251, 206, 14, .18); }
 .ord-steps small { display: block; margin-top: 2px; color: var(--ash); font-size: 11px; font-weight: 400; }
