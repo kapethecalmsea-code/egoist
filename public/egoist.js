@@ -99,9 +99,10 @@
     if (p && p.catch) p.catch(() => {}).finally(paintSound); else paintSound();
   }
   soundBtn.addEventListener('click', () => {
-    muted = !muted;
+    muted = !bgm.paused && !muted;
     try { localStorage.setItem('egoist-muted', muted ? '1' : '0'); } catch (_) {}
-    if (muted) bgm.pause(); else bgm.play().catch(() => {});
+    if (muted) bgm.pause();
+    else { bgm.muted = false; const p = bgm.play(); if (p && p.catch) p.catch(() => {}).finally(paintSound); }
     paintSound();
   });
   bgm.addEventListener('play', paintSound); bgm.addEventListener('pause', paintSound);
@@ -203,11 +204,14 @@
     const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     let ctx = null, out = null, grit = null, hiss = null;
     const soundOn = () => !muted && !bgm.paused;
+    const resume = () => { try { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); return r; } catch (_) {} };
     const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
     // called straight from the tap, because phones only allow sound to start from a tap
-    function wake() {
-      if (!Ctx || !soundOn()) return;
+    function wake(force) {
+      if (!Ctx || (!force && !soundOn())) return;
       try {
+        // iPhones and iPads: play as media, so the sounds aren't silenced like a notification
+        try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (_) {}
         if (!ctx) {
           ctx = new Ctx();
           // every sound goes: drive -> limiter -> out, so it can be loud without crackling
@@ -226,10 +230,17 @@
           const d = hiss.getChannelData(0);
           for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         }
-        if (ctx.state === 'suspended') ctx.resume();
+        if (ctx.state !== 'running') resume();
+        // iPhones and iPads only open the sound once something plays inside the tap itself: a silent blip does it
+        const blip = ctx.createBufferSource();
+        blip.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); blip.connect(ctx.destination); blip.start(0);
       } catch (_) { ctx = null; }
     }
-    const ready = () => ctx && ctx.state === 'running' && soundOn();
+    const ready = force => {
+      if (!ctx || (!force && !soundOn())) return false;
+      if (ctx.state !== 'running') resume();   // anything played meanwhile waits and plays as soon as it opens
+      return true;
+    };
     function env(g, t, peak, len) {
       g.gain.setValueAtTime(.0001, t);
       g.gain.exponentialRampToValueAtTime(peak, t + .005);
@@ -257,8 +268,17 @@
       shut: safe(() => { buzz(16); if (ready()) { rustle(.08, 1700, .38); rustle(.06, 2600, .24, .045); } }),   // the top folds shut
       seal: safe(() => { buzz(28); if (ready()) { thud(170, 62, .22, .7); rustle(.035, 3000, .2); } }),         // the crest sticker slaps on
       land: safe(() => { buzz(8); if (ready()) thud(620, 440, .06, .22); }),                                  // the bag lands in the header
+      // sound check: plays the sticker thud straight from a tap, music or not, and reports what the phone says
+      async test() {
+        wake(true);
+        if (!ctx) return { sound: Ctx ? 'blocked' : 'not supported', apple, music: soundOn() };
+        await Promise.race([resume(), new Promise(r => setTimeout(r, 600))]);
+        try { buzz(28); thud(170, 62, .22, .7); rustle(.035, 3000, .2); } catch (_) {}
+        return { sound: ctx.state, apple, music: soundOn(), session: navigator.audioSession ? navigator.audioSession.type : 'n/a' };
+      },
     };
   })();
+  window.egoFeel = feel;
 
   const bagFx = (() => {
     const pbag = $('pbag'), pbagF = $('pbagF'), bagBack = $('bagBack'), gtop = $('gtop'), seal = $('seal'), pglow = $('pglow');

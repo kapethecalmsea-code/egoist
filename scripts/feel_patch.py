@@ -3,6 +3,20 @@ import pathlib
 FEEL = (pathlib.Path(__file__).parent / 'feel.js').read_text()
 
 def apply(s, one):
+    # music button: a tap plays when nothing is playing, and mutes only when something is.
+    # (It used to flip a mute switch, so when the music hadn't started, the first tap muted it instead of playing.)
+    s = one("""  soundBtn.addEventListener('click', () => {
+    muted = !muted;
+    try { localStorage.setItem('egoist-muted', muted ? '1' : '0'); } catch (_) {}
+    if (muted) bgm.pause(); else bgm.play().catch(() => {});
+    paintSound();
+  });""", """  soundBtn.addEventListener('click', () => {
+    muted = !bgm.paused && !muted;
+    try { localStorage.setItem('egoist-muted', muted ? '1' : '0'); } catch (_) {}
+    if (muted) bgm.pause();
+    else { bgm.muted = false; const p = bgm.play(); if (p && p.catch) p.catch(() => {}).finally(paintSound); }
+    paintSound();
+  });""", s)
     s = one("  const bagFx = (() => {", FEEL + "  const bagFx = (() => {", s)
     s = one("    return (card, it) => {\n      if (reduce) { setCount(items.length); return; }",
             "    return (card, it) => {\n      feel.wake();\n      if (reduce) { setCount(items.length); feel.land(); return; }", s)
