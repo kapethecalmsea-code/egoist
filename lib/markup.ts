@@ -59,7 +59,6 @@ export const MARKUP = `
 </section>
 
 <nav class="topbar" aria-label="Site">
-  <a href="#drop">Drop 01</a>
   <button type="button" id="bagBtn"><svg class="bico" id="bico" viewBox="0 0 16 18" aria-hidden="true"><path d="M2.4 6.2h11.2l-.9 10.3H3.3z"/><path d="M5.4 6.2V4.6a2.6 2.6 0 0 1 5.2 0v1.6"/></svg>Bag<span class="count" id="count" data-n="0">0</span></button>
 </nav>
 
@@ -67,16 +66,14 @@ export const MARKUP = `
   <section class="wrap hero">
     <span class="tag">Egoist · Lagos · <b>Drop 01</b></span>
     <h1>PROTECT THE EGO.</h1>
-    <p>One tee. Black, printed in yellow, front and back. That's the whole drop.</p>
   </section>
 
-  <div class="tape" aria-hidden="true"><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span></div>
 
   <section class="wrap grid" id="drop" aria-label="Product">
     <article class="card" data-id="tee" data-name="Protect the Ego Tee" data-img="/tee-text.webp" data-price="30000">
       <div class="views" id="views">
-        <div class="shot front"><img src="/tee-text.webp" alt="Front of the tee: PROTECT THE EGO. in yellow across the chest" loading="lazy"><span class="side">Front</span><span class="zoom-hint">Tap to zoom</span></div>
-        <div class="shot back"><img src="/tee-crest.webp" alt="Back of the tee: the Egoist crest in yellow" loading="lazy"><span class="side">Back</span><span class="zoom-hint">Tap to zoom</span></div>
+        <div class="shot front"><img src="/tee-text.webp" alt="Front of the tee: PROTECT THE EGO. in yellow across the chest" loading="lazy"><span class="side">Front</span><span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12.6 12.6 17 17M8.5 6.3v4.4M6.3 8.5h4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>
+        <div class="shot back"><img src="/tee-crest.webp" alt="Back of the tee: the Egoist crest in yellow" loading="lazy"><span class="side">Back</span><span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12.6 12.6 17 17M8.5 6.3v4.4M6.3 8.5h4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>
       </div>
       <div class="flipper" role="group" aria-label="View">
         <button type="button" data-side="front" aria-pressed="true">Front</button>

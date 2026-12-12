@@ -372,6 +372,42 @@ footer button:hover { color: var(--gold); }
   .views .shot { transition: none; }
 }
 
+/* ---------- cleaner look ---------- */
+/* header: just the crest and the bag */
+.topbar { justify-content: flex-end; }
+/* the hero is the small line and the headline; the tee follows straight after */
+.hero { padding-block: 8px 28px; }
+/* yellow is kept for three things: the headline, Add to bag, and the tee itself */
+.tag b { color: var(--bone); }
+.flipper button[aria-pressed="true"] { background: none; border-color: var(--bone); color: var(--bone); }
+.sizes input:checked + label { background: var(--bone); border-color: var(--bone); color: var(--night); }
+.count { background: var(--bone); }
+.bag .total span:last-child { color: var(--bone); }
+.note.warn { color: var(--bone); }
+.sound.on .track b { color: var(--bone); }
+.sound.on .bars i { background: var(--bone); }
+/* photos: no labels on phones (the Front/Back buttons already say it), grey on wide screens; a small zoom icon instead of words */
+.shot .side { color: var(--ash); }
+@media (max-width: 899px) { .shot .side { display: none; } }
+.zoom-hint { color: var(--ash); line-height: 0; opacity: .85; }
+.zoom-hint svg { display: block; }
+/* all five sizes on one line */
+.sizes { flex-wrap: nowrap; }
+.sizes label { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
+.sizes label small { display: block; margin: 3px 0 0; font-size: 9px; letter-spacing: .06em; }
+.card .sizes { max-width: 440px; }
+/* on big screens, Add to bag is no wider than the text above it */
+.card .add { max-width: 440px; }
+/* music: just the round button; the song's name shows for a few seconds when it starts (never during the intro) */
+.sound .track { max-width: 0; padding-inline: 0; opacity: 0; transition: max-width .4s, padding .4s, opacity .3s; }
+.entered .sound.show-name .track { max-width: 240px; padding-inline: 10px; opacity: 1; }
+@media (hover: hover) { .entered .sound:hover .track { max-width: 240px; padding-inline: 10px; opacity: 1; } }
+/* once you're in, the music button sits in the header's empty left corner, so it never covers the page */
+.entered .sound { top: calc(42px + env(safe-area-inset-top, 0px)); bottom: auto; }
+@media (max-width: 599px) { .entered .sound .track { display: none; } }
+/* the header crest settles back to the flat yellow crest after its one turn */
+.crest svg { transition: opacity .35s; }
+
 /* ---------- stock per size, size guide, contact footer, giveaway code ---------- */
 .sizes input:disabled + label { color: var(--ash); border-style: dashed; cursor: not-allowed; text-decoration: line-through; text-decoration-thickness: 1px; }
 .sizes input:disabled + label:hover { border-color: var(--line); }

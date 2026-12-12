@@ -1,6 +1,12 @@
 # One-off: split the live single-file page into the Next.js pieces (styles, markup, script) and apply the store changes.
 import re, sys
 src = open(sys.argv[1]).read()
+def _one(a, b, s):
+    assert s.count(a) == 1, (s.count(a), a[:90]); return s.replace(a, b)
+# the cleaner look: less repetition, less yellow (scripts/cleanup_patch.py)
+sys.path.insert(0, __import__('os').path.dirname(__file__))
+import cleanup_patch
+src = cleanup_patch.apply(src, _one)
 def one(a, b, s):
     assert s.count(a) == 1, (s.count(a), a[:90]); return s.replace(a, b)
 
