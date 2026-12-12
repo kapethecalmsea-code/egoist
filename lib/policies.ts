@@ -7,7 +7,7 @@ If your order arrives damaged, or we sent the wrong item or size, contact us wit
 
 export const DEFAULT_DELIVERY = `We deliver across Nigeria using couriers booked through Shipbubble. At checkout you choose the courier and see its price and estimated delivery time before you pay.
 
-We book your delivery after your payment is confirmed. When the courier has your order, we email you a tracking link.
+We book your delivery after your payment is confirmed. When the courier has your order, your order page shows the tracking, and we send you the link.
 
 Delivery times are the courier's estimates and can change, especially around public holidays.
 

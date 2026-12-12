@@ -85,13 +85,7 @@ export const MARKUP = `
       {{SIZES}}
       <button class="btn add" type="button">Add to bag</button>
       <div class="note" aria-live="polite"></div>
-      <details class="more">
-        <summary>Details &amp; size guide</summary>
-        <div class="more-body">
-          <p class="desc">Black tee. PROTECT THE EGO. across the chest in heavy yellow letters, and the full crest across the back.</p>
-          <!--GUIDE-->
-        </div>
-      </details>
+      <!--INFO-->
     </article>
   </section>
 

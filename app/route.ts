@@ -5,7 +5,8 @@
 import { MARKUP } from '@/lib/markup';
 import { STORE_CSS } from '@/lib/store-css';
 import { getSettings, guideFilled, whatsappLink, type Settings } from '@/lib/settings';
-import { SIZES } from '@/lib/products';
+import { SIZES, PRODUCTS } from '@/lib/products';
+import { DEFAULT_DELIVERY, DEFAULT_RETURNS } from '@/lib/policies';
 import { ordersOpen } from '@/lib/orders';
 
 export const revalidate = 300;
@@ -28,12 +29,24 @@ function sizes(s: Settings) {
   return html;
 }
 
-// the measurements, inside the "Details & size guide" panel under Add to bag
+// the measurements, in the Size guide row under Add to bag
 function guide(s: Settings) {
   if (!guideFilled(s)) return '<p class="guide-soon">Measurements coming soon. Between sizes? Message us before you order.</p>';
   const unit = s.sizeGuide.unit === 'cm' ? 'centimetres' : 'inches';
   const rows = SIZES.map(z => { const r = s.sizeGuide.rows[z]; return `<tr><td>${z}</td><td>${esc(r.chest || '—')}</td><td>${esc(r.length || '—')}</td></tr>`; }).join('');
   return `<div class="guide"><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody>${rows}</tbody></table><p>Measured flat, in ${unit}.</p></div>`;
+}
+
+// the rows under Add to bag: Description, Size guide, Delivery information, Return & exchange policy
+function info(s: Settings) {
+  const paras = (t: string) => t.split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+  const row = (title: string, body: string) => `<details><summary>${title}</summary><div class="info-body">${body}</div></details>`;
+  return `<div class="info">
+        ${row('Description', `<ul>${(PRODUCTS.tee.details ?? []).map(d => `<li>${esc(d)}</li>`).join('')}</ul>`)}
+        ${row('Size guide', guide(s))}
+        ${row('Delivery information', paras(s.policies.delivery || DEFAULT_DELIVERY))}
+        ${row('Return &amp; exchange policy', paras(s.returnsPolicy || DEFAULT_RETURNS))}
+      </div>`;
 }
 
 function footer(s: Settings) {
@@ -100,7 +113,7 @@ ${SITE ? `<meta property="og:url" content="${SITE}/">` : ''}
 
 export async function GET() {
   const settings = await getSettings();
-  let body = MARKUP.replace('{{SIZES}}', sizes(settings)).replace('{{FOOTER}}', footer(settings)).replace('<!--GUIDE-->', guide(settings));
+  let body = MARKUP.replace('{{SIZES}}', sizes(settings)).replace('{{FOOTER}}', footer(settings)).replace('<!--INFO-->', info(settings));
   const soldOut = SIZES.every(z => settings.stock[z] === 0);
   if (soldOut) {
     body = body.replace('<button class="btn add" type="button">Add to bag</button>', `<button class="btn add" type="button" disabled>Sold out</button>\n      ${waitlist('soldout')}`);

@@ -10,17 +10,24 @@ CSS = """
 .hero { padding-block: 4px 14px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tape { margin: 6px 0 32px; }
-/* Details & size guide: the description and measurements, folded away under Add to bag */
-.more { border: 1px solid var(--line); }
-.more summary { cursor: pointer; min-height: 46px; box-sizing: border-box; padding: 14px; list-style: none; display: flex; justify-content: space-between; align-items: center;
-  font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--bone); }
-.more summary::-webkit-details-marker { display: none; }
-.more summary::after { content: "+"; color: var(--gold); font-size: 15px; letter-spacing: 0; }
-.more[open] summary::after { content: "–"; }
-.more summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.more-body { border-top: 1px solid var(--line); padding: 14px; display: grid; gap: 12px; }
-.more-body .desc { margin: 0; }
-.more .guide { border: 0; margin: 0 -14px -14px; }
+/* Description, Size guide, Delivery, Returns: separate rows under Add to bag, divided by thin lines */
+.info { margin-top: 18px; border-top: 1px solid var(--line); }
+.info details { border-bottom: 1px solid var(--line); }
+.info summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  min-height: 66px; padding: 22px 0; box-sizing: border-box; font: 500 12px/1.3 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--bone); }
+.info summary::-webkit-details-marker { display: none; }
+.info summary::after { content: ""; flex: none; width: 16px; height: 16px;
+  background: linear-gradient(var(--bone), var(--bone)) center / 16px 1.5px no-repeat, linear-gradient(var(--bone), var(--bone)) center / 1.5px 16px no-repeat; }
+.info details[open] summary::after { background: linear-gradient(var(--bone), var(--bone)) center / 16px 1.5px no-repeat; }
+@media (hover: hover) { .info summary:hover { color: var(--gold); } }
+.info summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.info-body { padding: 0 0 26px; display: grid; gap: 12px; color: var(--ash); font-size: 13px; line-height: 1.75; }
+.info-body p { margin: 0; }
+.info-body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--bone); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.info-body li::before { content: "- "; }
+.info .guide { border: 0; margin: 0; }
+.info .guide th, .info .guide td { padding-inline: 0; }
+.info .guide p { padding: 10px 0 0; }
 .guide-soon { margin: 0; color: var(--ash); font-size: 11px; line-height: 1.6; }
 /* less yellow on the small stuff; the buttons, the headline, Add to bag, the tee and the tape keep it */
 .bag .total span:last-child { color: var(--bone); }
@@ -64,16 +71,9 @@ def apply(s, one):
     assert s.count('<span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span>') == 2
     s = s.replace('<span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span>',
                   '<span>PROTECT THE EGO. · PROTECT THE EGO. · PROTECT THE EGO. · PROTECT THE EGO. ·</span>')
-    # the description moves into a "Details & size guide" panel under Add to bag; <!--GUIDE--> is where the measurements go
+    # the description moves into four rows under Add to bag (Description, Size guide, Delivery, Returns), filled in by the site
     s = one('      <p class="desc">Black tee. PROTECT THE EGO. across the chest in heavy yellow letters, and the full crest across the back.</p>\n', '', s)
-    s = one('<div class="note" aria-live="polite"></div>', '''<div class="note" aria-live="polite"></div>
-      <details class="more">
-        <summary>Details &amp; size guide</summary>
-        <div class="more-body">
-          <p class="desc">Black tee. PROTECT THE EGO. across the chest in heavy yellow letters, and the full crest across the back.</p>
-          <!--GUIDE-->
-        </div>
-      </details>''', s)
+    s = one('<div class="note" aria-live="polite"></div>', '<div class="note" aria-live="polite"></div>\n      <!--INFO-->', s)
     # "Tap to zoom" words become a small zoom icon
     assert s.count('<span class="zoom-hint">Tap to zoom</span>') == 2
     s = s.replace('<span class="zoom-hint">Tap to zoom</span>', ZOOM_ICON)
