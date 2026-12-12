@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Egoist · Full site concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- the frame never changes colour; each drop brings one colour: --drop ---------- */
+@property --drop { syntax: '<color>'; inherits: true; initial-value: #fbce0e; }
+:root {
+  --night: #000; --bone: #efe9e1; --ash: #8d8580; --line: #26241f; --panel: #0b0a09;
+  --drop: #fbce0e; --tint: hue-rotate(0deg);
+  --display: "Archivo", "Arial Black", sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  transition: --drop .9s ease;
+}
+* { box-sizing: border-box; }
+html { background: var(--night); }
+body { margin: 0; background: var(--night); color: var(--bone); font: 14px/1.6 var(--mono); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body.locked { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { width: min(1120px, 100%); margin: 0 auto; padding-inline: 20px; }
+.mono { font: 500 11px/1.4 var(--mono); letter-spacing: .22em; text-transform: uppercase; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the crest is one shape painted in the drop colour, so it recolours with every drop */
+.mark { background: var(--drop); -webkit-mask: url(/crest-flat.webp) center / contain no-repeat; mask: url(/crest-flat.webp) center / contain no-repeat; }
+.tee { filter: var(--tint); transition: filter .9s ease; }
+
+/* ---------- intro: hold to protect the ego ---------- */
+.intro { position: fixed; inset: 0; z-index: 50; background: var(--night); display: grid; place-items: center; transition: opacity .6s .2s, visibility 0s .8s; }
+.intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.assemble { position: relative; width: min(78vw, 460px); aspect-ratio: 1880 / 1460; }
+.assemble i { position: absolute; inset: 0; background: var(--drop); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; will-change: transform, opacity; }
+.assemble i:nth-child(1) { -webkit-mask-image: url(crest-grass.svg); mask-image: url(crest-grass.svg); }
+.assemble i:nth-child(2) { -webkit-mask-image: url(crest-hl.svg); mask-image: url(crest-hl.svg); }
+.assemble i:nth-child(3) { -webkit-mask-image: url(crest-hr.svg); mask-image: url(crest-hr.svg); }
+.assemble i:nth-child(4) { -webkit-mask-image: url(crest-ban.svg); mask-image: url(crest-ban.svg); }
+.assemble i:nth-child(5) { -webkit-mask-image: url(crest-fig.svg); mask-image: url(crest-fig.svg); }
+.flash { position: absolute; inset: 0; background: var(--drop); opacity: 0; pointer-events: none; }
+.hold { position: absolute; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: grid; justify-items: center; gap: 14px;
+  background: none; border: 0; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ring { width: 64px; height: 64px; }
+.ring circle { fill: none; stroke-width: 2; }
+.ring .bg { stroke: var(--line); }
+.ring .fg { stroke: var(--drop); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.hold span { color: var(--ash); white-space: nowrap; }
+body.locked .mock { opacity: 0; pointer-events: none; }
+.skip { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); right: 18px; background: none; border: 0; color: var(--ash); cursor: pointer; padding: 12px; }
+
+/* ---------- header ---------- */
+header.top { position: fixed; inset: 0 0 auto; z-index: 20; height: calc(96px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 20px 0;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: linear-gradient(var(--night) 70%, transparent); }
+header.top button, header.top a.t { background: none; border: 0; cursor: pointer; padding: 12px 0; }
+header.top .right { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.spin { display: block; width: 66px; height: 52px; perspective: 400px; }
+.spin .mark { width: 100%; height: 100%; animation: coin 7s linear infinite; }
+@keyframes coin { to { transform: rotateY(360deg); } }
+.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--line); color: var(--ash); font-size: 10px; letter-spacing: 0; transition: background .3s, color .3s; }
+.count.has { background: var(--drop); color: var(--night); }
+.count.pop { animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { 40% { transform: scale(1.5); } }
+.bagbtn.wiggle svg { animation: wiggle .5s; }
+@keyframes wiggle { 25% { transform: rotate(-12deg); } 60% { transform: rotate(9deg); } }
+
+/* ---------- menu ---------- */
+.menu { position: fixed; inset: 0; z-index: 30; background: var(--night); padding: calc(110px + env(safe-area-inset-top, 0px)) 20px 40px; display: grid; align-content: start; gap: 6px;
+  clip-path: inset(0 0 100% 0); transition: clip-path .55s cubic-bezier(.7,0,.2,1); }
+.menu.open { clip-path: inset(0 0 0 0); }
+.menu a { font: 900 clamp(40px, 12vw, 96px)/.95 var(--display); font-stretch: 125%; text-transform: uppercase; display: flex; align-items: baseline; gap: 14px;
+  transform: translateY(40px); opacity: 0; transition: transform .5s, opacity .5s, color .2s; }
+.menu.open a { transform: none; opacity: 1; }
+.menu.open a:nth-child(2) { transition-delay: .06s; } .menu.open a:nth-child(3) { transition-delay: .12s; } .menu.open a:nth-child(4) { transition-delay: .18s; }
+.menu a small { font: 500 11px var(--mono); letter-spacing: .2em; color: var(--drop); }
+.menu a:hover { color: var(--drop); }
+.menu .close { position: absolute; top: calc(30px + env(safe-area-inset-top, 0px)); left: 20px; background: none; border: 0; cursor: pointer; padding: 12px 0; }
+
+/* ---------- page wipe between pages ---------- */
+.wipe { position: fixed; inset: 0; z-index: 40; background: var(--drop); transform: translateY(100%); pointer-events: none; display: grid; place-items: center; }
+.wipe .mark { width: 90px; height: 70px; background: var(--night); }
+.wipe.go { animation: wipe .9s cubic-bezier(.7,0,.2,1); }
+@keyframes wipe { 0% { transform: translateY(100%); } 45%, 55% { transform: translateY(0); } 100% { transform: translateY(-100%); } }
+
+main { padding-top: calc(96px + env(safe-area-inset-top, 0px)); min-height: 100vh; }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* ---------- tape: the drop's line, in the drop's colour ---------- */
+.tape { overflow: hidden; background: var(--drop); color: var(--night); transform: rotate(-1.6deg); margin: 0 -10px; padding: 10px 0; white-space: nowrap; }
+.tape div { display: inline-flex; animation: tape 18s linear infinite; }
+.tape span { font: 900 clamp(18px, 4.6vw, 30px)/1 var(--display); font-stretch: 125%; padding-right: 24px; }
+@keyframes tape { to { transform: translateX(-50%); } }
+
+/* ---------- home / drop hero ---------- */
+.hero { position: relative; padding: 12px 0 40px; overflow: hidden; }
+.ghost { position: absolute; right: -2vw; top: -4vw; font: 900 clamp(180px, 52vw, 560px)/.8 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1.5px var(--line); pointer-events: none; z-index: 0; }
+.hero .wrap { position: relative; z-index: 1; display: grid; gap: 18px; }
+.live { display: inline-flex; align-items: center; gap: 10px; color: var(--ash); }
+.live b { width: 8px; height: 8px; border-radius: 50%; background: var(--drop); animation: beat 1.4s infinite; }
+@keyframes beat { 50% { box-shadow: 0 0 0 7px transparent; opacity: .4; } 0% { box-shadow: 0 0 0 0 var(--drop); } }
+.title { margin: 0; font: 900 clamp(46px, 13vw, 132px)/.88 var(--display); font-stretch: 125%; text-transform: uppercase; }
+.title .w { display: inline-block; overflow: hidden; vertical-align: top; }
+.title .w > span { display: inline-block; transform: translateY(105%); animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes rise { to { transform: none; } }
+.title em { font-style: normal; color: var(--drop); }
+@media (min-width: 900px) { .hero .wrap { grid-template-columns: 1.05fr 1fr; align-items: center; column-gap: 40px; } .hero .wrap > :not(.campaign) { grid-column: 1; } .hero .campaign { grid-column: 2; grid-row: 1 / span 3; } }
+.campaign { position: relative; display: grid; place-items: center; margin-top: 4px; }
+.campaign .tee { width: min(88%, 520px); animation: float 6s ease-in-out infinite; filter: var(--tint) drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+@keyframes float { 50% { transform: translateY(-14px) rotate(-1.5deg); } }
+.halo { position: absolute; width: min(80%, 460px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--drop) 22%, transparent), transparent); }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 26px; background: var(--drop); color: var(--night); border: 0; cursor: pointer;
+  font: 500 12px var(--mono); letter-spacing: .22em; text-transform: uppercase; position: relative; overflow: hidden; }
+.cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45), transparent 70%); transform: translateX(-120%); }
+.cta:hover::after { transition: transform .7s; transform: translateX(120%); }
+.cta.ghostbtn { background: none; color: var(--bone); border: 1px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- piece cards ---------- */
+.sec { padding-block: 46px 10px; }
+.sechead { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+.sechead h2 { margin: 0; font: 900 clamp(24px, 6vw, 40px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; }
+.sechead a { color: var(--ash); }
+.sechead a:hover { color: var(--drop); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+.card { position: relative; display: grid; gap: 10px; }
+.card .pic { position: relative; aspect-ratio: 4 / 5; background: var(--panel); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
+.card .pic img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; transition: opacity .45s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.card .pic img + img { opacity: 0; transform: scale(.94); }
+.card:hover .pic img:first-child, .card:focus-visible .pic img:first-child { opacity: 0; transform: scale(1.05); }
+.card:hover .pic img + img, .card:focus-visible .pic img + img { opacity: 1; transform: none; }
+.card .pic::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--drop); transform: scaleX(0); transform-origin: left; transition: transform .5s; }
+.card:hover .pic::after { transform: scaleX(1); }
+.card .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.card .meta span:last-child { color: var(--ash); white-space: nowrap; }
+.card .soon { color: var(--ash); text-align: center; padding: 20px; }
+.card .soon .mark { width: 70px; height: 54px; margin: 0 auto 12px; background: var(--line); }
+.chip { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 8px; background: var(--night); border: 1px solid var(--line); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+.chip b { color: var(--drop); font-weight: 500; }
+/* sold out: grey picture, a stamp in that drop's colour */
+.card.out .pic img { filter: grayscale(1) brightness(.6); }
+.stamp { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 6px 12px; border: 2px solid var(--c); color: var(--c);
+  font: 900 15px/1 var(--display); font-stretch: 125%; letter-spacing: .04em; background: rgba(0,0,0,.6); }
+
+/* ---------- filter chips (shop) ---------- */
+.filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: none; }
+.filters button { flex: none; min-height: 40px; padding: 0 16px; background: none; border: 1px solid var(--line); cursor: pointer; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; transition: background .25s, color .25s, border-color .25s; }
+.filters button[aria-pressed="true"] { background: var(--drop); border-color: var(--drop); color: var(--night); }
+.empty { color: var(--ash); padding: 30px 0; grid-column: 1 / -1; }
+
+/* ---------- product page ---------- */
+.pdp { display: grid; gap: 24px; padding-block: 8px 40px; }
+@media (min-width: 900px) { .pdp { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 48px; } .pdp .buy { position: sticky; top: 110px; } }
+.flip { perspective: 1400px; }
+.flip .faces { position: relative; aspect-ratio: 1; transition: transform .9s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
+.flip.back .faces { transform: rotateY(180deg); }
+.flip .faces img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip .faces img:last-child { transform: rotateY(180deg); }
+.sides { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.sides button { min-height: 40px; padding: 0 18px; background: none; border: 1px solid var(--line); cursor: pointer; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+.sides button[aria-pressed="true"] { background: var(--drop); border-color: var(--drop); color: var(--night); }
+.buy { display: grid; gap: 16px; }
+.from { color: var(--ash); }
+.from b { color: var(--drop); font-weight: 500; }
+.buy h1 { margin: 0; font: 900 clamp(26px, 6vw, 40px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; }
+.price { font-size: 15px; }
+.sizes { display: flex; gap: 8px; border: 0; padding: 0; margin: 0; }
+.sizes label { flex: 1 1 0; min-width: 0; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--line); cursor: pointer; font-size: 12px; letter-spacing: .1em; transition: background .2s, color .2s, border-color .2s; }
+.sizes input { position: absolute; opacity: 0; pointer-events: none; }
+.sizes input:disabled + label { opacity: .35; cursor: not-allowed; }
+.sizes input:checked + label { background: var(--drop); border-color: var(--drop); color: var(--night); }
+.sizes input:focus-visible + label { outline: 2px solid var(--drop); outline-offset: 2px; }
+.add { width: 100%; }
+.note { min-height: 1.4em; margin: -6px 0 0; font-size: 12px; color: var(--drop); }
+.info { border-top: 1px solid var(--line); margin-top: 6px; }
+.info details { border-bottom: 1px solid var(--line); }
+.info summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 64px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.info summary::-webkit-details-marker { display: none; }
+.info summary::after { content: ""; width: 16px; height: 16px; flex: none;
+  background: linear-gradient(var(--bone), var(--bone)) center / 16px 1.5px no-repeat, linear-gradient(var(--bone), var(--bone)) center / 1.5px 16px no-repeat; transition: transform .3s; }
+.info details[open] summary::after { transform: rotate(180deg); background: linear-gradient(var(--bone), var(--bone)) center / 16px 1.5px no-repeat; }
+.info .body { padding: 0 0 24px; color: var(--ash); font-size: 13px; }
+.info ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--bone); text-transform: uppercase; letter-spacing: .06em; }
+.info li::before { content: "- "; }
+
+/* flying piece into the bag */
+.fly { position: fixed; z-index: 45; pointer-events: none; object-fit: contain; }
+.toast { position: fixed; left: 50%; top: calc(100px + env(safe-area-inset-top, 0px)); z-index: 46; transform: translate(-50%, -20px); opacity: 0; padding: 12px 18px; background: var(--drop); color: var(--night);
+  font: 900 15px/1 var(--display); font-stretch: 125%; letter-spacing: .03em; transition: transform .35s, opacity .35s; white-space: nowrap; }
+.toast.on { transform: translate(-50%, 0); opacity: 1; }
+
+/* ---------- drop page ---------- */
+.drophead { display: grid; gap: 10px; padding-block: 18px 26px; }
+.drophead .num { font: 900 clamp(110px, 34vw, 300px)/.78 var(--display); font-stretch: 125%; color: var(--drop); }
+.swatch { display: inline-flex; align-items: center; gap: 10px; color: var(--ash); }
+.swatch i { width: 14px; height: 14px; background: var(--drop); display: inline-block; }
+
+/* ---------- archive ---------- */
+.plate { border-top: 1px solid var(--line); padding: 26px 0 34px; display: grid; gap: 18px; }
+.plate .ph { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 18px; }
+.plate .n { font: 900 clamp(80px, 22vw, 170px)/.78 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1.5px var(--c); }
+.plate h3 { margin: 0 0 6px; font: 900 clamp(20px, 5vw, 32px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; }
+
+/* ---------- between drops ---------- */
+.between { min-height: calc(100vh - 96px); display: grid; align-content: center; gap: 26px; text-align: center; padding-block: 20px 120px; position: relative; overflow: hidden; }
+.between .teaser { width: min(70%, 360px); margin: 0 auto; filter: var(--tint) blur(14px) brightness(.8); opacity: .75; animation: float 6s ease-in-out infinite; }
+.between h1 { margin: 0; font: 900 clamp(34px, 10vw, 84px)/.9 var(--display); font-stretch: 125%; text-transform: uppercase; }
+.between h1 em { font-style: normal; color: var(--drop); }
+.clock { display: flex; justify-content: center; gap: clamp(8px, 3vw, 22px); }
+.clock div { display: grid; gap: 6px; }
+.clock b { display: block; min-width: 2.1ch; padding: 10px 8px; background: var(--panel); border: 1px solid var(--line); font: 900 clamp(30px, 10vw, 64px)/1 var(--display); font-stretch: 100%; font-variant-numeric: tabular-nums; color: var(--drop); }
+.clock b.tick { animation: tick .45s cubic-bezier(.3,1.4,.5,1); }
+@keyframes tick { 0% { transform: rotateX(80deg); opacity: .3; } }
+.clock small { color: var(--ash); font-size: 10px; letter-spacing: .2em; }
+.wl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: min(100%, 440px); margin: 0 auto; }
+.wl input { min-height: 50px; padding: 0 14px; background: var(--panel); border: 1px solid var(--line); color: var(--bone); font: 16px var(--mono); border-radius: 0; min-width: 0; }
+.wl .cta { min-height: 50px; padding: 0 18px; }
+
+footer.end { border-top: 1px solid var(--line); margin-top: 60px; padding: 26px 20px calc(110px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--ash); }
+footer.end button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ash); letter-spacing: inherit; text-transform: inherit; }
+footer.end button:hover, footer.end a:hover { color: var(--drop); }
+
+/* ---------- the mock-up's own controls ---------- */
+.mock { transition: opacity .4s; position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
+  padding: 6px; background: rgba(20,19,17,.92); border: 1px solid #3a3730; border-radius: 999px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; }
+.mock > span { padding: 0 8px 0 10px; font-size: 9px; letter-spacing: .2em; color: var(--ash); }
+.mock button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: none; border: 1px solid transparent; cursor: pointer;
+  font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone); }
+.mock button i { width: 9px; height: 9px; border-radius: 50%; }
+.mock button[aria-pressed="true"] { border-color: var(--bone); }
+@media (max-width: 380px) { .mock > span { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body class="locked">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="toRed" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".92 0 .08 0 0  0 .19 .81 0 0  0 .15 .85 0 0  0 0 0 1 0"/></filter></svg>
+<!-- intro -->
+<div class="intro" id="intro">
+  <div class="assemble" id="assemble" role="img" aria-label="The Egoist crest"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="flash" id="flash"></div>
+  <button class="hold" id="hold" type="button" aria-label="Hold to protect the ego">
+    <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="29"/><circle class="fg" id="ringFg" cx="32" cy="32" r="29"/></svg>
+    <span class="mono" id="holdText">Hold to protect the ego</span>
+  </button>
+  <button class="skip mono" id="skip" type="button">Skip</button>
+</div>
+
+<header class="top">
+  <div><button class="mono" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button></div>
+  <a href="#/" class="spin" aria-label="Egoist, home"><div class="mark"></div></a>
+  <div class="right">
+    <button class="mono bagbtn" id="bagBtn" type="button" aria-label="Bag">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Bag <span class="count" id="count">0</span>
+    </button>
+  </div>
+</header>
+
+<nav class="menu" id="menu" aria-label="Site">
+  <button class="close mono" id="menuClose" type="button">Close</button>
+  <a href="#/drop/current" id="menuDrop"><span>Drop</span> <small id="menuDropN">02 · live</small></a>
+  <a href="#/shop">Shop</a>
+  <a href="#/archive">Archive</a>
+  <a href="#/">Home</a>
+</nav>
+
+<div class="wipe" id="wipe"><div class="mark"></div></div>
+<main id="app" tabindex="-1"></main>
+<div class="toast" id="toast" role="status">ADDED TO BAG.</div>
+
+<div class="mock" role="group" aria-label="Mock-up controls">
+  <span>MOCK-UP</span>
+  <button type="button" data-drop="01" aria-pressed="false"><i style="background:#fbce0e"></i>Drop 01</button>
+  <button type="button" data-drop="02" aria-pressed="true"><i style="background:#e5322b"></i>Drop 02</button>
+  <button type="button" id="betweenBtn" aria-pressed="false">Between</button>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const naira = n => '₦' + n.toLocaleString('en-NG');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- what the owner page would hold: drops, each with one colour, and pieces ----
+  // Drop 02 is an example: its pieces are the Drop 01 photos recoloured, until real ones exist.
+  const DROPS = {
+    '01': { n: '01', name: 'Protect the Ego', line: 'PROTECT THE EGO.', color: '#fbce0e', tint: 'hue-rotate(0deg)', date: 'Sold out' },
+    '02': { n: '02', name: 'Red Season', line: 'EGO ABOVE ALL.', color: '#e5322b', tint: 'url(#toRed)', date: 'Example drop' },
+  };
+  const PIECES = [
+    { id: 'ego-tee', drop: '01', type: 'Tees', name: 'Protect the Ego Tee', price: 30000, front: '/tee-text.webp', back: '/tee-crest.webp',
+      points: ['Black tee', 'PROTECT THE EGO. across the chest in heavy yellow', 'Full Egoist crest across the back'] },
+    { id: 'red-tee', drop: '02', type: 'Tees', name: 'Ego Tee (Red)', price: 32000, front: '/tee-text.webp', back: '/tee-crest.webp',
+      points: ['Example piece for this mock-up', 'Red print across the chest', 'Crest across the back'] },
+    { id: 'red-crest', drop: '02', type: 'Tees', name: 'Crest Tee (Red)', price: 32000, front: '/tee-crest.webp', back: '/tee-text.webp',
+      points: ['Example piece for this mock-up', 'Full crest on the front'] },
+    { id: 'red-hood', drop: '02', type: 'Hoodies', name: 'Hoodie', soon: true },
+    { id: 'red-cap', drop: '02', type: 'Accessories', name: 'Cap', soon: true },
+  ];
+
+  // ---- state ----
+  let current = '02', between = false, bag = 0;
+  const pieceTint = p => DROPS[p.drop].tint;
+  function setDrop(n) {
+    current = n;
+    const d = DROPS[n];
+    document.documentElement.style.setProperty('--drop', d.color);
+    document.documentElement.style.setProperty('--tint', d.tint);
+    document.querySelectorAll('.mock [data-drop]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.drop === n)));
+    $('menuDropN').textContent = between ? 'next · ' + n : n + ' · live';
+  }
+  const archived = () => Object.keys(DROPS).filter(n => n < current);
+  const live = () => between ? [] : PIECES.filter(p => p.drop === current);
+
+  // ---- intro: hold, the crest assembles in the drop's colour ----
+  const layers = [...$('assemble').children];
+  const SCATTER = [[0, 60, 0, .9], [-70, -30, -18, .85], [70, -30, 18, .85], [0, 80, 6, .9], [0, -60, 0, 1.15]];
+  let p = 0, holding = false, last = 0, done = false;
+  const ringLen = 2 * Math.PI * 29;
+  $('ringFg').style.strokeDasharray = ringLen;
+  function drawIntro() {
+    const e = 1 - Math.pow(1 - p, 3);
+    layers.forEach((l, i) => {
+      const [x, y, r, s] = SCATTER[i], k = 1 - e;
+      l.style.transform = `translate(${x * k}%, ${y * k}%) rotate(${r * k}deg) scale(${1 + (s - 1) * k})`;
+      l.style.opacity = .15 + .85 * e;
+    });
+    $('ringFg').style.strokeDashoffset = ringLen * (1 - p);
+  }
+  function loop(t) {
+    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    if (!done) {
+      p = Math.max(0, Math.min(1, p + (holding ? dt / 1.6 : -dt / .9)));
+      $('holdText').textContent = holding ? (p > .7 ? 'Almost…' : 'Keep holding') : (p > 0 ? 'Let go and it falls' : 'Hold to protect the ego');
+      drawIntro();
+      if (p >= 1) return finish();
+      requestAnimationFrame(loop);
+    }
+  }
+  function finish() {
+    done = true;
+    $('flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
+    $('assemble').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(.2) translateY(-180%)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+    setTimeout(() => { $('intro').classList.add('gone'); document.body.classList.remove('locked'); reveal(); }, 500);
+    try { sessionStorage.setItem('egoist-intro', '1'); } catch (_) {}
+  }
+  const hold = $('hold');
+  hold.addEventListener('pointerdown', e => { e.preventDefault(); holding = true; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => hold.addEventListener(ev, () => { holding = false; }));
+  hold.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); holding = true; } });
+  hold.addEventListener('keyup', () => { holding = false; });
+  $('skip').addEventListener('click', () => { p = 1; drawIntro(); finish(); });
+  function startIntro() {
+    done = false; p = 0; last = 0; drawIntro();
+    $('assemble').getAnimations().forEach(a => a.cancel());
+    $('intro').classList.remove('gone'); document.body.classList.add('locked');
+    requestAnimationFrame(loop);
+  }
+
+  // ---- pages ----
+  const words = t => t.split(' ').map((w, i) => `<span class="w"><span style="animation-delay:${.15 + i * .09}s">${esc(w)}</span></span>`).join(' ');
+  const tape = (line, reverse) => { const s = `<span>${esc(line)} ·</span>`.repeat(6); return `<div class="tape"${reverse ? ' style="transform:rotate(1.4deg)"' : ''}><div>${s}${s}</div></div>`; };
+  function card(pc, out) {
+    const d = DROPS[pc.drop];
+    if (pc.soon) return `<div class="card reveal"><div class="pic"><div class="soon"><div class="mark"></div><span class="mono">Coming in Drop ${d.n}</span></div></div><div class="meta"><span>${esc(pc.name)}</span><span>Soon</span></div></div>`;
+    return `<a class="card reveal${out ? ' out' : ''}" href="#/p/${pc.id}" style="--c:${d.color}">
+      <div class="pic"><span class="chip">Drop <b style="color:${d.color}">${d.n}</b></span>
+        <img src="${pc.front}" alt="${esc(pc.name)}, front" style="filter:${pieceTint(pc)}${out ? ' grayscale(1) brightness(.6)' : ''}" loading="lazy">
+        <img src="${pc.back}" alt="" style="filter:${pieceTint(pc)}${out ? ' grayscale(1) brightness(.6)' : ''}" loading="lazy">
+        ${out ? '<span class="stamp">SOLD OUT</span>' : ''}</div>
+      <div class="meta"><span>${esc(pc.name)}</span><span>${naira(pc.price)}</span></div></a>`;
+  }
+  function home() {
+    if (between) return betweenPage();
+    const d = DROPS[current], pieces = live(), arc = archived();
+    return `
+      <section class="hero"><div class="ghost" aria-hidden="true">${d.n}</div><div class="wrap">
+        <span class="live mono reveal"><b></b>Drop ${d.n} · live now</span>
+        <h1 class="title">${words(d.name)}</h1>
+        <div class="campaign reveal"><div class="halo"></div><img class="tee" src="${pieces[0].front}" alt="${esc(pieces[0].name)}"></div>
+        <div class="row reveal"><a class="cta" href="#/drop/${d.n}">Enter the drop →</a><a class="cta ghostbtn" href="#/shop">Shop all</a></div>
+      </div></section>
+      ${tape(d.line)}
+      <section class="sec wrap"><div class="sechead"><h2 class="reveal">Drop ${d.n}</h2><a class="mono" href="#/drop/${d.n}">See all</a></div>
+        <div class="grid">${pieces.map(pc => card(pc)).join('')}</div></section>
+      <section class="sec wrap"><div class="sechead"><h2 class="reveal">Archive</h2><a class="mono" href="#/archive">Open</a></div>
+        ${arc.length ? `<div class="grid">${arc.flatMap(n => PIECES.filter(pc => pc.drop === n && !pc.soon)).map(pc => card(pc, true)).join('')}</div>` : '<p class="empty">The archive starts once Drop 01 is gone.</p>'}</section>`;
+  }
+  function dropPage(n) {
+    if (n === 'current') n = current;
+    const d = DROPS[n]; if (!d) return notFound();
+    const isOut = n < current, isNext = between && n === current;
+    const pieces = PIECES.filter(pc => pc.drop === n);
+    return `
+      <section class="wrap drophead" style="--drop:${d.color}">
+        <span class="mono reveal" style="color:var(--ash)">${isNext ? 'Next drop' : isOut ? 'Archive' : 'Live now'}</span>
+        <div class="num reveal">${d.n}</div>
+        <h1 class="title">${words(d.name)}</h1>
+        <span class="swatch mono reveal"><i></i>${n === '02' ? 'Example drop' : 'Drop colour'} · ${d.color.toUpperCase()}</span>
+      </section>
+      <div style="--drop:${d.color}">${tape(d.line)}</div>
+      <section class="sec wrap"><div class="grid">${isNext ? '<p class="empty">The pieces show on drop day.</p>' : pieces.map(pc => card(pc, isOut)).join('')}</div></section>`;
+  }
+  let filter = 'All';
+  function shop() {
+    const all = between ? [] : PIECES.filter(pc => pc.drop === current);
+    const types = ['All', ...new Set(PIECES.map(pc => pc.type))];
+    const shown = all.filter(pc => filter === 'All' || pc.type === filter);
+    return `<section class="sec wrap" style="padding-top:18px">
+      <div class="sechead"><h2 class="title" style="font-size:clamp(40px,11vw,96px)">${words('Shop')}</h2><span class="mono" style="color:var(--ash)">${all.filter(p => !p.soon).length} pieces</span></div>
+      <div class="filters" role="group" aria-label="Filter">${types.map(t => `<button type="button" data-f="${t}" aria-pressed="${t === filter}">${t}</button>`).join('')}</div>
+      <div class="grid">${shown.length ? shown.map(pc => card(pc)).join('') : `<p class="empty">${between ? 'Nothing live between drops. The archive keeps the history.' : 'Nothing in this category yet.'}</p>`}</div></section>`;
+  }
+  function archive() {
+    const arc = archived();
+    return `<section class="sec wrap" style="padding-top:18px">
+      <h1 class="title" style="font-size:clamp(40px,11vw,96px);margin-bottom:24px">${words('Archive')}</h1>
+      ${arc.length ? arc.map(n => { const d = DROPS[n]; return `<article class="plate reveal" style="--c:${d.color}">
+        <div class="ph"><div class="n">${d.n}</div><div><h3>${esc(d.name)}</h3><span class="swatch mono" style="--drop:${d.color}"><i></i>Sold out</span></div></div>
+        <div class="grid">${PIECES.filter(pc => pc.drop === n && !pc.soon).map(pc => card(pc, true)).join('')}</div></article>`; }).join('')
+      : '<p class="empty">Nothing here yet. Every drop lands here once it sells out, so people can see what they missed.</p>'}</section>`;
+  }
+  function product(id) {
+    const pc = PIECES.find(x => x.id === id && !x.soon); if (!pc) return notFound();
+    const d = DROPS[pc.drop], out = pc.drop < current;
+    return `<section class="wrap pdp" style="--drop:${d.color};--tint:${d.tint}">
+      <div class="reveal"><div class="flip" id="flip"><div class="faces"><img class="tee" src="${pc.front}" alt="${esc(pc.name)}, front"><img class="tee" src="${pc.back}" alt="${esc(pc.name)}, back"></div></div>
+        <div class="sides" role="group" aria-label="Side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div></div>
+      <div class="buy reveal">
+        <a class="from mono" href="#/drop/${d.n}">From <b>Drop ${d.n}</b> · ${esc(d.name)}</a>
+        <h1>${esc(pc.name)}</h1><div class="price">${naira(pc.price)}</div>
+        <fieldset class="sizes"><legend class="vh">Size</legend>${['S', 'M', 'L', 'XL', 'XXL'].map(z => `<input type="radio" name="size" id="z-${z}" value="${z}"${out ? ' disabled' : ''}><label for="z-${z}">${z}</label>`).join('')}</fieldset>
+        <button class="cta add" id="addBtn" type="button"${out ? ' disabled style="background:none;color:var(--ash);border:1px solid var(--line)"' : ''}>${out ? 'Sold out' : 'Add to bag'}</button>
+        <p class="note" id="note" aria-live="polite"></p>
+        <div class="info">
+          <details><summary>Description</summary><div class="body"><ul>${pc.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></details>
+          <details><summary>Size guide</summary><div class="body">Measurements from your owner page.</div></details>
+          <details><summary>Delivery information</summary><div class="body">Your delivery policy, as on the live site.</div></details>
+          <details><summary>Return &amp; exchange policy</summary><div class="body">Your returns policy, as on the live site.</div></details>
+        </div>
+      </div></section>`;
+  }
+  let clockTimer = 0;
+  function betweenPage() {
+    const d = DROPS[current];
+    return `<section class="between wrap">
+      <span class="live mono reveal" style="justify-content:center"><b></b>Next drop · ${d.n}</span>
+      <img class="teaser" src="${PIECES.find(pc => pc.drop === current && !pc.soon).front}" alt="">
+      <h1 class="title" style="font-size:clamp(34px,10vw,84px)">${words('Something is')} <em>${words('coming.')}</em></h1>
+      <div class="clock reveal" id="clock">${['Days', 'Hrs', 'Min', 'Sec'].map(u => `<div><b data-u="${u}">00</b><small class="mono">${u}</small></div>`).join('')}</div>
+      <form class="wl reveal" onsubmit="event.preventDefault();this.innerHTML='<p class=&quot;mono&quot; style=&quot;grid-column:1/-1;color:var(--drop)&quot;>You\\'re on the list.</p>'">
+        <input type="text" placeholder="WhatsApp or email" aria-label="WhatsApp number or email"><button class="cta" type="submit">Notify me</button></form>
+      <a class="mono reveal" href="#/archive" style="color:var(--ash)">Meanwhile: the archive →</a></section>`;
+  }
+  function startClock() {
+    clearInterval(clockTimer);
+    const end = Date.now() + ((3 * 24 + 14) * 3600 + 22 * 60 + 9) * 1000;
+    const tick = () => {
+      const el = $('clock'); if (!el) return clearInterval(clockTimer);
+      let s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      const v = { Days: Math.floor(s / 86400), Hrs: Math.floor(s / 3600) % 24, Min: Math.floor(s / 60) % 60, Sec: s % 60 };
+      el.querySelectorAll('b').forEach(b => { const t = String(v[b.dataset.u]).padStart(2, '0'); if (b.textContent !== t) { b.textContent = t; b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); } });
+    };
+    tick(); clockTimer = setInterval(tick, 1000);
+  }
+  const notFound = () => `<section class="sec wrap"><h1 class="title">Lost.</h1><p><a class="cta" href="#/">Home</a></p></section>`;
+
+  // ---- router, with the wipe in the drop's colour ----
+  let first = true;
+  function render() {
+    const h = location.hash.replace(/^#/, '') || '/';
+    const [, a, b] = h.split('/');
+    const html = !a ? home() : a === 'drop' ? dropPage(b) : a === 'shop' ? shop() : a === 'archive' ? archive() : a === 'p' ? product(b) : notFound();
+    $('app').innerHTML = html + `<footer class="end mono"><span>Egoist © 2026</span><a href="#/archive">Archive</a><button type="button" id="replay">Replay intro</button></footer>`;
+    wire();
+    window.scrollTo(0, 0);
+    if (!document.body.classList.contains('locked')) reveal();
+  }
+  function go() {
+    $('menu').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false');
+    if (first || reduce) { first = false; render(); return; }
+    const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
+    setTimeout(render, 420);
+  }
+  addEventListener('hashchange', go);
+  function reveal() {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal:not(.in)').forEach((el, i) => { el.style.transitionDelay = (Math.min(i, 6) * .06) + 's'; io.observe(el); });
+    document.querySelectorAll('.title .w > span').forEach(s => { s.style.animationPlayState = 'running'; });
+  }
+  function wire() {
+    document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
+    document.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => {
+      $('flip').classList.toggle('back', b.dataset.side === 'back');
+      document.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    const add = $('addBtn');
+    if (add) add.addEventListener('click', () => addToBag(add));
+    const rp = $('replay'); if (rp) rp.addEventListener('click', startIntro);
+    if ($('clock')) startClock();
+  }
+  // ---- add to bag: the piece flies into the bag in an arc ----
+  function addToBag(btn) {
+    const size = document.querySelector('.sizes input:checked');
+    if (!size) { $('note').textContent = 'Pick a size first.'; document.querySelector('.sizes').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 }); return; }
+    $('note').textContent = '';
+    const src = document.querySelector('#flip .faces img'), r = src.getBoundingClientRect(), t = $('bagBtn').getBoundingClientRect();
+    const f = document.createElement('img'); f.className = 'fly tee'; f.src = src.src; f.alt = '';
+    Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', filter: getComputedStyle(src).filter });
+    document.body.appendChild(f);
+    const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height / 2 - (r.top + r.height / 2);
+    const anim = f.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
+      { transform: `translate(${dx * .35}px, ${dy * .35 - 90}px) scale(.55) rotate(-12deg)`, opacity: 1, offset: .45 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.04) rotate(20deg)`, opacity: .6 },
+    ], { duration: reduce ? 10 : 900, easing: 'cubic-bezier(.5,0,.3,1)' });
+    anim.onfinish = () => {
+      f.remove(); bag++;
+      const c = $('count'); c.textContent = bag; c.classList.add('has'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+      const bb = $('bagBtn'); bb.classList.remove('wiggle'); void bb.offsetWidth; bb.classList.add('wiggle');
+      const toast = $('toast'); toast.textContent = `ADDED TO BAG. · ${size.value}`; toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 1800);
+      try { navigator.vibrate && navigator.vibrate([12, 30, 20]); } catch (_) {}
+    };
+  }
+
+  // ---- menu ----
+  $('menuBtn').addEventListener('click', () => { const o = $('menu').classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded', String(o)); });
+  $('menuClose').addEventListener('click', () => { $('menu').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); });
+  $('bagBtn').addEventListener('click', () => { const t = $('toast'); t.textContent = bag ? `${bag} IN THE BAG · CHECKOUT AS ON THE LIVE SITE` : 'YOUR BAG IS EMPTY.'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); });
+
+  // ---- mock-up controls: switch the live drop, or switch to between drops ----
+  document.querySelectorAll('.mock [data-drop]').forEach(b => b.addEventListener('click', () => { setDrop(b.dataset.drop); filter = 'All'; go(); }));
+  $('betweenBtn').addEventListener('click', () => {
+    between = !between; $('betweenBtn').setAttribute('aria-pressed', String(between)); setDrop(current);
+    if (location.hash && location.hash !== '#/') location.hash = '#/'; else go();
+  });
+
+  setDrop('02');
+  render();
+  let seen = false; try { seen = sessionStorage.getItem('egoist-intro') === '1'; } catch (_) {}
+  if (seen) { $('intro').classList.add('gone'); document.body.classList.remove('locked'); reveal(); } else startIntro();
+})();
+</script>
+</body>
+</html>
