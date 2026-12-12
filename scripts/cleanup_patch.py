@@ -6,12 +6,10 @@ CSS = """
 /* ---------- cleaner look ---------- */
 /* header: just the crest and the bag */
 .topbar { justify-content: flex-end; }
-/* the hero is the small line and the headline; the tee follows straight after; the tape runs under the product */
-.hero { padding-block: 8px 28px; }
-.grid { padding-bottom: 44px; }
-.tape { margin: 0 0 36px; }
+/* the yellow tape opens the page in place of the big headline; the tee follows straight after */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tape { margin: 6px 0 32px; }
 /* less yellow on the small stuff; the buttons, the headline, Add to bag, the tee and the tape keep it */
-.tag b { color: var(--bone); }
 .bag .total span:last-child { color: var(--bone); }
 .note.warn { color: var(--bone); }
 .sound.on .track b { color: var(--bone); }
@@ -45,13 +43,11 @@ ZOOM_ICON = ('<span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 20 20
 def apply(s, one):
     # remove: the Drop 01 link in the header, the line under the headline
     s = one('  <a href="#drop">Drop 01</a>\n', '', s)
-    s = one("    <p>One tee. Black, printed in yellow, front and back. That's the whole drop.</p>\n", '', s)
-    # move the yellow tape from between the headline and the tee to between the tee and the footer
-    m = re.search(r'\n  <div class="tape" aria-hidden="true">.*?</div>\n', s)
-    assert m, 'tape not found'
-    tape = m.group(0).strip('\n')
-    s = s[:m.start()] + '\n' + s[m.end():]
-    s = one('  <footer class="wrap">', tape + '\n\n  <footer class="wrap">', s)
+    # the big PROTECT THE EGO. headline block makes way for the yellow tape, which now opens the page
+    # (the heading stays for screen readers and search engines, just not on screen)
+    s, n = re.subn(r'\n  <section class="wrap hero">.*?</section>\n',
+                   '\n  <h1 class="vh">Egoist: Protect the Ego. Drop 01, Lagos.</h1>\n', s, count=1, flags=re.S)
+    assert n == 1, 'hero not found'
     # "Tap to zoom" words become a small zoom icon
     assert s.count('<span class="zoom-hint">Tap to zoom</span>') == 2
     s = s.replace('<span class="zoom-hint">Tap to zoom</span>', ZOOM_ICON)

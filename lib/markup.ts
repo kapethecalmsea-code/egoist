@@ -63,11 +63,9 @@ export const MARKUP = `
 </nav>
 
 <main class="site" id="site" aria-hidden="true">
-  <section class="wrap hero">
-    <span class="tag">Egoist · Lagos · <b>Drop 01</b></span>
-    <h1>PROTECT THE EGO.</h1>
-  </section>
+  <h1 class="vh">Egoist: Protect the Ego. Drop 01, Lagos.</h1>
 
+  <div class="tape" aria-hidden="true"><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span></div>
 
   <section class="wrap grid" id="drop" aria-label="Product">
     <article class="card" data-id="tee" data-name="Protect the Ego Tee" data-img="/tee-text.webp" data-price="30000">
@@ -86,8 +84,6 @@ export const MARKUP = `
       <div class="note" aria-live="polite"></div>
     </article>
   </section>
-
-  <div class="tape" aria-hidden="true"><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span></div>
 
   {{FOOTER}}
 </main>

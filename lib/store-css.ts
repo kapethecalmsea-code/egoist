@@ -375,12 +375,10 @@ footer button:hover { color: var(--gold); }
 /* ---------- cleaner look ---------- */
 /* header: just the crest and the bag */
 .topbar { justify-content: flex-end; }
-/* the hero is the small line and the headline; the tee follows straight after; the tape runs under the product */
-.hero { padding-block: 8px 28px; }
-.grid { padding-bottom: 44px; }
-.tape { margin: 0 0 36px; }
+/* the yellow tape opens the page in place of the big headline; the tee follows straight after */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tape { margin: 6px 0 32px; }
 /* less yellow on the small stuff; the buttons, the headline, Add to bag, the tee and the tape keep it */
-.tag b { color: var(--bone); }
 .bag .total span:last-child { color: var(--bone); }
 .note.warn { color: var(--bone); }
 .sound.on .track b { color: var(--bone); }
