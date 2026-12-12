@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Egoist · Full site concept</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* ---------- the frame never changes colour; each drop brings one colour: --drop ---------- */
-@property --drop { syntax: '<color>'; inherits: true; initial-value: #fbce0e; }
+@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
+  src: url(fonts/archivo-latin-wdth-normal.woff2) format("woff2-variations"), url(fonts/archivo-latin-wdth-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-style: normal; font-display: swap; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-style: normal; font-display: swap; font-weight: 500; src: url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); }
+
+/* the frame never changes colour; each drop brings one colour: --drop */
+@property --drop { syntax: '<color>'; inherits: true; initial-value: #e5322b; }
 :root {
   --night: #000; --bone: #efe9e1; --ash: #8d8580; --line: #26241f; --panel: #0b0a09;
-  --drop: #fbce0e; --tint: hue-rotate(0deg);
-  --display: "Archivo", "Arial Black", sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --drop: #e5322b;
+  --display: "Archivo", "Arial Black", sans-serif; --mono: "Plex Mono", ui-monospace, monospace;
   transition: --drop .9s ease;
 }
 * { box-sizing: border-box; }
@@ -27,9 +30,9 @@ img { display: block; max-width: 100%; }
 .wrap { width: min(1120px, 100%); margin: 0 auto; padding-inline: 20px; }
 .mono { font: 500 11px/1.4 var(--mono); letter-spacing: .22em; text-transform: uppercase; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* the crest is one shape painted in the drop colour, so it recolours with every drop */
 .mark { background: var(--drop); -webkit-mask: url(/crest-flat.webp) center / contain no-repeat; mask: url(/crest-flat.webp) center / contain no-repeat; }
-.tee { filter: var(--tint); transition: filter .9s ease; }
+/* Drop 02's tees are Drop 01's photos with the print turned red (mock-up only) */
+.tint { filter: url(#toRed); }
 
 /* ---------- intro: hold to protect the ego ---------- */
 .intro { position: fixed; inset: 0; z-index: 50; background: var(--night); display: grid; place-items: center; transition: opacity .6s .2s, visibility 0s .8s; }
@@ -49,15 +52,16 @@ img { display: block; max-width: 100%; }
 .ring .bg { stroke: var(--line); }
 .ring .fg { stroke: var(--drop); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
 .hold span { color: var(--ash); white-space: nowrap; }
-body.locked .mock { opacity: 0; pointer-events: none; }
 .skip { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); right: 18px; background: none; border: 0; color: var(--ash); cursor: pointer; padding: 12px; }
+body.locked .mock { opacity: 0; pointer-events: none; }
+body.locked .word span, body.locked .title .w > span { animation-play-state: paused; }
 
 /* ---------- header ---------- */
-header.top { position: fixed; inset: 0 0 auto; z-index: 20; height: calc(96px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 20px 0;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: linear-gradient(var(--night) 70%, transparent); }
-header.top button, header.top a.t { background: none; border: 0; cursor: pointer; padding: 12px 0; }
-header.top .right { justify-self: end; display: flex; align-items: center; gap: 8px; }
-.spin { display: block; width: 66px; height: 52px; perspective: 400px; }
+header.top { position: fixed; inset: 0 0 auto; z-index: 20; height: calc(84px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 20px 0;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: linear-gradient(var(--night) 65%, transparent); }
+header.top button { background: none; border: 0; cursor: pointer; padding: 12px 0; }
+header.top .right { justify-self: end; }
+.spin { display: block; width: 60px; height: 48px; perspective: 400px; }
 .spin .mark { width: 100%; height: 100%; animation: coin 7s linear infinite; }
 @keyframes coin { to { transform: rotateY(360deg); } }
 .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--line); color: var(--ash); font-size: 10px; letter-spacing: 0; transition: background .3s, color .3s; }
@@ -68,98 +72,141 @@ header.top .right { justify-self: end; display: flex; align-items: center; gap: 
 @keyframes wiggle { 25% { transform: rotate(-12deg); } 60% { transform: rotate(9deg); } }
 
 /* ---------- menu ---------- */
-.menu { position: fixed; inset: 0; z-index: 30; background: var(--night); padding: calc(110px + env(safe-area-inset-top, 0px)) 20px 40px; display: grid; align-content: start; gap: 6px;
+.menu { position: fixed; inset: 0; z-index: 30; background: var(--night); padding: calc(100px + env(safe-area-inset-top, 0px)) 20px 40px; display: grid; align-content: start; gap: 6px;
   clip-path: inset(0 0 100% 0); transition: clip-path .55s cubic-bezier(.7,0,.2,1); }
 .menu.open { clip-path: inset(0 0 0 0); }
 .menu a { font: 900 clamp(40px, 12vw, 96px)/.95 var(--display); font-stretch: 125%; text-transform: uppercase; display: flex; align-items: baseline; gap: 14px;
   transform: translateY(40px); opacity: 0; transition: transform .5s, opacity .5s, color .2s; }
 .menu.open a { transform: none; opacity: 1; }
-.menu.open a:nth-child(2) { transition-delay: .06s; } .menu.open a:nth-child(3) { transition-delay: .12s; } .menu.open a:nth-child(4) { transition-delay: .18s; }
+.menu.open a:nth-child(3) { transition-delay: .06s; } .menu.open a:nth-child(4) { transition-delay: .12s; } .menu.open a:nth-child(5) { transition-delay: .18s; }
 .menu a small { font: 500 11px var(--mono); letter-spacing: .2em; color: var(--drop); }
 .menu a:hover { color: var(--drop); }
-.menu .close { position: absolute; top: calc(30px + env(safe-area-inset-top, 0px)); left: 20px; background: none; border: 0; cursor: pointer; padding: 12px 0; }
+.menu .close { position: absolute; top: calc(24px + env(safe-area-inset-top, 0px)); left: 20px; background: none; border: 0; cursor: pointer; padding: 12px 0; }
 
-/* ---------- page wipe between pages ---------- */
+/* ---------- page wipe ---------- */
 .wipe { position: fixed; inset: 0; z-index: 40; background: var(--drop); transform: translateY(100%); pointer-events: none; display: grid; place-items: center; }
 .wipe .mark { width: 90px; height: 70px; background: var(--night); }
 .wipe.go { animation: wipe .9s cubic-bezier(.7,0,.2,1); }
 @keyframes wipe { 0% { transform: translateY(100%); } 45%, 55% { transform: translateY(0); } 100% { transform: translateY(-100%); } }
 
-main { padding-top: calc(96px + env(safe-area-inset-top, 0px)); min-height: 100vh; }
+main { padding-top: calc(84px + env(safe-area-inset-top, 0px)); min-height: 100vh; }
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); }
 .reveal.in { opacity: 1; transform: none; }
 
-/* ---------- tape: the drop's line, in the drop's colour ---------- */
+/* ---------- home: the brand, not a product ---------- */
+.bhero { position: relative; padding-block: 8px 30px; overflow: hidden; }
+.live { display: inline-flex; align-items: center; gap: 10px; color: var(--ash); }
+.live b { width: 8px; height: 8px; border-radius: 50%; background: var(--drop); animation: beat 1.4s infinite; flex: none; }
+@keyframes beat { 0% { box-shadow: 0 0 0 0 var(--drop); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.word { display: block; margin: 10px 0 0; white-space: nowrap; overflow: hidden; padding-top: .05em; font: 900 100px/.82 var(--display); font-stretch: 125%; letter-spacing: -.01em; }
+.word span { display: inline-block; transform: translateY(110%); animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards, glint 9s ease-in-out infinite; }
+@keyframes rise { to { transform: none; } }
+@keyframes glint { 0%, 7%, 100% { color: var(--bone); } 3.5% { color: var(--drop); } }
+.motto { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--ash); }
+.motto em { font-style: normal; color: var(--drop); }
+
+/* the rack: every piece, always moving */
+.rack { width: 130vw; margin: 34px 0 0 calc(50% - 65vw); transform: rotate(-5deg); display: grid; gap: 12px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.rrow { display: flex; gap: 12px; width: max-content; will-change: transform; }
+.tile { flex: none; width: 124px; display: grid; gap: 6px; --c: var(--drop); }
+.tile .tpic { position: relative; aspect-ratio: 4 / 5; background: var(--panel); border: 1px solid var(--line); overflow: hidden; transition: border-color .3s; }
+.tile .face { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.tile span { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile span b { color: var(--c); font-weight: 500; }
+.tile:hover .tpic { border-color: var(--c); }
+.tile:hover .face { transform: scale(1.1) rotate(-4deg); }
+.tile.out .face, .card.out .face, .drow.out .dthumbs .face { filter: grayscale(1) brightness(.5) !important; }
+@media (min-width: 900px) { .tile { width: 170px; } .rack { margin-top: 44px; } }
+.bhero .row { margin-top: 30px; }
+.htop { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.htop .row { margin: 0; }
+.htop .cta { min-height: 46px; }
+.bhero .wide { display: none; }
+@media (min-width: 900px) { .bhero .wide { display: flex; } .bhero .narrow { display: none; } .tile { width: 150px; } }
+
+/* ---------- tape ---------- */
 .tape { overflow: hidden; background: var(--drop); color: var(--night); transform: rotate(-1.6deg); margin: 0 -10px; padding: 10px 0; white-space: nowrap; }
 .tape div { display: inline-flex; animation: tape 18s linear infinite; }
 .tape span { font: 900 clamp(18px, 4.6vw, 30px)/1 var(--display); font-stretch: 125%; padding-right: 24px; }
 @keyframes tape { to { transform: translateX(-50%); } }
 
-/* ---------- home / drop hero ---------- */
-.hero { position: relative; padding: 12px 0 40px; overflow: hidden; }
-.ghost { position: absolute; right: -2vw; top: -4vw; font: 900 clamp(180px, 52vw, 560px)/.8 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1.5px var(--line); pointer-events: none; z-index: 0; }
-.hero .wrap { position: relative; z-index: 1; display: grid; gap: 18px; }
-.live { display: inline-flex; align-items: center; gap: 10px; color: var(--ash); }
-.live b { width: 8px; height: 8px; border-radius: 50%; background: var(--drop); animation: beat 1.4s infinite; }
-@keyframes beat { 50% { box-shadow: 0 0 0 7px transparent; opacity: .4; } 0% { box-shadow: 0 0 0 0 var(--drop); } }
-.title { margin: 0; font: 900 clamp(46px, 13vw, 132px)/.88 var(--display); font-stretch: 125%; text-transform: uppercase; }
-.title .w { display: inline-block; overflow: hidden; vertical-align: top; }
-.title .w > span { display: inline-block; transform: translateY(105%); animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards; }
-@keyframes rise { to { transform: none; } }
-.title em { font-style: normal; color: var(--drop); }
-@media (min-width: 900px) { .hero .wrap { grid-template-columns: 1.05fr 1fr; align-items: center; column-gap: 40px; } .hero .wrap > :not(.campaign) { grid-column: 1; } .hero .campaign { grid-column: 2; grid-row: 1 / span 3; } }
-.campaign { position: relative; display: grid; place-items: center; margin-top: 4px; }
-.campaign .tee { width: min(88%, 520px); animation: float 6s ease-in-out infinite; filter: var(--tint) drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
-@keyframes float { 50% { transform: translateY(-14px) rotate(-1.5deg); } }
-.halo { position: absolute; width: min(80%, 460px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--drop) 22%, transparent), transparent); }
-.cta { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 26px; background: var(--drop); color: var(--night); border: 0; cursor: pointer;
-  font: 500 12px var(--mono); letter-spacing: .22em; text-transform: uppercase; position: relative; overflow: hidden; }
+/* ---------- buttons ---------- */
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 24px; background: var(--drop); color: var(--night); border: 0; cursor: pointer;
+  font: 500 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; position: relative; overflow: hidden; }
 .cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45), transparent 70%); transform: translateX(-120%); }
 .cta:hover::after { transition: transform .7s; transform: translateX(120%); }
 .cta.ghostbtn { background: none; color: var(--bone); border: 1px solid var(--line); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 
-/* ---------- piece cards ---------- */
-.sec { padding-block: 46px 10px; }
+/* ---------- the drops index ---------- */
+.sec { padding-block: 50px 10px; }
 .sechead { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
 .sechead h2 { margin: 0; font: 900 clamp(24px, 6vw, 40px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; }
-.sechead a { color: var(--ash); }
+.sechead a, .sechead > span { color: var(--ash); }
 .sechead a:hover { color: var(--drop); }
+.drops { border-top: 1px solid var(--line); }
+.drow { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: 20px 4px; border-bottom: 1px solid var(--line); isolation: isolate; overflow: hidden; }
+.drow::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--c); transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.7,0,.2,1); }
+.drow::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--c); transform: scaleX(0); transform-origin: left; transition: transform 1.2s .25s cubic-bezier(.2,.8,.2,1); }
+.drow.in::after { transform: scaleX(1); }
+.dn { grid-row: 1 / span 2; font: 900 clamp(58px, 17vw, 128px)/.8 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1.5px var(--c); transition: color .3s, -webkit-text-stroke-color .3s; }
+.drow.live .dn { color: var(--c); }
+.dname { align-self: end; font: 900 clamp(17px, 4.6vw, 40px)/1.02 var(--display); font-stretch: 125%; text-transform: uppercase; overflow-wrap: anywhere; }
+.ds { align-self: start; margin-top: 8px; display: flex; align-items: center; gap: 8px; font: 500 10px/1.3 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ash); }
+.ds b { width: 7px; height: 7px; border-radius: 50%; background: var(--c); animation: beat 1.4s infinite; flex: none; }
+.darrow { grid-row: 1 / span 2; grid-column: 3; font-size: 20px; transition: transform .3s; }
+.dthumbs { display: none; }
+.drow.locked .dname { color: var(--ash); letter-spacing: .02em; }
+@media (hover: hover) {
+  .drow:hover::before { transform: scaleX(1); }
+  .drow:hover, .drow:hover .ds, .drow:hover .dname { color: var(--night); }
+  .drow:hover .dn { color: var(--night); -webkit-text-stroke-color: var(--night); }
+  .drow:hover .ds b { background: var(--night); }
+  .drow:hover .darrow { transform: translateX(8px); }
+}
+@media (min-width: 900px) {
+  .drow { grid-template-columns: auto minmax(0, 1fr) auto auto; padding: 24px 8px; }
+  .dthumbs { display: flex; gap: 8px; grid-row: 1 / span 2; grid-column: 3; }
+  .darrow { grid-column: 4; }
+  .dthumbs i { position: relative; width: 64px; aspect-ratio: 4 / 5; background: var(--panel); border: 1px solid var(--line); }
+  .dthumbs .face { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+}
+
+/* ---------- piece cards ---------- */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+@media (min-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
 .card { position: relative; display: grid; gap: 10px; }
-.card .pic { position: relative; aspect-ratio: 4 / 5; background: var(--panel); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
-.card .pic img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; transition: opacity .45s, transform .6s cubic-bezier(.2,.8,.2,1); }
-.card .pic img + img { opacity: 0; transform: scale(.94); }
-.card:hover .pic img:first-child, .card:focus-visible .pic img:first-child { opacity: 0; transform: scale(1.05); }
-.card:hover .pic img + img, .card:focus-visible .pic img + img { opacity: 1; transform: none; }
-.card .pic::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--drop); transform: scaleX(0); transform-origin: left; transition: transform .5s; }
+.card .pic { position: relative; aspect-ratio: 4 / 5; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.card .pic .face { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; transition: opacity .45s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.card .pic .face + .face { opacity: 0; transform: scale(.94); }
+.card:hover .pic .face:first-of-type { opacity: 0; transform: scale(1.05); }
+.card:hover .pic .face + .face { opacity: 1; transform: none; }
+.card .pic::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--c, var(--drop)); transform: scaleX(0); transform-origin: left; transition: transform .5s; }
 .card:hover .pic::after { transform: scaleX(1); }
 .card .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 .card .meta span:last-child { color: var(--ash); white-space: nowrap; }
-.card .soon { color: var(--ash); text-align: center; padding: 20px; }
-.card .soon .mark { width: 70px; height: 54px; margin: 0 auto 12px; background: var(--line); }
 .chip { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 8px; background: var(--night); border: 1px solid var(--line); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
-.chip b { color: var(--drop); font-weight: 500; }
-/* sold out: grey picture, a stamp in that drop's colour */
-.card.out .pic img { filter: grayscale(1) brightness(.6); }
+.chip b { color: var(--c); font-weight: 500; }
 .stamp { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 6px 12px; border: 2px solid var(--c); color: var(--c);
-  font: 900 15px/1 var(--display); font-stretch: 125%; letter-spacing: .04em; background: rgba(0,0,0,.6); }
-
-/* ---------- filter chips (shop) ---------- */
+  font: 900 15px/1 var(--display); font-stretch: 125%; letter-spacing: .04em; background: rgba(0,0,0,.6); white-space: nowrap; }
 .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; scrollbar-width: none; }
 .filters button { flex: none; min-height: 40px; padding: 0 16px; background: none; border: 1px solid var(--line); cursor: pointer; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; transition: background .25s, color .25s, border-color .25s; }
 .filters button[aria-pressed="true"] { background: var(--drop); border-color: var(--drop); color: var(--night); }
 .empty { color: var(--ash); padding: 30px 0; grid-column: 1 / -1; }
+.title { margin: 0; font: 900 clamp(46px, 13vw, 132px)/.88 var(--display); font-stretch: 125%; text-transform: uppercase; }
+.title .w { display: inline-block; overflow: hidden; vertical-align: top; }
+.title .w > span { display: inline-block; transform: translateY(105%); animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards; }
+.title em { font-style: normal; color: var(--drop); }
 
 /* ---------- product page ---------- */
 .pdp { display: grid; gap: 24px; padding-block: 8px 40px; }
-@media (min-width: 900px) { .pdp { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 48px; } .pdp .buy { position: sticky; top: 110px; } }
+@media (min-width: 900px) { .pdp { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 48px; } .pdp .buy { position: sticky; top: 100px; } }
 .flip { perspective: 1400px; }
 .flip .faces { position: relative; aspect-ratio: 1; transition: transform .9s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
 .flip.back .faces { transform: rotateY(180deg); }
-.flip .faces img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.flip .faces img:last-child { transform: rotateY(180deg); }
+.flip .faces .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip .faces .face:last-child { transform: rotateY(180deg); }
 .sides { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 .sides button { min-height: 40px; padding: 0 18px; background: none; border: 1px solid var(--line); cursor: pointer; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
 .sides button[aria-pressed="true"] { background: var(--drop); border-color: var(--drop); color: var(--night); }
@@ -169,7 +216,7 @@ main { padding-top: calc(96px + env(safe-area-inset-top, 0px)); min-height: 100v
 .buy h1 { margin: 0; font: 900 clamp(26px, 6vw, 40px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; }
 .price { font-size: 15px; }
 .sizes { display: flex; gap: 8px; border: 0; padding: 0; margin: 0; }
-.sizes label { flex: 1 1 0; min-width: 0; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--line); cursor: pointer; font-size: 12px; letter-spacing: .1em; transition: background .2s, color .2s, border-color .2s; }
+.sizes label { flex: 1 1 0; min-width: 0; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--line); cursor: pointer; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
 .sizes input { position: absolute; opacity: 0; pointer-events: none; }
 .sizes input:disabled + label { opacity: .35; cursor: not-allowed; }
 .sizes input:checked + label { background: var(--drop); border-color: var(--drop); color: var(--night); }
@@ -186,10 +233,8 @@ main { padding-top: calc(96px + env(safe-area-inset-top, 0px)); min-height: 100v
 .info .body { padding: 0 0 24px; color: var(--ash); font-size: 13px; }
 .info ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--bone); text-transform: uppercase; letter-spacing: .06em; }
 .info li::before { content: "- "; }
-
-/* flying piece into the bag */
 .fly { position: fixed; z-index: 45; pointer-events: none; object-fit: contain; }
-.toast { position: fixed; left: 50%; top: calc(100px + env(safe-area-inset-top, 0px)); z-index: 46; transform: translate(-50%, -20px); opacity: 0; padding: 12px 18px; background: var(--drop); color: var(--night);
+.toast { position: fixed; left: 50%; top: calc(92px + env(safe-area-inset-top, 0px)); z-index: 46; transform: translate(-50%, -20px); opacity: 0; padding: 12px 18px; background: var(--drop); color: var(--night);
   font: 900 15px/1 var(--display); font-stretch: 125%; letter-spacing: .03em; transition: transform .35s, opacity .35s; white-space: nowrap; }
 .toast.on { transform: translate(-50%, 0); opacity: 1; }
 
@@ -205,14 +250,15 @@ main { padding-top: calc(96px + env(safe-area-inset-top, 0px)); min-height: 100v
 .plate .n { font: 900 clamp(80px, 22vw, 170px)/.78 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1.5px var(--c); }
 .plate h3 { margin: 0 0 6px; font: 900 clamp(20px, 5vw, 32px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; }
 
-/* ---------- between drops ---------- */
-.between { min-height: calc(100vh - 96px); display: grid; align-content: center; gap: 26px; text-align: center; padding-block: 20px 120px; position: relative; overflow: hidden; }
-.between .teaser { width: min(70%, 360px); margin: 0 auto; filter: var(--tint) blur(14px) brightness(.8); opacity: .75; animation: float 6s ease-in-out infinite; }
-.between h1 { margin: 0; font: 900 clamp(34px, 10vw, 84px)/.9 var(--display); font-stretch: 125%; text-transform: uppercase; }
-.between h1 em { font-style: normal; color: var(--drop); }
+/* ---------- locked / between drops ---------- */
+.between { min-height: calc(100vh - 84px); display: grid; align-content: center; gap: 26px; text-align: center; padding-block: 20px 60px; }
+.teaser { position: relative; width: min(66%, 340px); aspect-ratio: 4 / 5; margin: 0 auto; filter: blur(14px) brightness(.8); opacity: .8; animation: float 6s ease-in-out infinite; }
+.teaser .face, .teaser .mark { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.teaser .mark { background: var(--line); inset: 15%; width: 70%; height: 70%; }
+@keyframes float { 50% { transform: translateY(-14px) rotate(-1.5deg); } }
 .clock { display: flex; justify-content: center; gap: clamp(8px, 3vw, 22px); }
 .clock div { display: grid; gap: 6px; }
-.clock b { display: block; min-width: 2.1ch; padding: 10px 8px; background: var(--panel); border: 1px solid var(--line); font: 900 clamp(30px, 10vw, 64px)/1 var(--display); font-stretch: 100%; font-variant-numeric: tabular-nums; color: var(--drop); }
+.clock b { display: block; min-width: 2.1ch; padding: 10px 8px; background: var(--panel); border: 1px solid var(--line); font: 900 clamp(30px, 10vw, 64px)/1 var(--display); font-variant-numeric: tabular-nums; color: var(--drop); }
 .clock b.tick { animation: tick .45s cubic-bezier(.3,1.4,.5,1); }
 @keyframes tick { 0% { transform: rotateX(80deg); opacity: .3; } }
 .clock small { color: var(--ash); font-size: 10px; letter-spacing: .2em; }
@@ -237,9 +283,8 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
 </style>
 </head>
 <body class="locked">
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="toRed" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".92 0 .08 0 0  0 .19 .81 0 0  0 .15 .85 0 0  0 0 0 1 0"/></filter></svg>
-<!-- intro -->
+
 <div class="intro" id="intro">
   <div class="assemble" id="assemble" role="img" aria-label="The Egoist crest"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="flash" id="flash"></div>
@@ -262,10 +307,10 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
 
 <nav class="menu" id="menu" aria-label="Site">
   <button class="close mono" id="menuClose" type="button">Close</button>
-  <a href="#/drop/current" id="menuDrop"><span>Drop</span> <small id="menuDropN">02 · live</small></a>
+  <a href="#/">Home</a>
+  <a href="#/drop/current"><span>Drop</span> <small id="menuDropN">02 · live</small></a>
   <a href="#/shop">Shop</a>
   <a href="#/archive">Archive</a>
-  <a href="#/">Home</a>
 </nav>
 
 <div class="wipe" id="wipe"><div class="mark"></div></div>
@@ -284,40 +329,79 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const naira = n => '₦' + n.toLocaleString('en-NG');
+  const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---- what the owner page would hold: drops, each with one colour, and pieces ----
-  // Drop 02 is an example: its pieces are the Drop 01 photos recoloured, until real ones exist.
+  // ---- what the owner page would hold: drops (one colour each) and pieces ----
+  // Drop 01 is real. Drop 02 is an example: two tees are Drop 01's photos with a red print,
+  // the rest are flat sketches standing in for product photos.
   const DROPS = {
-    '01': { n: '01', name: 'Protect the Ego', line: 'PROTECT THE EGO.', color: '#fbce0e', tint: 'hue-rotate(0deg)', date: 'Sold out' },
-    '02': { n: '02', name: 'Red Season', line: 'EGO ABOVE ALL.', color: '#e5322b', tint: 'url(#toRed)', date: 'Example drop' },
+    '01': { n: '01', name: 'Protect the Ego', line: 'PROTECT THE EGO.', color: '#fbce0e', tint: '' },
+    '02': { n: '02', name: 'Red Season', line: 'EGO ABOVE ALL.', color: '#e5322b', tint: 'tint' },
   };
+  const EX = 'Example piece for this mock-up';
   const PIECES = [
     { id: 'ego-tee', drop: '01', type: 'Tees', name: 'Protect the Ego Tee', price: 30000, front: '/tee-text.webp', back: '/tee-crest.webp',
       points: ['Black tee', 'PROTECT THE EGO. across the chest in heavy yellow', 'Full Egoist crest across the back'] },
-    { id: 'red-tee', drop: '02', type: 'Tees', name: 'Ego Tee (Red)', price: 32000, front: '/tee-text.webp', back: '/tee-crest.webp',
-      points: ['Example piece for this mock-up', 'Red print across the chest', 'Crest across the back'] },
-    { id: 'red-crest', drop: '02', type: 'Tees', name: 'Crest Tee (Red)', price: 32000, front: '/tee-crest.webp', back: '/tee-text.webp',
-      points: ['Example piece for this mock-up', 'Full crest on the front'] },
-    { id: 'red-hood', drop: '02', type: 'Hoodies', name: 'Hoodie', soon: true },
-    { id: 'red-cap', drop: '02', type: 'Accessories', name: 'Cap', soon: true },
+    { id: 'red-tee', drop: '02', type: 'Tees', name: 'Ego Tee', price: 32000, front: '/tee-text.webp', back: '/tee-crest.webp', points: [EX, 'Red print on the chest', 'Crest across the back'] },
+    { id: 'red-hood', drop: '02', type: 'Hoodies', name: 'Ego Hoodie', price: 58000, flat: 'hoodie', points: [EX, 'Sketch: the product photo goes here'] },
+    { id: 'red-ls', drop: '02', type: 'Long sleeves', name: 'Sleeve Print Long Sleeve', price: 38000, flat: 'longsleeve', points: [EX, 'Sketch: the product photo goes here'] },
+    { id: 'red-crest', drop: '02', type: 'Tees', name: 'Crest Tee', price: 32000, front: '/tee-crest.webp', back: '/tee-text.webp', points: [EX, 'Full crest on the front'] },
+    { id: 'red-shorts', drop: '02', type: 'Bottoms', name: 'Ego Shorts', price: 34000, flat: 'shorts', points: [EX, 'Sketch: the product photo goes here'] },
+    { id: 'red-cap', drop: '02', type: 'Headwear', name: 'Ego Cap', price: 22000, flat: 'cap', sizes: ['One size'], points: [EX, 'Sketch: the product photo goes here'] },
   ];
+
+  // ---- flat sketches for pieces without photos yet ----
+  const G = 'fill="#1c1a18" stroke="#3b3730" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  const L = 'fill="none" stroke="#3b3730" stroke-width="2.5" stroke-linecap="round"';
+  function flat(kind, c, side) {
+    const T = (x, y, s, t, tr = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Archivo, 'Arial Black', sans-serif" font-weight="900" font-size="${s}" style="font-stretch:125%" fill="${c}"${tr ? ` transform="${tr}"` : ''}>${t}</text>`;
+    const cord = (a, b) => `<path d="${a}" fill="none" stroke="#6e685f" stroke-width="3.5" stroke-linecap="round"/>` + b.map(([x, y]) => `<rect x="${x - 3}" y="${y - 2}" width="6" height="12" rx="2" fill="${c}"/>`).join('');
+    const back = side === 'back';
+    let s = '';
+    if (kind === 'hoodie') {
+      const body = 'M140 112 L104 126 C86 134 76 150 72 172 L42 372 C41 380 46 384 52 386 L78 392 C84 393 88 390 89 384 L114 236 L116 430 C116 438 120 442 128 442 L272 442 C280 442 284 438 284 430 L286 236 L311 384 C312 390 316 393 322 392 L348 386 C354 384 359 380 358 372 L328 172 C324 150 314 134 296 126 L260 112 C250 136 228 150 200 150 C172 150 150 136 140 112 Z';
+      s = back
+        ? `<path ${G} d="${body}"/><path ${G} d="M142 114 C140 70 168 36 200 36 C232 36 260 70 258 114 C256 168 236 200 200 204 C164 200 144 168 142 114 Z"/><path ${L} d="M200 38 V204 M116 418 H284 M45 360 L84 368 M355 360 L316 368"/>${T(200, 278, 36, 'PROTECT')}${T(200, 318, 36, 'THE EGO.')}`
+        : `<path ${G} d="M138 120 C134 62 166 30 200 30 C234 30 266 62 262 120 Z"/><path ${G} d="${body}"/><path d="M158 118 C156 78 176 56 200 56 C224 56 244 78 242 118 C232 134 218 142 200 142 C182 142 168 134 158 118 Z" fill="#0d0c0b" stroke="#3b3730" stroke-width="2.5"/><path ${L} d="M146 326 H254 L272 404 H128 Z M116 418 H284 M45 360 L84 368 M355 360 L316 368"/>${cord('M188 140 L185 210 M212 140 L215 210', [[185, 212], [215, 212]])}${T(200, 268, 30, 'EGOIST')}`;
+    } else if (kind === 'longsleeve') {
+      const body = 'M152 98 L106 114 C88 122 78 140 74 162 L44 372 C43 380 48 384 54 386 L80 392 C86 393 90 390 91 384 L116 226 L118 432 C118 438 122 442 128 442 L272 442 C278 442 282 438 282 432 L284 226 L309 384 C310 390 314 393 320 392 L346 386 C352 384 357 380 356 372 L326 162 C322 140 312 122 294 114 L248 98 C238 118 222 128 200 128 C178 128 162 118 152 98 Z';
+      s = back
+        ? `<path ${G} d="${body}"/><path ${L} d="M158 102 C170 112 186 116 200 116 C214 116 230 112 242 102 M118 420 H282 M47 360 L86 368 M353 360 L314 368"/>${T(200, 300, 130, '02'.replace('02', '{N}'))}${T(200, 336, 15, 'EGOIST')}`
+        : `<path ${G} d="${body}"/><path ${L} d="M158 104 C168 122 182 132 200 132 C218 132 232 122 242 104 M118 420 H282 M47 360 L86 368 M353 360 L314 368"/>${T(248, 196, 14, 'EGOIST')}${T(0, 0, 13, 'PROTECT THE EGO.', 'translate(86 266) rotate(-81)')}`;
+    } else if (kind === 'cap') {
+      s = back
+        ? `<path ${G} d="M90 300 C130 312 270 312 310 300 L304 320 C250 332 150 332 96 320 Z"/><path ${G} d="M98 304 C96 196 146 138 200 138 C254 138 304 196 302 304 Z"/><path d="M164 304 C164 260 236 260 236 304 Z" fill="#0d0c0b" stroke="#3b3730" stroke-width="2.5"/><path ${G} d="M156 292 H244 V306 H156 Z"/><path ${L} d="M200 140 C166 170 148 232 146 304 M200 140 C234 170 252 232 254 304"/><circle cx="200" cy="138" r="8" fill="#2a2723"/>${T(200, 236, 17, 'EGOIST')}`
+        : `<path ${G} d="M98 304 C96 196 146 138 200 138 C254 138 304 196 302 304 Z"/><path ${G} d="M80 302 C118 322 282 322 320 302 C332 310 326 344 304 352 C252 370 148 370 96 352 C74 344 68 310 80 302 Z"/><path ${L} d="M200 140 C166 170 148 232 146 304 M200 140 C234 170 252 232 254 304"/><path d="M98 338 C152 356 248 356 302 338" fill="none" stroke="#3b3730" stroke-width="2" stroke-dasharray="5 6"/><circle cx="200" cy="138" r="8" fill="#2a2723"/><circle cx="160" cy="196" r="3" fill="#0d0c0b"/><circle cx="240" cy="196" r="3" fill="#0d0c0b"/>${T(200, 270, 40, 'EGO')}`;
+    } else if (kind === 'shorts') {
+      const legs = 'M116 142 L98 372 C97 380 102 385 110 385 L190 389 C196 389 199 385 199 379 L200 214 L201 379 C201 385 204 389 210 389 L290 385 C298 385 303 380 302 372 L284 142 Z';
+      s = back
+        ? `<path ${G} d="${legs}"/><path ${G} d="M116 108 H284 V142 H116 Z"/><path ${L} d="M226 236 H274 V284 H226 Z M102 352 L198 357 M202 357 L298 352 M200 142 V200"/>${T(200, 196, 30, 'EGOIST')}`
+        : `<path ${G} d="${legs}"/><path ${G} d="M116 108 H284 V142 H116 Z"/><path ${L} d="M120 160 C142 168 154 196 156 226 M280 160 C258 168 246 196 244 226 M102 352 L198 357 M202 357 L298 352 M200 142 V214"/>${cord('M192 142 C190 162 186 176 182 192 M208 142 C210 162 214 176 218 192', [[182, 194], [218, 194]])}${T(148, 330, 20, 'EGO')}`;
+    }
+    return s;
+  }
+  function art(pc, side = 'front') {
+    const d = DROPS[pc.drop];
+    if (pc.flat) return `<svg class="face" viewBox="0 0 400 500" role="img" aria-label="${esc(pc.name)}, ${side} (sketch)">${flat(pc.flat, d.color, side).replace('{N}', d.n)}</svg>`;
+    return `<img class="face ${d.tint}" src="${side === 'back' ? pc.back : pc.front}" alt="${esc(pc.name)}, ${side}" loading="lazy" draggable="false">`;
+  }
 
   // ---- state ----
   let current = '02', between = false, bag = 0;
-  const pieceTint = p => DROPS[p.drop].tint;
+  const isOpen = n => !between ? n <= current : n < current;   // shown and buyable or archived
+  const isOut = n => n < current;
+  const nextN = () => between ? current : pad(+current + 1);
   function setDrop(n) {
     current = n;
-    const d = DROPS[n];
-    document.documentElement.style.setProperty('--drop', d.color);
-    document.documentElement.style.setProperty('--tint', d.tint);
+    document.documentElement.style.setProperty('--drop', DROPS[n].color);
     document.querySelectorAll('.mock [data-drop]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.drop === n)));
     $('menuDropN').textContent = between ? 'next · ' + n : n + ' · live';
   }
-  const archived = () => Object.keys(DROPS).filter(n => n < current);
+  const archived = () => Object.keys(DROPS).filter(isOut).sort().reverse();
   const live = () => between ? [] : PIECES.filter(p => p.drop === current);
 
-  // ---- intro: hold, the crest assembles in the drop's colour ----
+  // ---- intro ----
   const layers = [...$('assemble').children];
   const SCATTER = [[0, 60, 0, .9], [-70, -30, -18, .85], [70, -30, 18, .85], [0, 80, 6, .9], [0, -60, 0, 1.15]];
   let p = 0, holding = false, last = 0, done = false;
@@ -334,13 +418,12 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
   }
   function loop(t) {
     const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
-    if (!done) {
-      p = Math.max(0, Math.min(1, p + (holding ? dt / 1.6 : -dt / .9)));
-      $('holdText').textContent = holding ? (p > .7 ? 'Almost…' : 'Keep holding') : (p > 0 ? 'Let go and it falls' : 'Hold to protect the ego');
-      drawIntro();
-      if (p >= 1) return finish();
-      requestAnimationFrame(loop);
-    }
+    if (done) return;
+    p = Math.max(0, Math.min(1, p + (holding ? dt / 1.6 : -dt / .9)));
+    $('holdText').textContent = holding ? (p > .7 ? 'Almost…' : 'Keep holding') : (p > 0 ? 'Let go and it falls' : 'Hold to protect the ego');
+    drawIntro();
+    if (p >= 1) return finish();
+    requestAnimationFrame(loop);
   }
   function finish() {
     done = true;
@@ -356,85 +439,107 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
   hold.addEventListener('keyup', () => { holding = false; });
   $('skip').addEventListener('click', () => { p = 1; drawIntro(); finish(); });
   function startIntro() {
-    done = false; p = 0; last = 0; drawIntro();
+    done = false; p = 0; last = 0; drawIntro(); window.scrollTo(0, 0);
     $('assemble').getAnimations().forEach(a => a.cancel());
     $('intro').classList.remove('gone'); document.body.classList.add('locked');
     requestAnimationFrame(loop);
   }
 
-  // ---- pages ----
+  // ---- building blocks ----
   const words = t => t.split(' ').map((w, i) => `<span class="w"><span style="animation-delay:${.15 + i * .09}s">${esc(w)}</span></span>`).join(' ');
-  const tape = (line, reverse) => { const s = `<span>${esc(line)} ·</span>`.repeat(6); return `<div class="tape"${reverse ? ' style="transform:rotate(1.4deg)"' : ''}><div>${s}${s}</div></div>`; };
-  function card(pc, out) {
-    const d = DROPS[pc.drop];
-    if (pc.soon) return `<div class="card reveal"><div class="pic"><div class="soon"><div class="mark"></div><span class="mono">Coming in Drop ${d.n}</span></div></div><div class="meta"><span>${esc(pc.name)}</span><span>Soon</span></div></div>`;
+  const tape = line => { const s = `<span>${esc(line)} ·</span>`.repeat(6); return `<div class="tape"><div>${s}${s}</div></div>`; };
+  function card(pc) {
+    const d = DROPS[pc.drop], out = isOut(pc.drop);
     return `<a class="card reveal${out ? ' out' : ''}" href="#/p/${pc.id}" style="--c:${d.color}">
-      <div class="pic"><span class="chip">Drop <b style="color:${d.color}">${d.n}</b></span>
-        <img src="${pc.front}" alt="${esc(pc.name)}, front" style="filter:${pieceTint(pc)}${out ? ' grayscale(1) brightness(.6)' : ''}" loading="lazy">
-        <img src="${pc.back}" alt="" style="filter:${pieceTint(pc)}${out ? ' grayscale(1) brightness(.6)' : ''}" loading="lazy">
-        ${out ? '<span class="stamp">SOLD OUT</span>' : ''}</div>
+      <div class="pic"><span class="chip">Drop <b>${d.n}</b></span>${art(pc, 'front')}${art(pc, 'back')}${out ? '<span class="stamp">SOLD OUT</span>' : ''}</div>
       <div class="meta"><span>${esc(pc.name)}</span><span>${naira(pc.price)}</span></div></a>`;
   }
+  const tile = (pc, side) => `<a class="tile${isOut(pc.drop) ? ' out' : ''}" href="#/p/${pc.id}" tabindex="-1" style="--c:${DROPS[pc.drop].color}">
+      <div class="tpic">${art(pc, side)}</div><span><b>${pc.drop}</b> — ${esc(pc.name)}</span></a>`;
+  function dropIndex() {
+    const n = nextN();
+    const shown = Object.keys(DROPS).filter(isOpen).sort().reverse();
+    const locked = `<a class="drow locked reveal" href="#/drop/${n}" style="--c:#8d8580"><span class="dn">${n}</span><span class="dname"><span class="scram" data-len="8">????????</span></span>
+      <span class="ds">${between ? '<b style="background:var(--drop)"></b>Countdown on' : 'Locked'} · get first access</span><span class="darrow">→</span></a>`;
+    return `<div class="drops">${locked}${shown.map(k => {
+      const d = DROPS[k], on = k === current && !between, ps = PIECES.filter(x => x.drop === k);
+      return `<a class="drow ${on ? 'live' : 'out'} reveal" href="#/drop/${k}" style="--c:${d.color}"><span class="dn">${k}</span><span class="dname">${esc(d.name)}</span>
+        <span class="ds">${on ? '<b></b>Live now' : 'Sold out'} · ${ps.length} piece${ps.length > 1 ? 's' : ''}</span>
+        <span class="dthumbs">${ps.slice(0, 3).map(pc => `<i>${art(pc)}</i>`).join('')}</span><span class="darrow">→</span></a>`;
+    }).join('')}</div>`;
+  }
+
+  // ---- pages ----
+  const ctas = cls => `<div class="row reveal ${cls}"><a class="cta" href="#/drop/${current}">Shop Drop ${current} →</a><a class="cta ghostbtn" href="#/shop">All pieces</a></div>`;
   function home() {
-    if (between) return betweenPage();
+    if (between) return lockedPage(current);
     const d = DROPS[current], pieces = live(), arc = archived();
+    const all = [...pieces, ...arc.flatMap(n => PIECES.filter(x => x.drop === n))];
+    let base = []; while (base.length < 14) base = base.concat(all);
+    const row = (list, flip) => list.concat(list).map((pc, i) => tile(pc, (i + flip) % 3 === 2 ? 'back' : 'front')).join('');
+    const total = Object.keys(DROPS).filter(isOpen).length;
     return `
-      <section class="hero"><div class="ghost" aria-hidden="true">${d.n}</div><div class="wrap">
-        <span class="live mono reveal"><b></b>Drop ${d.n} · live now</span>
-        <h1 class="title">${words(d.name)}</h1>
-        <div class="campaign reveal"><div class="halo"></div><img class="tee" src="${pieces[0].front}" alt="${esc(pieces[0].name)}"></div>
-        <div class="row reveal"><a class="cta" href="#/drop/${d.n}">Enter the drop →</a><a class="cta ghostbtn" href="#/shop">Shop all</a></div>
-      </div></section>
+      <section class="bhero">
+        <div class="wrap">
+          <div class="htop"><span class="live mono reveal"><b></b>Drop ${d.n} · ${esc(d.name)} · live now</span>${ctas('wide')}</div>
+          <h1 class="word" id="word" aria-label="Egoist">${[...'EGOIST'].map((ch, i) => `<span aria-hidden="true" style="animation-delay:${.1 + i * .06}s, ${2.4 + i * .1}s">${ch}</span>`).join('')}</h1>
+          <div class="motto mono reveal"><span>Protect the ego<em>.</em></span><span>${total} drop${total > 1 ? 's' : ''} · ${all.length} piece${all.length > 1 ? 's' : ''}</span></div>
+        </div>
+        <div class="rack" aria-hidden="true"><div class="rrow">${row(base, 0)}</div><div class="rrow">${row([...base].reverse(), 1)}</div></div>
+        <div class="wrap">${ctas('narrow')}</div>
+      </section>
       ${tape(d.line)}
-      <section class="sec wrap"><div class="sechead"><h2 class="reveal">Drop ${d.n}</h2><a class="mono" href="#/drop/${d.n}">See all</a></div>
-        <div class="grid">${pieces.map(pc => card(pc)).join('')}</div></section>
-      <section class="sec wrap"><div class="sechead"><h2 class="reveal">Archive</h2><a class="mono" href="#/archive">Open</a></div>
-        ${arc.length ? `<div class="grid">${arc.flatMap(n => PIECES.filter(pc => pc.drop === n && !pc.soon)).map(pc => card(pc, true)).join('')}</div>` : '<p class="empty">The archive starts once Drop 01 is gone.</p>'}</section>`;
+      <section class="sec wrap"><div class="sechead"><h2 class="reveal">The drops</h2><span class="mono">Every one, numbered</span></div>${dropIndex()}</section>
+      <section class="sec wrap"><div class="sechead"><h2 class="reveal">New in · ${d.n}</h2><a class="mono" href="#/shop">Shop all</a></div>
+        <div class="grid">${pieces.map(card).join('')}</div></section>
+      ${arc.length ? `<section class="sec wrap"><div class="sechead"><h2 class="reveal">Missed it?</h2><a class="mono" href="#/archive">Archive</a></div>
+        <div class="grid">${arc.flatMap(n => PIECES.filter(x => x.drop === n)).map(card).join('')}</div></section>` : ''}`;
   }
   function dropPage(n) {
     if (n === 'current') n = current;
-    const d = DROPS[n]; if (!d) return notFound();
-    const isOut = n < current, isNext = between && n === current;
-    const pieces = PIECES.filter(pc => pc.drop === n);
+    if (!isOpen(n)) return lockedPage(n);
+    const d = DROPS[n], out = isOut(n), pieces = PIECES.filter(x => x.drop === n);
     return `
       <section class="wrap drophead" style="--drop:${d.color}">
-        <span class="mono reveal" style="color:var(--ash)">${isNext ? 'Next drop' : isOut ? 'Archive' : 'Live now'}</span>
+        <span class="mono reveal" style="color:var(--ash)">${out ? 'Archive · sold out' : 'Live now'}</span>
         <div class="num reveal">${d.n}</div>
         <h1 class="title">${words(d.name)}</h1>
-        <span class="swatch mono reveal"><i></i>${n === '02' ? 'Example drop' : 'Drop colour'} · ${d.color.toUpperCase()}</span>
+        <span class="swatch mono reveal"><i></i>${pieces.length} piece${pieces.length > 1 ? 's' : ''} · ${d.color.toUpperCase()}</span>
       </section>
       <div style="--drop:${d.color}">${tape(d.line)}</div>
-      <section class="sec wrap"><div class="grid">${isNext ? '<p class="empty">The pieces show on drop day.</p>' : pieces.map(pc => card(pc, isOut)).join('')}</div></section>`;
+      <section class="sec wrap"><div class="grid">${pieces.map(card).join('')}</div></section>`;
   }
   let filter = 'All';
   function shop() {
-    const all = between ? [] : PIECES.filter(pc => pc.drop === current);
-    const types = ['All', ...new Set(PIECES.map(pc => pc.type))];
-    const shown = all.filter(pc => filter === 'All' || pc.type === filter);
+    const all = live();
+    const types = ['All', ...new Set(all.map(x => x.type))];
+    if (!types.includes(filter)) filter = 'All';
+    const shown = all.filter(x => filter === 'All' || x.type === filter);
     return `<section class="sec wrap" style="padding-top:18px">
-      <div class="sechead"><h2 class="title" style="font-size:clamp(40px,11vw,96px)">${words('Shop')}</h2><span class="mono" style="color:var(--ash)">${all.filter(p => !p.soon).length} pieces</span></div>
-      <div class="filters" role="group" aria-label="Filter">${types.map(t => `<button type="button" data-f="${t}" aria-pressed="${t === filter}">${t}</button>`).join('')}</div>
-      <div class="grid">${shown.length ? shown.map(pc => card(pc)).join('') : `<p class="empty">${between ? 'Nothing live between drops. The archive keeps the history.' : 'Nothing in this category yet.'}</p>`}</div></section>`;
+      <div class="sechead"><h1 class="title" style="font-size:clamp(40px,11vw,96px)">${words('Shop')}</h1><span class="mono">${all.length} pieces</span></div>
+      ${all.length > 1 ? `<div class="filters" role="group" aria-label="Filter">${types.map(t => `<button type="button" data-f="${t}" aria-pressed="${t === filter}">${t}</button>`).join('')}</div>` : ''}
+      <div class="grid">${shown.length ? shown.map(card).join('') : `<p class="empty">${between ? 'Nothing live between drops. The archive keeps the history.' : 'Nothing here yet.'}</p>`}</div></section>`;
   }
   function archive() {
     const arc = archived();
     return `<section class="sec wrap" style="padding-top:18px">
       <h1 class="title" style="font-size:clamp(40px,11vw,96px);margin-bottom:24px">${words('Archive')}</h1>
-      ${arc.length ? arc.map(n => { const d = DROPS[n]; return `<article class="plate reveal" style="--c:${d.color}">
-        <div class="ph"><div class="n">${d.n}</div><div><h3>${esc(d.name)}</h3><span class="swatch mono" style="--drop:${d.color}"><i></i>Sold out</span></div></div>
-        <div class="grid">${PIECES.filter(pc => pc.drop === n && !pc.soon).map(pc => card(pc, true)).join('')}</div></article>`; }).join('')
+      ${arc.length ? arc.map(n => { const d = DROPS[n], ps = PIECES.filter(x => x.drop === n); return `<article class="plate reveal" style="--c:${d.color}">
+        <div class="ph"><div class="n">${d.n}</div><div><h3>${esc(d.name)}</h3><span class="swatch mono" style="--drop:${d.color}"><i></i>Sold out · ${ps.length} piece${ps.length > 1 ? 's' : ''}</span></div></div>
+        <div class="grid">${ps.map(card).join('')}</div></article>`; }).join('')
       : '<p class="empty">Nothing here yet. Every drop lands here once it sells out, so people can see what they missed.</p>'}</section>`;
   }
   function product(id) {
-    const pc = PIECES.find(x => x.id === id && !x.soon); if (!pc) return notFound();
-    const d = DROPS[pc.drop], out = pc.drop < current;
-    return `<section class="wrap pdp" style="--drop:${d.color};--tint:${d.tint}">
-      <div class="reveal"><div class="flip" id="flip"><div class="faces"><img class="tee" src="${pc.front}" alt="${esc(pc.name)}, front"><img class="tee" src="${pc.back}" alt="${esc(pc.name)}, back"></div></div>
+    const pc = PIECES.find(x => x.id === id); if (!pc) return notFound();
+    if (!isOpen(pc.drop)) return lockedPage(pc.drop);
+    const d = DROPS[pc.drop], out = isOut(pc.drop), sizes = pc.sizes || ['S', 'M', 'L', 'XL', 'XXL'];
+    return `<section class="wrap pdp" style="--drop:${d.color}">
+      <div class="reveal"><div class="flip" id="flip"><div class="faces">${art(pc, 'front')}${art(pc, 'back')}</div></div>
         <div class="sides" role="group" aria-label="Side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div></div>
       <div class="buy reveal">
         <a class="from mono" href="#/drop/${d.n}">From <b>Drop ${d.n}</b> · ${esc(d.name)}</a>
         <h1>${esc(pc.name)}</h1><div class="price">${naira(pc.price)}</div>
-        <fieldset class="sizes"><legend class="vh">Size</legend>${['S', 'M', 'L', 'XL', 'XXL'].map(z => `<input type="radio" name="size" id="z-${z}" value="${z}"${out ? ' disabled' : ''}><label for="z-${z}">${z}</label>`).join('')}</fieldset>
+        <fieldset class="sizes"><legend class="vh">Size</legend>${sizes.map(z => `<input type="radio" name="size" id="z-${z}" value="${z}"${out ? ' disabled' : ''}${sizes.length === 1 && !out ? ' checked' : ''}><label for="z-${z}">${z}</label>`).join('')}</fieldset>
         <button class="cta add" id="addBtn" type="button"${out ? ' disabled style="background:none;color:var(--ash);border:1px solid var(--line)"' : ''}>${out ? 'Sold out' : 'Add to bag'}</button>
         <p class="note" id="note" aria-live="polite"></p>
         <div class="info">
@@ -445,30 +550,74 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
         </div>
       </div></section>`;
   }
+  // a drop that isn't out yet: between drops it counts down; further ahead it's just locked
   let clockTimer = 0;
-  function betweenPage() {
-    const d = DROPS[current];
+  function lockedPage(n) {
+    const counting = between && n === current;
+    const teaserPiece = counting ? PIECES.find(x => x.drop === n) : null;
     return `<section class="between wrap">
-      <span class="live mono reveal" style="justify-content:center"><b></b>Next drop · ${d.n}</span>
-      <img class="teaser" src="${PIECES.find(pc => pc.drop === current && !pc.soon).front}" alt="">
-      <h1 class="title" style="font-size:clamp(34px,10vw,84px)">${words('Something is')} <em>${words('coming.')}</em></h1>
-      <div class="clock reveal" id="clock">${['Days', 'Hrs', 'Min', 'Sec'].map(u => `<div><b data-u="${u}">00</b><small class="mono">${u}</small></div>`).join('')}</div>
+      <span class="live mono reveal" style="justify-content:center"><b></b>Drop ${n} · ${counting ? 'next' : 'locked'}</span>
+      <div class="teaser">${teaserPiece ? art(teaserPiece) : '<div class="mark"></div>'}</div>
+      <h1 class="title" style="font-size:clamp(34px,10vw,84px)">${counting ? `${words('Something is')} <em>${words('coming.')}</em>` : `${words('Drop ' + n)} <em>${words('is locked.')}</em>`}</h1>
+      ${counting ? `<div class="clock reveal" id="clock">${['Days', 'Hrs', 'Min', 'Sec'].map(u => `<div><b data-u="${u}">00</b><small class="mono">${u}</small></div>`).join('')}</div>` : '<p class="mono reveal" style="color:var(--ash);margin:0">No date yet. The list hears first.</p>'}
       <form class="wl reveal" onsubmit="event.preventDefault();this.innerHTML='<p class=&quot;mono&quot; style=&quot;grid-column:1/-1;color:var(--drop)&quot;>You\\'re on the list.</p>'">
         <input type="text" placeholder="WhatsApp or email" aria-label="WhatsApp number or email"><button class="cta" type="submit">Notify me</button></form>
-      <a class="mono reveal" href="#/archive" style="color:var(--ash)">Meanwhile: the archive →</a></section>`;
+    </section>
+    ${archived().length || counting ? `<section class="sec wrap" style="padding-top:0"><div class="sechead"><h2 class="reveal">The drops</h2><a class="mono" href="#/archive">Archive</a></div>${dropIndex()}</section>` : ''}`;
   }
   function startClock() {
     clearInterval(clockTimer);
     const end = Date.now() + ((3 * 24 + 14) * 3600 + 22 * 60 + 9) * 1000;
     const tick = () => {
       const el = $('clock'); if (!el) return clearInterval(clockTimer);
-      let s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
       const v = { Days: Math.floor(s / 86400), Hrs: Math.floor(s / 3600) % 24, Min: Math.floor(s / 60) % 60, Sec: s % 60 };
-      el.querySelectorAll('b').forEach(b => { const t = String(v[b.dataset.u]).padStart(2, '0'); if (b.textContent !== t) { b.textContent = t; b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); } });
+      el.querySelectorAll('b').forEach(b => { const t = pad(v[b.dataset.u]); if (b.textContent !== t) { b.textContent = t; b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); } });
     };
     tick(); clockTimer = setInterval(tick, 1000);
   }
   const notFound = () => `<section class="sec wrap"><h1 class="title">Lost.</h1><p><a class="cta" href="#/">Home</a></p></section>`;
+
+  // ---- motion that runs while a page is open ----
+  let scramTimer = 0, rackRAF = 0;
+  function scramble() {
+    clearInterval(scramTimer);
+    const els = [...document.querySelectorAll('.scram')]; if (!els.length) return;
+    const CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&?!/0123456789';
+    const step = () => els.forEach(el => { el.textContent = Array.from({ length: +el.dataset.len }, () => CH[Math.random() * CH.length | 0]).join(''); });
+    step(); if (!reduce) scramTimer = setInterval(step, 90);
+  }
+  function fitWord() {
+    const w = $('word'); if (!w) return;
+    w.style.fontStretch = '125%'; w.style.fontSize = '100px';
+    const r = document.createRange(); r.selectNodeContents(w);
+    const k = w.clientWidth / r.getBoundingClientRect().width;
+    w.style.fontSize = (100 * k * .995) + 'px';
+  }
+  function motion() {
+    cancelAnimationFrame(rackRAF);
+    const rows = [...document.querySelectorAll('.rrow')], word = $('word');
+    if (!rows.length) return;
+    const half = rows.map(r => r.scrollWidth / 2);
+    const st = { x: [0, 0], v: 0, y: scrollY, t: 0 };
+    const frame = t => {
+      if (!rows[0].isConnected) return;
+      const dt = Math.min(.05, (t - (st.t || t)) / 1000); st.t = t;
+      const dy = scrollY - st.y; st.y = scrollY;
+      st.v += (Math.min(900, Math.abs(dy) / Math.max(dt, .001) * .6) - st.v) * .08;   // scroll makes the rack run faster
+      const sp = reduce ? 0 : (26 + st.v) * dt;
+      st.x[0] = (st.x[0] + sp) % half[0]; st.x[1] = (st.x[1] + sp) % half[1];
+      rows[0].style.transform = `translateX(${-st.x[0]}px)`;
+      rows[1].style.transform = `translateX(${st.x[1] - half[1]}px)`;
+      if (word) {   // the wordmark squeezes as you scroll away from it
+        const q = Math.min(1, scrollY / 420);
+        word.style.fontStretch = (125 - 55 * q) + '%';
+        word.style.opacity = 1 - .55 * q;
+      }
+      rackRAF = requestAnimationFrame(frame);
+    };
+    rackRAF = requestAnimationFrame(frame);
+  }
 
   // ---- router, with the wipe in the drop's colour ----
   let first = true;
@@ -477,8 +626,8 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
     const [, a, b] = h.split('/');
     const html = !a ? home() : a === 'drop' ? dropPage(b) : a === 'shop' ? shop() : a === 'archive' ? archive() : a === 'p' ? product(b) : notFound();
     $('app').innerHTML = html + `<footer class="end mono"><span>Egoist © 2026</span><a href="#/archive">Archive</a><button type="button" id="replay">Replay intro</button></footer>`;
-    wire();
     window.scrollTo(0, 0);
+    wire();
     if (!document.body.classList.contains('locked')) reveal();
   }
   function go() {
@@ -491,7 +640,6 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
   function reveal() {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
     document.querySelectorAll('.reveal:not(.in)').forEach((el, i) => { el.style.transitionDelay = (Math.min(i, 6) * .06) + 's'; io.observe(el); });
-    document.querySelectorAll('.title .w > span').forEach(s => { s.style.animationPlayState = 'running'; });
   }
   function wire() {
     document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
@@ -499,19 +647,22 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
       $('flip').classList.toggle('back', b.dataset.side === 'back');
       document.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     }));
-    const add = $('addBtn');
-    if (add) add.addEventListener('click', () => addToBag(add));
-    const rp = $('replay'); if (rp) rp.addEventListener('click', startIntro);
-    if ($('clock')) startClock();
+    const add = $('addBtn'); if (add) add.addEventListener('click', () => addToBag());
+    $('replay').addEventListener('click', startIntro);
+    clearInterval(clockTimer); if ($('clock')) startClock();
+    fitWord(); scramble(); motion();
   }
-  // ---- add to bag: the piece flies into the bag in an arc ----
-  function addToBag(btn) {
+  addEventListener('resize', () => { fitWord(); motion(); });
+  if (document.fonts) document.fonts.ready.then(() => { fitWord(); motion(); });
+
+  // ---- add to bag: the piece flies into the bag ----
+  function addToBag() {
     const size = document.querySelector('.sizes input:checked');
     if (!size) { $('note').textContent = 'Pick a size first.'; document.querySelector('.sizes').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 }); return; }
     $('note').textContent = '';
-    const src = document.querySelector('#flip .faces img'), r = src.getBoundingClientRect(), t = $('bagBtn').getBoundingClientRect();
-    const f = document.createElement('img'); f.className = 'fly tee'; f.src = src.src; f.alt = '';
-    Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', filter: getComputedStyle(src).filter });
+    const src = document.querySelector('#flip .faces .face'), r = src.getBoundingClientRect(), t = $('bagBtn').getBoundingClientRect();
+    const f = src.cloneNode(true); f.classList.add('fly'); f.removeAttribute('loading');
+    Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', position: 'fixed' });
     document.body.appendChild(f);
     const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height / 2 - (r.top + r.height / 2);
     const anim = f.animate([
@@ -523,17 +674,17 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
       f.remove(); bag++;
       const c = $('count'); c.textContent = bag; c.classList.add('has'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
       const bb = $('bagBtn'); bb.classList.remove('wiggle'); void bb.offsetWidth; bb.classList.add('wiggle');
-      const toast = $('toast'); toast.textContent = `ADDED TO BAG. · ${size.value}`; toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 1800);
+      const toast = $('toast'); toast.textContent = `ADDED TO BAG. · ${size.value.toUpperCase()}`; toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 1800);
       try { navigator.vibrate && navigator.vibrate([12, 30, 20]); } catch (_) {}
     };
   }
 
-  // ---- menu ----
+  // ---- menu, bag ----
   $('menuBtn').addEventListener('click', () => { const o = $('menu').classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded', String(o)); });
   $('menuClose').addEventListener('click', () => { $('menu').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); });
   $('bagBtn').addEventListener('click', () => { const t = $('toast'); t.textContent = bag ? `${bag} IN THE BAG · CHECKOUT AS ON THE LIVE SITE` : 'YOUR BAG IS EMPTY.'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); });
 
-  // ---- mock-up controls: switch the live drop, or switch to between drops ----
+  // ---- mock-up controls ----
   document.querySelectorAll('.mock [data-drop]').forEach(b => b.addEventListener('click', () => { setDrop(b.dataset.drop); filter = 'All'; go(); }));
   $('betweenBtn').addEventListener('click', () => {
     between = !between; $('betweenBtn').setAttribute('aria-pressed', String(between)); setDrop(current);
