@@ -53,7 +53,6 @@ img { display: block; max-width: 100%; }
 .ring .fg { stroke: var(--drop); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
 .hold span { color: var(--ash); white-space: nowrap; }
 .skip { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); right: 18px; background: none; border: 0; color: var(--ash); cursor: pointer; padding: 12px; }
-body.locked .mock { opacity: 0; pointer-events: none; }
 body.locked .word span, body.locked .title .w > span { animation-play-state: paused; }
 
 /* ---------- header ---------- */
@@ -72,15 +71,43 @@ header.top .right { justify-self: end; }
 @keyframes wiggle { 25% { transform: rotate(-12deg); } 60% { transform: rotate(9deg); } }
 
 /* ---------- menu ---------- */
-.menu { position: fixed; inset: 0; z-index: 30; background: var(--night); padding: calc(100px + env(safe-area-inset-top, 0px)) 20px 40px; display: grid; align-content: start; gap: 6px;
+.menu { position: fixed; inset: 0; z-index: 30; background: var(--night); padding: calc(96px + env(safe-area-inset-top, 0px)) 20px 40px; overflow-y: auto;
   clip-path: inset(0 0 100% 0); transition: clip-path .55s cubic-bezier(.7,0,.2,1); }
 .menu.open { clip-path: inset(0 0 0 0); }
-.menu a { font: 900 clamp(40px, 12vw, 96px)/.95 var(--display); font-stretch: 125%; text-transform: uppercase; display: flex; align-items: baseline; gap: 14px;
+#menuBody { display: grid; gap: 4px; max-width: 760px; }
+.menu .ml { font: 900 clamp(36px, 10.5vw, 84px)/1.02 var(--display); font-stretch: 125%; text-transform: uppercase; display: flex; align-items: baseline; gap: 14px;
+  background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: var(--bone);
   transform: translateY(40px); opacity: 0; transition: transform .5s, opacity .5s, color .2s; }
-.menu.open a { transform: none; opacity: 1; }
-.menu.open a:nth-child(3) { transition-delay: .06s; } .menu.open a:nth-child(4) { transition-delay: .12s; } .menu.open a:nth-child(5) { transition-delay: .18s; }
-.menu a small { font: 500 11px var(--mono); letter-spacing: .2em; color: var(--drop); }
-.menu a:hover { color: var(--drop); }
+.menu.open .ml { transform: none; opacity: 1; }
+.menu.open .ml:nth-child(2) { transition-delay: .05s; } .menu.open .ml:nth-child(3) { transition-delay: .1s; }
+.menu.open .ml:nth-child(4) { transition-delay: .15s; } .menu.open .ml:nth-child(6) { transition-delay: .2s; }
+.menu .ml small { font: 500 11px var(--mono); letter-spacing: .2em; color: var(--drop); }
+.menu .ml:hover { color: var(--drop); }
+.pm { position: relative; width: .4em; height: .4em; align-self: center; flex: none; transition: transform .35s; }
+.pm::before, .pm::after { content: ""; position: absolute; inset: 45% 0; background: currentColor; }
+.pm::after { transform: rotate(90deg); }
+.mdrops[aria-expanded="true"] .pm { transform: rotate(135deg); }
+.mdlist { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2,.8,.2,1); }
+.mdlist > div { overflow: hidden; }
+.mdlist.open { grid-template-rows: 1fr; }
+.mdrow { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 15px 8px; border-bottom: 1px solid var(--line);
+  font: 900 clamp(18px, 5vw, 30px)/1.05 var(--display); font-stretch: 125%; text-transform: uppercase; isolation: isolate; overflow: hidden;
+  transform: translateX(-18px); opacity: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s, color .2s; }
+.mdrow:first-child { border-top: 1px solid var(--line); margin-top: 12px; }
+.mdrow:last-child { margin-bottom: 16px; }
+.mdlist.open .mdrow { transform: none; opacity: 1; }
+.mdlist.open .mdrow:nth-child(2) { transition-delay: .07s; } .mdlist.open .mdrow:nth-child(3) { transition-delay: .14s; } .mdlist.open .mdrow:nth-child(4) { transition-delay: .21s; }
+.mdrow i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.mdrow.now i { animation: beat 1.4s infinite; }
+.mdrow small { font: 500 10px var(--mono); letter-spacing: .18em; color: var(--ash); }
+.mdrow.locked span { color: var(--ash); }
+.mdrow.out span { color: transparent; -webkit-text-stroke: 1px var(--c); }
+.mdrow::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--c); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.7,0,.2,1); }
+@media (hover: hover) {
+  .mdrow:hover::before { transform: scaleX(1); }
+  .mdrow:hover, .mdrow:hover small, .mdrow:hover span { color: var(--night); -webkit-text-stroke-color: var(--night); }
+  .mdrow:hover i { background: var(--night); }
+}
 .menu .close { position: absolute; top: calc(24px + env(safe-area-inset-top, 0px)); left: 20px; background: none; border: 0; cursor: pointer; padding: 12px 0; }
 
 /* ---------- page wipe ---------- */
@@ -102,7 +129,7 @@ main { padding-top: calc(84px + env(safe-area-inset-top, 0px)); min-height: 100v
 .word span { display: inline-block; transform: translateY(110%); animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards, glint 9s ease-in-out infinite; }
 @keyframes rise { to { transform: none; } }
 @keyframes glint { 0%, 7%, 100% { color: var(--bone); } 3.5% { color: var(--drop); } }
-.motto { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--ash); }
+.motto { margin-top: 12px; color: var(--ash); }
 .motto em { font-style: normal; color: var(--drop); }
 
 /* the rack: every piece, always moving */
@@ -113,7 +140,7 @@ main { padding-top: calc(84px + env(safe-area-inset-top, 0px)); min-height: 100v
 .tile .tpic { position: relative; aspect-ratio: 4 / 5; background: var(--panel); border: 1px solid var(--line); overflow: hidden; transition: border-color .3s; }
 .tile .face { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .tile span { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile span b { color: var(--c); font-weight: 500; }
+.tile span i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: 1px; }
 .tile:hover .tpic { border-color: var(--c); }
 .tile:hover .face { transform: scale(1.1) rotate(-4deg); }
 .tile.out .face, .card.out .face, .drow.out .dthumbs .face { filter: grayscale(1) brightness(.5) !important; }
@@ -240,15 +267,13 @@ main { padding-top: calc(84px + env(safe-area-inset-top, 0px)); min-height: 100v
 
 /* ---------- drop page ---------- */
 .drophead { display: grid; gap: 10px; padding-block: 18px 26px; }
-.drophead .num { font: 900 clamp(110px, 34vw, 300px)/.78 var(--display); font-stretch: 125%; color: var(--drop); }
+.drophead .dropname { color: var(--drop); font-size: clamp(50px, 15vw, 150px); }
 .swatch { display: inline-flex; align-items: center; gap: 10px; color: var(--ash); }
 .swatch i { width: 14px; height: 14px; background: var(--drop); display: inline-block; }
 
 /* ---------- archive ---------- */
 .plate { border-top: 1px solid var(--line); padding: 26px 0 34px; display: grid; gap: 18px; }
-.plate .ph { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 18px; }
-.plate .n { font: 900 clamp(80px, 22vw, 170px)/.78 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1.5px var(--c); }
-.plate h3 { margin: 0 0 6px; font: 900 clamp(20px, 5vw, 32px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; }
+.plate h3 { margin: 0 0 10px; font: 900 clamp(38px, 11vw, 110px)/.9 var(--display); font-stretch: 125%; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px var(--c); }
 
 /* ---------- locked / between drops ---------- */
 .between { min-height: calc(100vh - 84px); display: grid; align-content: center; gap: 26px; text-align: center; padding-block: 20px 60px; }
@@ -266,19 +291,16 @@ main { padding-top: calc(84px + env(safe-area-inset-top, 0px)); min-height: 100v
 .wl input { min-height: 50px; padding: 0 14px; background: var(--panel); border: 1px solid var(--line); color: var(--bone); font: 16px var(--mono); border-radius: 0; min-width: 0; }
 .wl .cta { min-height: 50px; padding: 0 18px; }
 
-footer.end { border-top: 1px solid var(--line); margin-top: 60px; padding: 26px 20px calc(110px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--ash); }
+footer.end { border-top: 1px solid var(--line); margin-top: 60px; padding: 26px 20px calc(30px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--ash); }
 footer.end button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ash); letter-spacing: inherit; text-transform: inherit; }
 footer.end button:hover, footer.end a:hover { color: var(--drop); }
 
-/* ---------- the mock-up's own controls ---------- */
-.mock { transition: opacity .4s; position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
-  padding: 6px; background: rgba(20,19,17,.92); border: 1px solid #3a3730; border-radius: 999px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; }
-.mock > span { padding: 0 8px 0 10px; font-size: 9px; letter-spacing: .2em; color: var(--ash); }
-.mock button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: none; border: 1px solid transparent; cursor: pointer;
-  font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--bone); }
-.mock button i { width: 9px; height: 9px; border-radius: 50%; }
-.mock button[aria-pressed="true"] { border-color: var(--bone); }
-@media (max-width: 380px) { .mock > span { display: none; } }
+/* ---------- the mock-up's switch (footer only) ---------- */
+.mockbar { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.mockbar > span { color: var(--ash); margin-right: 4px; }
+footer.end .mockbar button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--bone); font-size: 10px; }
+footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
+.mockbar button i { width: 8px; height: 8px; border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 </style>
 </head>
@@ -307,22 +329,13 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
 
 <nav class="menu" id="menu" aria-label="Site">
   <button class="close mono" id="menuClose" type="button">Close</button>
-  <a href="#/">Home</a>
-  <a href="#/drop/current"><span>Drop</span> <small id="menuDropN">02 · live</small></a>
-  <a href="#/shop">Shop</a>
-  <a href="#/archive">Archive</a>
+  <div id="menuBody"></div>
 </nav>
 
 <div class="wipe" id="wipe"><div class="mark"></div></div>
 <main id="app" tabindex="-1"></main>
 <div class="toast" id="toast" role="status">ADDED TO BAG.</div>
 
-<div class="mock" role="group" aria-label="Mock-up controls">
-  <span>MOCK-UP</span>
-  <button type="button" data-drop="01" aria-pressed="false"><i style="background:#fbce0e"></i>Drop 01</button>
-  <button type="button" data-drop="02" aria-pressed="true"><i style="background:#e5322b"></i>Drop 02</button>
-  <button type="button" id="betweenBtn" aria-pressed="false">Between</button>
-</div>
 
 <script>
 (() => {
@@ -367,7 +380,7 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
     } else if (kind === 'longsleeve') {
       const body = 'M152 98 L106 114 C88 122 78 140 74 162 L44 372 C43 380 48 384 54 386 L80 392 C86 393 90 390 91 384 L116 226 L118 432 C118 438 122 442 128 442 L272 442 C278 442 282 438 282 432 L284 226 L309 384 C310 390 314 393 320 392 L346 386 C352 384 357 380 356 372 L326 162 C322 140 312 122 294 114 L248 98 C238 118 222 128 200 128 C178 128 162 118 152 98 Z';
       s = back
-        ? `<path ${G} d="${body}"/><path ${L} d="M158 102 C170 112 186 116 200 116 C214 116 230 112 242 102 M118 420 H282 M47 360 L86 368 M353 360 L314 368"/>${T(200, 300, 130, '02'.replace('02', '{N}'))}${T(200, 336, 15, 'EGOIST')}`
+        ? `<path ${G} d="${body}"/><path ${L} d="M158 102 C170 112 186 116 200 116 C214 116 230 112 242 102 M118 420 H282 M47 360 L86 368 M353 360 L314 368"/>${T(200, 296, 96, 'EGO')}${T(200, 330, 15, 'PROTECT THE EGO.')}`
         : `<path ${G} d="${body}"/><path ${L} d="M158 104 C168 122 182 132 200 132 C218 132 232 122 242 104 M118 420 H282 M47 360 L86 368 M353 360 L314 368"/>${T(248, 196, 14, 'EGOIST')}${T(0, 0, 13, 'PROTECT THE EGO.', 'translate(86 266) rotate(-81)')}`;
     } else if (kind === 'cap') {
       s = back
@@ -395,8 +408,7 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
   function setDrop(n) {
     current = n;
     document.documentElement.style.setProperty('--drop', DROPS[n].color);
-    document.querySelectorAll('.mock [data-drop]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.drop === n)));
-    $('menuDropN').textContent = between ? 'next · ' + n : n + ' · live';
+    renderMenu();
   }
   const archived = () => Object.keys(DROPS).filter(isOut).sort().reverse();
   const live = () => between ? [] : PIECES.filter(p => p.drop === current);
@@ -451,46 +463,50 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
   function card(pc) {
     const d = DROPS[pc.drop], out = isOut(pc.drop);
     return `<a class="card reveal${out ? ' out' : ''}" href="#/p/${pc.id}" style="--c:${d.color}">
-      <div class="pic"><span class="chip">Drop <b>${d.n}</b></span>${art(pc, 'front')}${art(pc, 'back')}${out ? '<span class="stamp">SOLD OUT</span>' : ''}</div>
+      <div class="pic">${art(pc, 'front')}${art(pc, 'back')}${out ? '<span class="stamp">SOLD OUT</span>' : ''}</div>
       <div class="meta"><span>${esc(pc.name)}</span><span>${naira(pc.price)}</span></div></a>`;
   }
   const tile = (pc, side) => `<a class="tile${isOut(pc.drop) ? ' out' : ''}" href="#/p/${pc.id}" tabindex="-1" style="--c:${DROPS[pc.drop].color}">
-      <div class="tpic">${art(pc, side)}</div><span><b>${pc.drop}</b> — ${esc(pc.name)}</span></a>`;
-  function dropIndex() {
-    const n = nextN();
-    const shown = Object.keys(DROPS).filter(isOpen).sort().reverse();
-    const locked = `<a class="drow locked reveal" href="#/drop/${n}" style="--c:#8d8580"><span class="dn">${n}</span><span class="dname"><span class="scram" data-len="8">????????</span></span>
-      <span class="ds">${between ? '<b style="background:var(--drop)"></b>Countdown on' : 'Locked'} · get first access</span><span class="darrow">→</span></a>`;
-    return `<div class="drops">${locked}${shown.map(k => {
-      const d = DROPS[k], on = k === current && !between, ps = PIECES.filter(x => x.drop === k);
-      return `<a class="drow ${on ? 'live' : 'out'} reveal" href="#/drop/${k}" style="--c:${d.color}"><span class="dn">${k}</span><span class="dname">${esc(d.name)}</span>
-        <span class="ds">${on ? '<b></b>Live now' : 'Sold out'} · ${ps.length} piece${ps.length > 1 ? 's' : ''}</span>
-        <span class="dthumbs">${ps.slice(0, 3).map(pc => `<i>${art(pc)}</i>`).join('')}</span><span class="darrow">→</span></a>`;
-    }).join('')}</div>`;
+      <div class="tpic">${art(pc, side)}</div><span><i></i>${esc(pc.name)}</span></a>`;
+  function renderMenu() {
+    const n = nextN(), shown = Object.keys(DROPS).filter(isOpen).sort().reverse();
+    const rows = `<a class="mdrow locked" href="#/drop/${n}" style="--c:#8d8580"><i></i><span class="scram" data-len="8">????????</span><small>${between ? 'Soon' : 'Locked'}</small></a>` +
+      shown.map(k => { const d = DROPS[k], on = k === current && !between;
+        return `<a class="mdrow ${on ? 'now' : 'out'}" href="#/drop/${k}" style="--c:${d.color}"><i></i><span>${esc(d.name)}</span><small>${on ? 'Live' : 'Sold out'}</small></a>`; }).join('');
+    $('menuBody').innerHTML = `
+      <a class="ml" href="#/">Home</a>
+      <a class="ml" href="#/new">New${between ? '' : ` <small>${esc(DROPS[current].name)}</small>`}</a>
+      <a class="ml" href="#/all">All</a>
+      <button class="ml mdrops" type="button" aria-expanded="false" aria-controls="mdlist">Drops <span class="pm" aria-hidden="true"></span></button>
+      <div class="mdlist" id="mdlist"><div>${rows}</div></div>
+      <a class="ml" href="#/archive">Archive</a>`;
+    $('menuBody').querySelector('.mdrops').addEventListener('click', e => {
+      const b = e.currentTarget, o = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(o)); $('mdlist').classList.toggle('open', o);
+    });
+    scramble();
   }
 
   // ---- pages ----
-  const ctas = cls => `<div class="row reveal ${cls}"><a class="cta" href="#/drop/${current}">Shop Drop ${current} →</a><a class="cta ghostbtn" href="#/shop">All pieces</a></div>`;
+  const ctas = cls => `<div class="row reveal ${cls}"><a class="cta" href="#/new">Shop new in →</a><a class="cta ghostbtn" href="#/all">All pieces</a></div>`;
   function home() {
     if (between) return lockedPage(current);
     const d = DROPS[current], pieces = live(), arc = archived();
     const all = [...pieces, ...arc.flatMap(n => PIECES.filter(x => x.drop === n))];
     let base = []; while (base.length < 14) base = base.concat(all);
     const row = (list, flip) => list.concat(list).map((pc, i) => tile(pc, (i + flip) % 3 === 2 ? 'back' : 'front')).join('');
-    const total = Object.keys(DROPS).filter(isOpen).length;
     return `
       <section class="bhero">
         <div class="wrap">
-          <div class="htop"><span class="live mono reveal"><b></b>Drop ${d.n} · ${esc(d.name)} · live now</span>${ctas('wide')}</div>
+          <div class="htop"><span class="live mono reveal"><b></b>${esc(d.name)} · live now</span>${ctas('wide')}</div>
           <h1 class="word" id="word" aria-label="Egoist">${[...'EGOIST'].map((ch, i) => `<span aria-hidden="true" style="animation-delay:${.1 + i * .06}s, ${2.4 + i * .1}s">${ch}</span>`).join('')}</h1>
-          <div class="motto mono reveal"><span>Protect the ego<em>.</em></span><span>${total} drop${total > 1 ? 's' : ''} · ${all.length} piece${all.length > 1 ? 's' : ''}</span></div>
+          <div class="motto mono reveal">Protect the ego<em>.</em></div>
         </div>
         <div class="rack" aria-hidden="true"><div class="rrow">${row(base, 0)}</div><div class="rrow">${row([...base].reverse(), 1)}</div></div>
         <div class="wrap">${ctas('narrow')}</div>
       </section>
       ${tape(d.line)}
-      <section class="sec wrap"><div class="sechead"><h2 class="reveal">The drops</h2><span class="mono">Every one, numbered</span></div>${dropIndex()}</section>
-      <section class="sec wrap"><div class="sechead"><h2 class="reveal">New in · ${d.n}</h2><a class="mono" href="#/shop">Shop all</a></div>
+      <section class="sec wrap"><div class="sechead"><h2 class="reveal">New in</h2><a class="mono" href="#/all">Shop all</a></div>
         <div class="grid">${pieces.map(card).join('')}</div></section>
       ${arc.length ? `<section class="sec wrap"><div class="sechead"><h2 class="reveal">Missed it?</h2><a class="mono" href="#/archive">Archive</a></div>
         <div class="grid">${arc.flatMap(n => PIECES.filter(x => x.drop === n)).map(card).join('')}</div></section>` : ''}`;
@@ -502,30 +518,29 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
     return `
       <section class="wrap drophead" style="--drop:${d.color}">
         <span class="mono reveal" style="color:var(--ash)">${out ? 'Archive · sold out' : 'Live now'}</span>
-        <div class="num reveal">${d.n}</div>
-        <h1 class="title">${words(d.name)}</h1>
-        <span class="swatch mono reveal"><i></i>${pieces.length} piece${pieces.length > 1 ? 's' : ''} · ${d.color.toUpperCase()}</span>
+        <h1 class="title dropname">${words(d.name)}</h1>
+        <span class="swatch mono reveal"><i></i>${pieces.length} piece${pieces.length > 1 ? 's' : ''}</span>
       </section>
       <div style="--drop:${d.color}">${tape(d.line)}</div>
       <section class="sec wrap"><div class="grid">${pieces.map(card).join('')}</div></section>`;
   }
   let filter = 'All';
-  function shop() {
+  function shop(kind) {
     const all = live();
     const types = ['All', ...new Set(all.map(x => x.type))];
     if (!types.includes(filter)) filter = 'All';
     const shown = all.filter(x => filter === 'All' || x.type === filter);
     return `<section class="sec wrap" style="padding-top:18px">
-      <div class="sechead"><h1 class="title" style="font-size:clamp(40px,11vw,96px)">${words('Shop')}</h1><span class="mono">${all.length} pieces</span></div>
+      <div class="sechead"><h1 class="title" style="font-size:clamp(40px,11vw,96px)">${words(kind === 'new' ? 'New' : 'All')}</h1><span class="mono">${kind === 'new' && !between ? esc(DROPS[current].name) + ' · ' : ''}${all.length} piece${all.length === 1 ? '' : 's'}</span></div>
       ${all.length > 1 ? `<div class="filters" role="group" aria-label="Filter">${types.map(t => `<button type="button" data-f="${t}" aria-pressed="${t === filter}">${t}</button>`).join('')}</div>` : ''}
-      <div class="grid">${shown.length ? shown.map(card).join('') : `<p class="empty">${between ? 'Nothing live between drops. The archive keeps the history.' : 'Nothing here yet.'}</p>`}</div></section>`;
+      <div class="grid">${shown.length ? shown.map(card).join('') : `<p class="empty">${between ? 'Nothing out right now. <a href="#/" style="color:var(--drop)">The next drop is counting down →</a>' : 'Nothing here yet.'}</p>`}</div></section>`;
   }
   function archive() {
     const arc = archived();
     return `<section class="sec wrap" style="padding-top:18px">
       <h1 class="title" style="font-size:clamp(40px,11vw,96px);margin-bottom:24px">${words('Archive')}</h1>
       ${arc.length ? arc.map(n => { const d = DROPS[n], ps = PIECES.filter(x => x.drop === n); return `<article class="plate reveal" style="--c:${d.color}">
-        <div class="ph"><div class="n">${d.n}</div><div><h3>${esc(d.name)}</h3><span class="swatch mono" style="--drop:${d.color}"><i></i>Sold out · ${ps.length} piece${ps.length > 1 ? 's' : ''}</span></div></div>
+        <div><h3>${esc(d.name)}</h3><span class="swatch mono" style="--drop:${d.color}"><i></i>Sold out · ${ps.length} piece${ps.length > 1 ? 's' : ''}</span></div>
         <div class="grid">${ps.map(card).join('')}</div></article>`; }).join('')
       : '<p class="empty">Nothing here yet. Every drop lands here once it sells out, so people can see what they missed.</p>'}</section>`;
   }
@@ -537,7 +552,7 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
       <div class="reveal"><div class="flip" id="flip"><div class="faces">${art(pc, 'front')}${art(pc, 'back')}</div></div>
         <div class="sides" role="group" aria-label="Side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div></div>
       <div class="buy reveal">
-        <a class="from mono" href="#/drop/${d.n}">From <b>Drop ${d.n}</b> · ${esc(d.name)}</a>
+        <a class="from mono" href="#/drop/${d.n}">From <b>${esc(d.name)}</b></a>
         <h1>${esc(pc.name)}</h1><div class="price">${naira(pc.price)}</div>
         <fieldset class="sizes"><legend class="vh">Size</legend>${sizes.map(z => `<input type="radio" name="size" id="z-${z}" value="${z}"${out ? ' disabled' : ''}${sizes.length === 1 && !out ? ' checked' : ''}><label for="z-${z}">${z}</label>`).join('')}</fieldset>
         <button class="cta add" id="addBtn" type="button"${out ? ' disabled style="background:none;color:var(--ash);border:1px solid var(--line)"' : ''}>${out ? 'Sold out' : 'Add to bag'}</button>
@@ -556,14 +571,14 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
     const counting = between && n === current;
     const teaserPiece = counting ? PIECES.find(x => x.drop === n) : null;
     return `<section class="between wrap">
-      <span class="live mono reveal" style="justify-content:center"><b></b>Drop ${n} · ${counting ? 'next' : 'locked'}</span>
+      <span class="live mono reveal" style="justify-content:center"><b></b>Next drop${counting ? '' : ' · locked'}</span>
       <div class="teaser">${teaserPiece ? art(teaserPiece) : '<div class="mark"></div>'}</div>
-      <h1 class="title" style="font-size:clamp(34px,10vw,84px)">${counting ? `${words('Something is')} <em>${words('coming.')}</em>` : `${words('Drop ' + n)} <em>${words('is locked.')}</em>`}</h1>
+      <h1 class="title" style="font-size:clamp(34px,10vw,84px)">${counting ? `${words('Something is')} <em>${words('coming.')}</em>` : `${words('Next drop')} <em>${words('is locked.')}</em>`}</h1>
       ${counting ? `<div class="clock reveal" id="clock">${['Days', 'Hrs', 'Min', 'Sec'].map(u => `<div><b data-u="${u}">00</b><small class="mono">${u}</small></div>`).join('')}</div>` : '<p class="mono reveal" style="color:var(--ash);margin:0">No date yet. The list hears first.</p>'}
       <form class="wl reveal" onsubmit="event.preventDefault();this.innerHTML='<p class=&quot;mono&quot; style=&quot;grid-column:1/-1;color:var(--drop)&quot;>You\\'re on the list.</p>'">
         <input type="text" placeholder="WhatsApp or email" aria-label="WhatsApp number or email"><button class="cta" type="submit">Notify me</button></form>
-    </section>
-    ${archived().length || counting ? `<section class="sec wrap" style="padding-top:0"><div class="sechead"><h2 class="reveal">The drops</h2><a class="mono" href="#/archive">Archive</a></div>${dropIndex()}</section>` : ''}`;
+      ${archived().length ? '<a class="mono reveal" href="#/archive" style="color:var(--ash)">Meanwhile: the archive →</a>' : ''}
+    </section>`;
   }
   function startClock() {
     clearInterval(clockTimer);
@@ -624,8 +639,9 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
   function render() {
     const h = location.hash.replace(/^#/, '') || '/';
     const [, a, b] = h.split('/');
-    const html = !a ? home() : a === 'drop' ? dropPage(b) : a === 'shop' ? shop() : a === 'archive' ? archive() : a === 'p' ? product(b) : notFound();
-    $('app').innerHTML = html + `<footer class="end mono"><span>Egoist © 2026</span><a href="#/archive">Archive</a><button type="button" id="replay">Replay intro</button></footer>`;
+    const html = !a ? home() : a === 'drop' ? dropPage(b) : a === 'new' ? shop('new') : (a === 'all' || a === 'shop') ? shop('all') : a === 'archive' ? archive() : a === 'p' ? product(b) : notFound();
+    $('app').innerHTML = html + `<footer class="end mono"><span>Egoist © 2026</span><a href="#/archive">Archive</a><button type="button" id="replay">Replay intro</button>
+      <div class="mockbar"><span>Mock-up:</span>${Object.values(DROPS).map(d => `<button type="button" data-drop="${d.n}" aria-pressed="${d.n === current && !between}"><i style="background:${d.color}"></i>${esc(d.name)}</button>`).join('')}<button type="button" data-between aria-pressed="${between}">Between drops</button></div></footer>`;
     window.scrollTo(0, 0);
     wire();
     if (!document.body.classList.contains('locked')) reveal();
@@ -649,6 +665,8 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
     }));
     const add = $('addBtn'); if (add) add.addEventListener('click', () => addToBag());
     $('replay').addEventListener('click', startIntro);
+    document.querySelectorAll('.mockbar [data-drop]').forEach(b => b.addEventListener('click', () => { between = false; setDrop(b.dataset.drop); filter = 'All'; location.hash === '' || location.hash === '#/' ? go() : (location.hash = '#/'); }));
+    const bt = document.querySelector('.mockbar [data-between]'); if (bt) bt.addEventListener('click', () => { between = true; setDrop(current); location.hash === '' || location.hash === '#/' ? go() : (location.hash = '#/'); });
     clearInterval(clockTimer); if ($('clock')) startClock();
     fitWord(); scramble(); motion();
   }
@@ -683,13 +701,6 @@ footer.end button:hover, footer.end a:hover { color: var(--drop); }
   $('menuBtn').addEventListener('click', () => { const o = $('menu').classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded', String(o)); });
   $('menuClose').addEventListener('click', () => { $('menu').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); });
   $('bagBtn').addEventListener('click', () => { const t = $('toast'); t.textContent = bag ? `${bag} IN THE BAG · CHECKOUT AS ON THE LIVE SITE` : 'YOUR BAG IS EMPTY.'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); });
-
-  // ---- mock-up controls ----
-  document.querySelectorAll('.mock [data-drop]').forEach(b => b.addEventListener('click', () => { setDrop(b.dataset.drop); filter = 'All'; go(); }));
-  $('betweenBtn').addEventListener('click', () => {
-    between = !between; $('betweenBtn').setAttribute('aria-pressed', String(between)); setDrop(current);
-    if (location.hash && location.hash !== '#/') location.hash = '#/'; else go();
-  });
 
   setDrop('02');
   render();
