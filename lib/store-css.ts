@@ -373,8 +373,8 @@ footer button:hover { color: var(--gold); }
 }
 
 /* ---------- cleaner look ---------- */
-/* header: an obscure mark on the left (Lagos's coordinates), the crest, the bag */
-.topmark { font: 500 11px/1 var(--mono); letter-spacing: .2em; color: var(--ash); padding: 12px 0; white-space: nowrap; }
+/* header: EGOIST on the left, the crest, the bag */
+.topmark { font: 500 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--bone); padding: 12px 0; white-space: nowrap; }
 /* the top: "Egoist · Drop 01", then the yellow tape in place of the big headline; the tee follows straight after */
 .hero { padding-block: 4px 14px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

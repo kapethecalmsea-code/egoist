@@ -59,7 +59,7 @@ export const MARKUP = `
 </section>
 
 <nav class="topbar" aria-label="Site">
-  <span class="topmark" aria-hidden="true">6.52°N 3.38°E</span>
+  <span class="topmark" aria-hidden="true">Egoist</span>
   <button type="button" id="bagBtn"><svg class="bico" id="bico" viewBox="0 0 16 18" aria-hidden="true"><path d="M2.4 6.2h11.2l-.9 10.3H3.3z"/><path d="M5.4 6.2V4.6a2.6 2.6 0 0 1 5.2 0v1.6"/></svg>Bag<span class="count" id="count" data-n="0">0</span></button>
 </nav>
 
