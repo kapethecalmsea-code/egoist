@@ -63,9 +63,12 @@ export const MARKUP = `
 </nav>
 
 <main class="site" id="site" aria-hidden="true">
-  <h1 class="vh">Egoist: Protect the Ego. Drop 01, Lagos.</h1>
+  <section class="wrap hero">
+    <span class="tag">Egoist · <b>Drop 01</b></span>
+    <h1 class="vh">Egoist: Protect the Ego. Drop 01.</h1>
+  </section>
 
-  <div class="tape" aria-hidden="true"><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span></div>
+  <div class="tape" aria-hidden="true"><span>PROTECT THE EGO. · PROTECT THE EGO. · PROTECT THE EGO. · PROTECT THE EGO. ·</span><span>PROTECT THE EGO. · PROTECT THE EGO. · PROTECT THE EGO. · PROTECT THE EGO. ·</span></div>
 
   <section class="wrap grid" id="drop" aria-label="Product">
     <article class="card" data-id="tee" data-name="Protect the Ego Tee" data-img="/tee-text.webp" data-price="30000">
@@ -78,10 +81,16 @@ export const MARKUP = `
         <button type="button" data-side="back" aria-pressed="false">Back</button>
       </div>
       <div class="meta"><h2>Protect the Ego Tee</h2><span class="price">₦30,000</span></div>
-      <p class="desc">Black tee. PROTECT THE EGO. across the chest in heavy yellow letters, and the full crest across the back.</p>
       {{SIZES}}
       <button class="btn add" type="button">Add to bag</button>
       <div class="note" aria-live="polite"></div>
+      <details class="more">
+        <summary>Details &amp; size guide</summary>
+        <div class="more-body">
+          <p class="desc">Black tee. PROTECT THE EGO. across the chest in heavy yellow letters, and the full crest across the back.</p>
+          <!--GUIDE-->
+        </div>
+      </details>
     </article>
   </section>
 

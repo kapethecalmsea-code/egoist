@@ -375,9 +375,22 @@ footer button:hover { color: var(--gold); }
 /* ---------- cleaner look ---------- */
 /* header: just the crest and the bag */
 .topbar { justify-content: flex-end; }
-/* the yellow tape opens the page in place of the big headline; the tee follows straight after */
+/* the top: "Egoist · Drop 01", then the yellow tape in place of the big headline; the tee follows straight after */
+.hero { padding-block: 4px 14px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tape { margin: 6px 0 32px; }
+/* Details & size guide: the description and measurements, folded away under Add to bag */
+.more { border: 1px solid var(--line); }
+.more summary { cursor: pointer; min-height: 46px; box-sizing: border-box; padding: 14px; list-style: none; display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--bone); }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: "+"; color: var(--gold); font-size: 15px; letter-spacing: 0; }
+.more[open] summary::after { content: "–"; }
+.more summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.more-body { border-top: 1px solid var(--line); padding: 14px; display: grid; gap: 12px; }
+.more-body .desc { margin: 0; }
+.more .guide { border: 0; margin: 0 -14px -14px; }
+.guide-soon { margin: 0; color: var(--ash); font-size: 11px; line-height: 1.6; }
 /* less yellow on the small stuff; the buttons, the headline, Add to bag, the tee and the tape keep it */
 .bag .total span:last-child { color: var(--bone); }
 .note.warn { color: var(--bone); }

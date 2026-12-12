@@ -25,12 +25,15 @@ function sizes(s: Settings) {
   const low = SIZES.filter(z => { const n = s.stock[z]; return n !== null && n > 0 && n <= 3; }).map(z => `${z}: ${s.stock[z]} left`);
   if (low.length) html += `\n      <p class="stock-note">${esc(low.join(' · '))}</p>`;
 
-  if (guideFilled(s)) {
-    const unit = s.sizeGuide.unit === 'cm' ? 'centimetres' : 'inches';
-    const rows = SIZES.map(z => { const r = s.sizeGuide.rows[z]; return `<tr><td>${z}</td><td>${esc(r.chest || '—')}</td><td>${esc(r.length || '—')}</td></tr>`; }).join('');
-    html += `\n      <details class="guide"><summary>Size guide</summary><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody>${rows}</tbody></table><p>Measured flat, in ${unit}.</p></details>`;
-  }
   return html;
+}
+
+// the measurements, inside the "Details & size guide" panel under Add to bag
+function guide(s: Settings) {
+  if (!guideFilled(s)) return '<p class="guide-soon">Measurements coming soon. Between sizes? Message us before you order.</p>';
+  const unit = s.sizeGuide.unit === 'cm' ? 'centimetres' : 'inches';
+  const rows = SIZES.map(z => { const r = s.sizeGuide.rows[z]; return `<tr><td>${z}</td><td>${esc(r.chest || '—')}</td><td>${esc(r.length || '—')}</td></tr>`; }).join('');
+  return `<div class="guide"><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody>${rows}</tbody></table><p>Measured flat, in ${unit}.</p></div>`;
 }
 
 function footer(s: Settings) {
@@ -97,7 +100,7 @@ ${SITE ? `<meta property="og:url" content="${SITE}/">` : ''}
 
 export async function GET() {
   const settings = await getSettings();
-  let body = MARKUP.replace('{{SIZES}}', sizes(settings)).replace('{{FOOTER}}', footer(settings));
+  let body = MARKUP.replace('{{SIZES}}', sizes(settings)).replace('{{FOOTER}}', footer(settings)).replace('<!--GUIDE-->', guide(settings));
   const soldOut = SIZES.every(z => settings.stock[z] === 0);
   if (soldOut) {
     body = body.replace('<button class="btn add" type="button">Add to bag</button>', `<button class="btn add" type="button" disabled>Sold out</button>\n      ${waitlist('soldout')}`);
