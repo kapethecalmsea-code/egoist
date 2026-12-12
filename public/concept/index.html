@@ -34,25 +34,47 @@ img { display: block; max-width: 100%; }
 /* Drop 02's tees are Drop 01's photos with the print turned red (mock-up only) */
 .tint { filter: url(#toRed); }
 
-/* ---------- intro: hold to protect the ego ---------- */
-.intro { position: fixed; inset: 0; z-index: 50; background: var(--night); display: grid; place-items: center; transition: opacity .6s .2s, visibility 0s .8s; }
-.intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-.assemble { position: relative; width: min(78vw, 460px); aspect-ratio: 1880 / 1460; }
-.assemble i { position: absolute; inset: 0; background: var(--drop); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; will-change: transform, opacity; }
-.assemble i:nth-child(1) { -webkit-mask-image: url(crest-grass.svg); mask-image: url(crest-grass.svg); }
-.assemble i:nth-child(2) { -webkit-mask-image: url(crest-hl.svg); mask-image: url(crest-hl.svg); }
-.assemble i:nth-child(3) { -webkit-mask-image: url(crest-hr.svg); mask-image: url(crest-hr.svg); }
-.assemble i:nth-child(4) { -webkit-mask-image: url(crest-ban.svg); mask-image: url(crest-ban.svg); }
-.assemble i:nth-child(5) { -webkit-mask-image: url(crest-fig.svg); mask-image: url(crest-fig.svg); }
-.flash { position: absolute; inset: 0; background: var(--drop); opacity: 0; pointer-events: none; }
-.hold { position: absolute; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: grid; justify-items: center; gap: 14px;
-  background: none; border: 0; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.ring { width: 64px; height: 64px; }
-.ring circle { fill: none; stroke-width: 2; }
-.ring .bg { stroke: var(--line); }
-.ring .fg { stroke: var(--drop); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
-.hold span { color: var(--ash); white-space: nowrap; }
-.skip { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); right: 18px; background: none; border: 0; color: var(--ash); cursor: pointer; padding: 12px; }
+/* ---------- the gate: the drop colour slides up with the crest; timer, then password ---------- */
+.gate { position: fixed; inset: 0; z-index: 50; background: var(--night); }
+.gate.gone { visibility: hidden; pointer-events: none; }
+.gate.leave { background: transparent; }
+.gpanel { position: absolute; inset: 0; background: var(--drop); color: var(--night); overflow: hidden; transform: translateY(100%);
+  display: grid; justify-items: center; align-content: center; gap: 30px; padding: calc(40px + env(safe-area-inset-top, 0px)) 20px calc(96px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.gate.up .gpanel { animation: gin .75s cubic-bezier(.7,0,.2,1) forwards; }
+.gate.leave .gpanel { animation: gout .8s cubic-bezier(.7,0,.2,1) forwards; }
+@keyframes gin { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes gout { from { transform: none; } to { transform: translateY(-100%); } }
+.gmark { width: min(78vw, 400px); aspect-ratio: 1000 / 751; background: var(--night); -webkit-mask: url(crest-mask.webp) center / contain no-repeat; mask: url(crest-mask.webp) center / contain no-repeat;
+  opacity: 0; transform: scale(.86); }
+.gate.up .gmark { animation: gmark .9s .35s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes gmark { to { opacity: 1; transform: none; } }
+.gmark.spin1 { animation: spin1 .7s cubic-bezier(.4,0,.2,1) !important; opacity: 1; transform: none; }
+@keyframes spin1 { 50% { transform: rotateY(180deg) scale(1.08); } to { transform: rotateY(360deg); } }
+.gstage { display: grid; justify-items: center; gap: 16px; width: min(100%, 460px); min-height: 150px; align-content: start; }
+.gstage > * { animation: gfade .6s cubic-bezier(.2,.8,.2,1) both; }
+.gstage > :nth-child(2) { animation-delay: .08s; } .gstage > :nth-child(3) { animation-delay: .16s; } .gstage > :nth-child(4) { animation-delay: .24s; }
+@keyframes gfade { from { opacity: 0; transform: translateY(16px); } }
+.glabel { font: 500 11px/1.4 var(--mono); letter-spacing: .22em; text-transform: uppercase; }
+.gclock { display: flex; align-items: flex-start; justify-content: center; gap: clamp(4px, 1.6vw, 12px); }
+.gclock div { display: grid; justify-items: center; gap: 4px; }
+.gclock b { font: 900 clamp(44px, 14vw, 96px)/.9 var(--display); font-stretch: 100%; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.gclock b.tick { animation: tick .4s cubic-bezier(.3,1.4,.5,1); }
+.gclock i { font: 900 clamp(34px, 10vw, 72px)/.9 var(--display); font-style: normal; opacity: .35; }
+.gclock small { font: 500 9px var(--mono); letter-spacing: .22em; text-transform: uppercase; opacity: .7; }
+.glink { background: none; border: 0; border-bottom: 1px solid currentColor; padding: 4px 0; cursor: pointer; color: var(--night); font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+.gform { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; border: 2px solid var(--night); }
+.gform input { min-width: 0; min-height: 54px; padding: 0 16px; background: transparent; border: 0; border-radius: 0; color: var(--night); font: 500 16px var(--mono); letter-spacing: .2em; text-transform: uppercase; outline: none; }
+.gform input::placeholder { color: rgba(0,0,0,.45); }
+.gform button { min-height: 54px; padding: 0 22px; background: var(--night); color: var(--drop); border: 0; cursor: pointer; font: 500 12px var(--mono); letter-spacing: .22em; text-transform: uppercase; }
+.gform.shake { animation: shake .4s; }
+@keyframes shake { 20% { transform: translateX(-10px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(3px); } }
+.gform.ok { background: var(--night); }
+.gform.ok input { color: var(--drop); }
+.gmsg { min-height: 1.4em; margin: 0; font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+.gnote { position: absolute; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 0 20px;
+  font: 500 10px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: rgba(0,0,0,.6); }
+.gnote button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--night); font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.gnote b { color: var(--night); font-weight: 500; }
 body.locked .word span, body.locked .title .w > span { animation-play-state: paused; }
 
 /* ---------- header ---------- */
@@ -307,14 +329,12 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
 <body class="locked">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="toRed" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".92 0 .08 0 0  0 .19 .81 0 0  0 .15 .85 0 0  0 0 0 1 0"/></filter></svg>
 
-<div class="intro" id="intro">
-  <div class="assemble" id="assemble" role="img" aria-label="The Egoist crest"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="flash" id="flash"></div>
-  <button class="hold" id="hold" type="button" aria-label="Hold to protect the ego">
-    <svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="29"/><circle class="fg" id="ringFg" cx="32" cy="32" r="29"/></svg>
-    <span class="mono" id="holdText">Hold to protect the ego</span>
-  </button>
-  <button class="skip mono" id="skip" type="button">Skip</button>
+<div class="gate" id="gate">
+  <div class="gpanel">
+    <div class="gmark" id="gmark" role="img" aria-label="Egoist"></div>
+    <div class="gstage" id="gstage"></div>
+    <p class="gnote" id="gnote"></p>
+  </div>
 </div>
 
 <header class="top">
@@ -413,48 +433,88 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
   const archived = () => Object.keys(DROPS).filter(isOut).sort().reverse();
   const live = () => between ? [] : PIECES.filter(p => p.drop === current);
 
-  // ---- intro ----
-  const layers = [...$('assemble').children];
-  const SCATTER = [[0, 60, 0, .9], [-70, -30, -18, .85], [70, -30, 18, .85], [0, 80, 6, .9], [0, -60, 0, 1.15]];
-  let p = 0, holding = false, last = 0, done = false;
-  const ringLen = 2 * Math.PI * 29;
-  $('ringFg').style.strokeDasharray = ringLen;
-  function drawIntro() {
-    const e = 1 - Math.pow(1 - p, 3);
-    layers.forEach((l, i) => {
-      const [x, y, r, s] = SCATTER[i], k = 1 - e;
-      l.style.transform = `translate(${x * k}%, ${y * k}%) rotate(${r * k}deg) scale(${1 + (s - 1) * k})`;
-      l.style.opacity = .15 + .85 * e;
-    });
-    $('ringFg').style.strokeDashoffset = ringLen * (1 - p);
+  // ---- the gate: before the drop a timer, at drop time a password ----
+  const GATE_PW = 'EGO';                       // the owner sets this per drop
+  let gateEnd = 0, gateTimer = 0;
+  const gate = $('gate'), gstage = $('gstage'), gnote = $('gnote');
+  const left = () => Math.max(0, Math.round((gateEnd - Date.now()) / 1000));
+  const split = s => ({ d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 });
+  function paintClock(sec, flip = true) {
+    const v = split(sec);
+    gstage.querySelectorAll('.gclock b').forEach(b => { const t = pad(v[b.dataset.u]); if (b.textContent !== t) { b.textContent = t; if (flip) { b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); } } });
   }
-  function loop(t) {
-    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
-    if (done) return;
-    p = Math.max(0, Math.min(1, p + (holding ? dt / 1.6 : -dt / .9)));
-    $('holdText').textContent = holding ? (p > .7 ? 'Almost…' : 'Keep holding') : (p > 0 ? 'Let go and it falls' : 'Hold to protect the ego');
-    drawIntro();
-    if (p >= 1) return finish();
-    requestAnimationFrame(loop);
+  function stage(mode) {
+    clearInterval(gateTimer);
+    const name = esc(DROPS[current].name);
+    if (mode === 'countdown') {
+      gstage.innerHTML = `<p class="glabel">${name} · drops in</p>
+        <div class="gclock" role="timer" aria-live="off">${[['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']].map(([u, l], i) => `${i ? '<i>:</i>' : ''}<div><b data-u="${u}">00</b><small>${l}</small></div>`).join('')}</div>
+        <button class="glink" type="button" id="gget">Get the password first</button>`;
+      gnote.innerHTML = 'Mock-up · <button type="button" id="gff">Skip to drop time</button>';
+      paintClock(left());
+      gateTimer = setInterval(() => { const s = left(); paintClock(s); if (!s) dropTime(); }, 1000);
+      $('gget').addEventListener('click', e => {
+        e.currentTarget.outerHTML = `<form class="gform" id="gwl"><input type="text" placeholder="WhatsApp or email" aria-label="WhatsApp number or email" style="text-transform:none;letter-spacing:.04em"><button type="submit">Notify me</button></form>`;
+        $('gwl').querySelector('input').focus();
+        $('gwl').addEventListener('submit', ev => { ev.preventDefault(); $('gwl').outerHTML = '<p class="glabel">You\'re on the list. The password comes to you first.</p>'; });
+      });
+      $('gff').addEventListener('click', fastForward);
+    } else if (mode === 'password') {
+      gstage.innerHTML = `<p class="glabel">${name} is live · enter the password</p>
+        <form class="gform" id="gpass" autocomplete="off"><input id="gpw" type="text" placeholder="Password" aria-label="Password" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button type="submit">Enter</button></form>
+        <p class="gmsg" id="gmsg" aria-live="polite"></p>`;
+      gnote.innerHTML = `Mock-up · the password is <b>${GATE_PW}</b>`;
+      $('gpass').addEventListener('submit', tryPassword);
+      setTimeout(() => { try { $('gpw').focus({ preventScroll: true }); } catch (_) {} }, 450);
+    } else {
+      gstage.innerHTML = ''; gnote.innerHTML = '';
+    }
   }
-  function finish() {
-    done = true;
-    $('flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
-    $('assemble').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(.2) translateY(-180%)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
-    setTimeout(() => { $('intro').classList.add('gone'); document.body.classList.remove('locked'); reveal(); }, 500);
-    try { sessionStorage.setItem('egoist-intro', '1'); } catch (_) {}
+  // the timer hits zero: it becomes a password
+  function dropTime() {
+    clearInterval(gateTimer);
+    const m = $('gmark'); m.classList.remove('spin1'); void m.offsetWidth; m.classList.add('spin1');
+    try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (_) {}
+    setTimeout(() => stage('password'), 380);
   }
-  const hold = $('hold');
-  hold.addEventListener('pointerdown', e => { e.preventDefault(); holding = true; });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => hold.addEventListener(ev, () => { holding = false; }));
-  hold.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); holding = true; } });
-  hold.addEventListener('keyup', () => { holding = false; });
-  $('skip').addEventListener('click', () => { p = 1; drawIntro(); finish(); });
-  function startIntro() {
-    done = false; p = 0; last = 0; drawIntro(); window.scrollTo(0, 0);
-    $('assemble').getAnimations().forEach(a => a.cancel());
-    $('intro').classList.remove('gone'); document.body.classList.add('locked');
-    requestAnimationFrame(loop);
+  // mock-up only: run the clock down to zero fast
+  function fastForward() {
+    clearInterval(gateTimer);
+    const from = left(), t0 = performance.now(), dur = reduce ? 10 : 1500;
+    gstage.querySelectorAll('.gclock b').forEach(b => b.classList.remove('tick'));
+    $('gff').disabled = true;
+    const f = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); paintClock(Math.round(from * (1 - e)), false); k < 1 ? requestAnimationFrame(f) : setTimeout(dropTime, 250); };
+    requestAnimationFrame(f);
+  }
+  function tryPassword(e) {
+    e.preventDefault();
+    const form = $('gpass'), v = $('gpw').value.trim().toUpperCase();
+    if (v === GATE_PW) {
+      form.classList.add('ok'); $('gmsg').textContent = 'You\'re in.';
+      const m = $('gmark'); m.classList.remove('spin1'); void m.offsetWidth; m.classList.add('spin1');
+      try { sessionStorage.setItem('egoist-in', '1'); } catch (_) {}
+      try { navigator.vibrate && navigator.vibrate(15); } catch (_) {}
+      $('gpw').blur();
+      setTimeout(openGate, 650);
+    } else {
+      form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+      $('gmsg').textContent = v ? 'Wrong password.' : 'Type the password.';
+      try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (_) {}
+    }
+  }
+  function showGate(mode) {
+    window.scrollTo(0, 0); document.body.classList.add('locked');
+    gate.classList.remove('gone', 'leave', 'up'); void gate.offsetWidth; gate.classList.add('up');
+    $('gmark').classList.remove('spin1');
+    if (mode === 'countdown') gateEnd = Date.now() + ((3 * 24 + 14) * 3600 + 22 * 60 + 9) * 1000;
+    stage(mode);
+    if (mode === 'open') setTimeout(openGate, reduce ? 10 : 1300);
+  }
+  function openGate() {
+    clearInterval(gateTimer);
+    gate.classList.remove('up'); gate.classList.add('leave');
+    document.body.classList.remove('locked'); reveal();
+    setTimeout(() => { if (gate.classList.contains('leave')) gate.classList.add('gone'); }, 850);
   }
 
   // ---- building blocks ----
@@ -640,8 +700,8 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
     const h = location.hash.replace(/^#/, '') || '/';
     const [, a, b] = h.split('/');
     const html = !a ? home() : a === 'drop' ? dropPage(b) : a === 'new' ? shop('new') : (a === 'all' || a === 'shop') ? shop('all') : a === 'archive' ? archive() : a === 'p' ? product(b) : notFound();
-    $('app').innerHTML = html + `<footer class="end mono"><span>Egoist © 2026</span><a href="#/archive">Archive</a><button type="button" id="replay">Replay intro</button>
-      <div class="mockbar"><span>Mock-up:</span>${Object.values(DROPS).map(d => `<button type="button" data-drop="${d.n}" aria-pressed="${d.n === current && !between}"><i style="background:${d.color}"></i>${esc(d.name)}</button>`).join('')}<button type="button" data-between aria-pressed="${between}">Between drops</button></div></footer>`;
+    $('app').innerHTML = html + `<footer class="end mono"><span>Egoist © 2026</span><a href="#/archive">Archive</a><button type="button" id="replay">Lock the site again</button>
+      <div class="mockbar"><span>Mock-up:</span>${Object.values(DROPS).map(d => `<button type="button" data-drop="${d.n}" aria-pressed="${d.n === current && !between}"><i style="background:${d.color}"></i>${esc(d.name)}</button>`).join('')}</div></footer>`;
     window.scrollTo(0, 0);
     wire();
     if (!document.body.classList.contains('locked')) reveal();
@@ -664,9 +724,8 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
       document.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     }));
     const add = $('addBtn'); if (add) add.addEventListener('click', () => addToBag());
-    $('replay').addEventListener('click', startIntro);
+    $('replay').addEventListener('click', () => showGate('countdown'));
     document.querySelectorAll('.mockbar [data-drop]').forEach(b => b.addEventListener('click', () => { between = false; setDrop(b.dataset.drop); filter = 'All'; location.hash === '' || location.hash === '#/' ? go() : (location.hash = '#/'); }));
-    const bt = document.querySelector('.mockbar [data-between]'); if (bt) bt.addEventListener('click', () => { between = true; setDrop(current); location.hash === '' || location.hash === '#/' ? go() : (location.hash = '#/'); });
     clearInterval(clockTimer); if ($('clock')) startClock();
     fitWord(); scramble(); motion();
   }
@@ -704,8 +763,9 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
 
   setDrop('02');
   render();
-  let seen = false; try { seen = sessionStorage.getItem('egoist-intro') === '1'; } catch (_) {}
-  if (seen) { $('intro').classList.add('gone'); document.body.classList.remove('locked'); reveal(); } else startIntro();
+  // first visit: the gate. Already let in this session: the colour slides up and away.
+  let inside = false; try { inside = sessionStorage.getItem('egoist-in') === '1'; } catch (_) {}
+  showGate(inside ? 'open' : 'countdown');
 })();
 </script>
 </body>
