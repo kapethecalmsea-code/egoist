@@ -23,7 +23,7 @@
 * { box-sizing: border-box; }
 html { background: var(--night); }
 body { margin: 0; background: var(--night); color: var(--bone); font: 14px/1.6 var(--mono); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-body.locked { overflow: hidden; }
+body.locked { overflow: hidden; position: fixed; left: 0; right: 0; top: 0; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
 img { display: block; max-width: 100%; }
@@ -50,16 +50,18 @@ img { display: block; max-width: 100%; }
 @keyframes gmark { to { opacity: 1; transform: none; } }
 .gmark.spin1 { animation: spin1 .7s cubic-bezier(.4,0,.2,1) !important; opacity: 1; transform: none; }
 @keyframes spin1 { 50% { transform: rotateY(180deg) scale(1.08); } to { transform: rotateY(360deg); } }
-.gstage { display: grid; justify-items: center; gap: 16px; width: min(100%, 460px); min-height: 150px; align-content: start; }
+.gstage { display: grid; justify-items: center; gap: 16px; width: min(100%, 760px); min-height: 150px; align-content: start; }
+.gstage .gform { width: min(100%, 460px); }
+.gstage .glabel { max-width: 460px; margin: 0; }
 .gstage > * { animation: gfade .6s cubic-bezier(.2,.8,.2,1) both; }
 .gstage > :nth-child(2) { animation-delay: .08s; } .gstage > :nth-child(3) { animation-delay: .16s; } .gstage > :nth-child(4) { animation-delay: .24s; }
 @keyframes gfade { from { opacity: 0; transform: translateY(16px); } }
 .glabel { font: 500 11px/1.4 var(--mono); letter-spacing: .22em; text-transform: uppercase; }
-.gclock { display: flex; align-items: flex-start; justify-content: center; gap: clamp(4px, 1.6vw, 12px); }
+.gclock { display: flex; align-items: flex-start; justify-content: center; gap: clamp(4px, 1.6vw, 12px); width: max-content; max-width: 100%; justify-self: center; }
 .gclock div { display: grid; justify-items: center; gap: 4px; }
-.gclock b { font: 900 clamp(44px, 14vw, 96px)/.9 var(--display); font-stretch: 100%; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.gclock b { font: 900 clamp(40px, 12.5vw, 96px)/.9 var(--display); font-stretch: 100%; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .gclock b.tick { animation: tick .4s cubic-bezier(.3,1.4,.5,1); }
-.gclock i { font: 900 clamp(34px, 10vw, 72px)/.9 var(--display); font-style: normal; opacity: .35; }
+.gclock i { font: 900 clamp(30px, 9vw, 72px)/.9 var(--display); font-style: normal; opacity: .35; }
 .gclock small { font: 500 9px var(--mono); letter-spacing: .22em; text-transform: uppercase; opacity: .7; }
 .glink { background: none; border: 0; border-bottom: 1px solid currentColor; padding: 4px 0; cursor: pointer; color: var(--night); font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
 .gform { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; border: 2px solid var(--night); }
@@ -510,10 +512,14 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
     stage(mode);
     if (mode === 'open') setTimeout(openGate, reduce ? 10 : 1300);
   }
+  const toTop = () => { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; };
   function openGate() {
     clearInterval(gateTimer);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    toTop();
     gate.classList.remove('up'); gate.classList.add('leave');
-    document.body.classList.remove('locked'); reveal();
+    document.body.classList.remove('locked'); toTop(); requestAnimationFrame(toTop); setTimeout(toTop, 250);
+    reveal();
     setTimeout(() => { if (gate.classList.contains('leave')) gate.classList.add('gone'); }, 850);
   }
 
@@ -763,6 +769,7 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
 
   setDrop('02');
   render();
+  try { history.scrollRestoration = 'manual'; } catch (_) {}
   // first visit: the gate. Already let in this session: the colour slides up and away.
   let inside = false; try { inside = sessionStorage.getItem('egoist-in') === '1'; } catch (_) {}
   showGate(inside ? 'open' : 'countdown');
