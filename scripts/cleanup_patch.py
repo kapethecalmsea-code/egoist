@@ -6,13 +6,12 @@ CSS = """
 /* ---------- cleaner look ---------- */
 /* header: just the crest and the bag */
 .topbar { justify-content: flex-end; }
-/* the hero is the small line and the headline; the tee follows straight after */
+/* the hero is the small line and the headline; the tee follows straight after; the tape runs under the product */
 .hero { padding-block: 8px 28px; }
-/* yellow is kept for three things: the headline, Add to bag, and the tee itself */
+.grid { padding-bottom: 44px; }
+.tape { margin: 0 0 36px; }
+/* less yellow on the small stuff; the buttons, the headline, Add to bag, the tee and the tape keep it */
 .tag b { color: var(--bone); }
-.flipper button[aria-pressed="true"] { background: none; border-color: var(--bone); color: var(--bone); }
-.sizes input:checked + label { background: var(--bone); border-color: var(--bone); color: var(--night); }
-.count { background: var(--bone); }
 .bag .total span:last-child { color: var(--bone); }
 .note.warn { color: var(--bone); }
 .sound.on .track b { color: var(--bone); }
@@ -36,8 +35,6 @@ CSS = """
 /* once you're in, the music button sits in the header's empty left corner, so it never covers the page */
 .entered .sound { top: calc(42px + env(safe-area-inset-top, 0px)); bottom: auto; }
 @media (max-width: 599px) { .entered .sound .track { display: none; } }
-/* the header crest settles back to the flat yellow crest after its one turn */
-.crest svg { transition: opacity .35s; }
 """
 
 ZOOM_ICON = ('<span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18">'
@@ -46,31 +43,18 @@ ZOOM_ICON = ('<span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 20 20
 
 
 def apply(s, one):
-    # remove: the Drop 01 link in the header, the line under the headline, the yellow tape
+    # remove: the Drop 01 link in the header, the line under the headline
     s = one('  <a href="#drop">Drop 01</a>\n', '', s)
     s = one("    <p>One tee. Black, printed in yellow, front and back. That's the whole drop.</p>\n", '', s)
-    s, n = re.subn(r'\n  <div class="tape" aria-hidden="true">.*?</div>\n', '\n', s, count=1)
-    assert n == 1, 'tape not found'
+    # move the yellow tape from between the headline and the tee to between the tee and the footer
+    m = re.search(r'\n  <div class="tape" aria-hidden="true">.*?</div>\n', s)
+    assert m, 'tape not found'
+    tape = m.group(0).strip('\n')
+    s = s[:m.start()] + '\n' + s[m.end():]
+    s = one('  <footer class="wrap">', tape + '\n\n  <footer class="wrap">', s)
     # "Tap to zoom" words become a small zoom icon
     assert s.count('<span class="zoom-hint">Tap to zoom</span>') == 2
     s = s.replace('<span class="zoom-hint">Tap to zoom</span>', ZOOM_ICON)
-
-    # the header crest turns once when the page opens, then settles as the flat yellow crest
-    s = one("  let spin = false, ang = 0, spinTimer = 0;", "  let spin = false, ang = 0, spinTimer = 0, spun = 0;", s)
-    s = one("""    } else if (spin && !won) {
-      ang = (ang + dt * SPIN) % 360;
-      showAngle(false);
-    }""", """    } else if (spin && !won) {
-      spun += dt * SPIN;
-      if (spun >= 360) { spin = false; spun = 0; ang = 0; showAngle(false); document.body.classList.remove('has3d'); }
-      else { ang = spun % 360; showAngle(false); }
-    }""", s)
-
-    s = one("    if (!reduce) spinTimer = setTimeout(() => { spin = true; }, 950);",
-            "    if (!reduce) spinTimer = setTimeout(() => { spun = 0; spin = true; }, 950);", s)
-    # if the 3D frames finish loading after that turn, the crest stays flat
-    s = one("  sheet.onload = () => { sheetReady = true; if (document.body.classList.contains('entered')) document.body.classList.add('has3d');",
-            "  sheet.onload = () => { sheetReady = true; if (document.body.classList.contains('entered') && spin) document.body.classList.add('has3d');", s)
 
     # the song's name shows for a few seconds each time the music starts
     s = one("  bgm.addEventListener('play', paintSound); bgm.addEventListener('pause', paintSound);",

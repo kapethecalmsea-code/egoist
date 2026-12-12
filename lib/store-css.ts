@@ -375,13 +375,12 @@ footer button:hover { color: var(--gold); }
 /* ---------- cleaner look ---------- */
 /* header: just the crest and the bag */
 .topbar { justify-content: flex-end; }
-/* the hero is the small line and the headline; the tee follows straight after */
+/* the hero is the small line and the headline; the tee follows straight after; the tape runs under the product */
 .hero { padding-block: 8px 28px; }
-/* yellow is kept for three things: the headline, Add to bag, and the tee itself */
+.grid { padding-bottom: 44px; }
+.tape { margin: 0 0 36px; }
+/* less yellow on the small stuff; the buttons, the headline, Add to bag, the tee and the tape keep it */
 .tag b { color: var(--bone); }
-.flipper button[aria-pressed="true"] { background: none; border-color: var(--bone); color: var(--bone); }
-.sizes input:checked + label { background: var(--bone); border-color: var(--bone); color: var(--night); }
-.count { background: var(--bone); }
 .bag .total span:last-child { color: var(--bone); }
 .note.warn { color: var(--bone); }
 .sound.on .track b { color: var(--bone); }
@@ -405,8 +404,6 @@ footer button:hover { color: var(--gold); }
 /* once you're in, the music button sits in the header's empty left corner, so it never covers the page */
 .entered .sound { top: calc(42px + env(safe-area-inset-top, 0px)); bottom: auto; }
 @media (max-width: 599px) { .entered .sound .track { display: none; } }
-/* the header crest settles back to the flat yellow crest after its one turn */
-.crest svg { transition: opacity .35s; }
 
 /* ---------- stock per size, size guide, contact footer, giveaway code ---------- */
 .sizes input:disabled + label { color: var(--ash); border-style: dashed; cursor: not-allowed; text-decoration: line-through; text-decoration-thickness: 1px; }

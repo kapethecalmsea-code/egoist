@@ -7,13 +7,13 @@
   const FILL = 1.6, DRAIN = .55;            // seconds to complete / to collapse
   let p = 0, holding = false, done = false, last = 0, raf = 0, t0 = performance.now();
   const crest = $('crest'), SPIN = 90;      // degrees per second: one full turn every 4s
-  let spin = false, ang = 0, spinTimer = 0, spun = 0;
+  let spin = false, ang = 0, spinTimer = 0;
   let winAnim = null, won = false;
   const chrome = $('chrome'), spin3d = $('spin3d');
   // load the 3D spin in the background while the intro plays; fall back to the flat spin if it fails
   let sheetReady = false;
   const sheet = new Image();
-  sheet.onload = () => { sheetReady = true; if (document.body.classList.contains('entered') && spin) document.body.classList.add('has3d');
+  sheet.onload = () => { sheetReady = true; if (document.body.classList.contains('entered')) document.body.classList.add('has3d');
     const hero = $('crestHero');   // then quietly fetch the sharp front view for the giveaway
     if (!hero.src) { hero.onload = () => document.body.classList.add('hero-ready'); hero.src = '/crest-hero.webp'; }
   };
@@ -60,9 +60,8 @@
       if (k >= 1) { winAnim = null; ang = 0; document.body.classList.add('landed'); landedOnce = true; if (claim && claim.status === 'won') burst(); }
       showAngle(true);
     } else if (spin && !won) {
-      spun += dt * SPIN;
-      if (spun >= 360) { spin = false; spun = 0; ang = 0; showAngle(false); document.body.classList.remove('has3d'); }
-      else { ang = spun % 360; showAngle(false); }
+      ang = (ang + dt * SPIN) % 360;
+      showAngle(false);
     }
     raf = requestAnimationFrame(tick);
   }
@@ -142,7 +141,7 @@
     done = true; p = 1; render(performance.now());
     // start spinning only once the crest has finished rising into the header (.9s dock transition)
     clearTimeout(spinTimer);
-    if (!reduce) spinTimer = setTimeout(() => { spun = 0; spin = true; }, 950);
+    if (!reduce) spinTimer = setTimeout(() => { spin = true; }, 950);
     document.body.classList.add('entered');
     if (sheetReady) setTimeout(() => document.body.classList.add('has3d'), reduce ? 0 : 950);
     $('site').setAttribute('aria-hidden', 'false');

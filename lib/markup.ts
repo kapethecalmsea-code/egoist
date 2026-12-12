@@ -87,6 +87,8 @@ export const MARKUP = `
     </article>
   </section>
 
+  <div class="tape" aria-hidden="true"><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span><span>PROTECT THE EGO. · DROP 01 · LAGOS · PROTECT THE EGO. · DROP 01 · LAGOS ·</span></div>
+
   {{FOOTER}}
 </main>
 
