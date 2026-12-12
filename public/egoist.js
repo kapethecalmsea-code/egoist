@@ -106,6 +106,20 @@
     paintSound();
   });
   bgm.addEventListener('play', paintSound); bgm.addEventListener('pause', paintSound);
+  let dodgeRaf = 0;
+  function dodge() {
+    dodgeRaf = 0;
+    const m = soundBtn.getBoundingClientRect();
+    if (!m.width) return;
+    const under = [...document.querySelectorAll('.card .add, .card .sizes, .flipper, .more summary, .waitlist, footer.wrap')].some(el => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > m.top - 8 && r.top < m.bottom + 8 && r.right > m.left - 8 && r.left < m.right + 8;
+    });
+    soundBtn.classList.toggle('dodge', under);
+  }
+  function queueDodge() { if (!dodgeRaf) dodgeRaf = requestAnimationFrame(dodge); }
+  addEventListener('scroll', queueDodge, { passive: true });
+  addEventListener('resize', queueDodge);
   let nameTimer = 0;
   bgm.addEventListener('play', () => {
     soundBtn.classList.add('show-name'); clearTimeout(nameTimer);
@@ -138,6 +152,7 @@
     setTimeout(enter, reduce ? 200 : 900);
   }
   function enter() {
+    setTimeout(queueDodge, 1300);
     done = true; p = 1; render(performance.now());
     // start spinning only once the crest has finished rising into the header (.9s dock transition)
     clearTimeout(spinTimer);

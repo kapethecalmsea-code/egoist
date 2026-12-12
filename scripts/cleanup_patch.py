@@ -4,8 +4,8 @@ import re
 
 CSS = """
 /* ---------- cleaner look ---------- */
-/* header: just the crest and the bag */
-.topbar { justify-content: flex-end; }
+/* header: an obscure mark on the left (Lagos's coordinates), the crest, the bag */
+.topmark { font: 500 11px/1 var(--mono); letter-spacing: .2em; color: var(--ash); padding: 12px 0; white-space: nowrap; }
 /* the top: "Egoist · Drop 01", then the yellow tape in place of the big headline; the tee follows straight after */
 .hero { padding-block: 4px 14px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -42,10 +42,9 @@ CSS = """
 /* music: just the round button; the song's name shows for a few seconds when it starts (never during the intro) */
 .sound .track { max-width: 0; padding-inline: 0; opacity: 0; transition: max-width .4s, padding .4s, opacity .3s; }
 .entered .sound.show-name .track { max-width: 240px; padding-inline: 10px; opacity: 1; }
+.sound { transition: opacity .25s, transform .25s; }
+.sound.dodge { opacity: 0; transform: translateY(14px); pointer-events: none; }
 @media (hover: hover) { .entered .sound:hover .track { max-width: 240px; padding-inline: 10px; opacity: 1; } }
-/* once you're in, the music button sits in the header's empty left corner, so it never covers the page */
-.entered .sound { top: calc(42px + env(safe-area-inset-top, 0px)); bottom: auto; }
-@media (max-width: 599px) { .entered .sound .track { display: none; } }
 """
 
 ZOOM_ICON = ('<span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18">'
@@ -54,8 +53,8 @@ ZOOM_ICON = ('<span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 20 20
 
 
 def apply(s, one):
-    # remove: the Drop 01 link in the header, the line under the headline
-    s = one('  <a href="#drop">Drop 01</a>\n', '', s)
+    # header: the Drop 01 link becomes an obscure mark; the line under the headline goes
+    s = one('  <a href="#drop">Drop 01</a>\n', '  <span class="topmark" aria-hidden="true">6.52°N 3.38°E</span>\n', s)
     # the top: just "Egoist · Drop 01", then the yellow tape. The big headline goes (it stays for screen readers
     # and search engines, just not on screen), and the tape only says PROTECT THE EGO.
     s, n = re.subn(r'\n  <section class="wrap hero">.*?</section>\n',
@@ -87,6 +86,26 @@ def apply(s, one):
     soundBtn.classList.add('show-name'); clearTimeout(nameTimer);
     nameTimer = setTimeout(() => soundBtn.classList.remove('show-name'), 4000);
   });""", s)
+
+    # the music button steps aside while a button or the size picker scrolls under it, so a tap never hits the wrong thing
+    s = one("  bgm.addEventListener('play', paintSound); bgm.addEventListener('pause', paintSound);\n",
+            """  bgm.addEventListener('play', paintSound); bgm.addEventListener('pause', paintSound);
+  let dodgeRaf = 0;
+  function dodge() {
+    dodgeRaf = 0;
+    const m = soundBtn.getBoundingClientRect();
+    if (!m.width) return;
+    const under = [...document.querySelectorAll('.card .add, .card .sizes, .flipper, .more summary, .waitlist, footer.wrap')].some(el => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > m.top - 8 && r.top < m.bottom + 8 && r.right > m.left - 8 && r.left < m.right + 8;
+    });
+    soundBtn.classList.toggle('dodge', under);
+  }
+  function queueDodge() { if (!dodgeRaf) dodgeRaf = requestAnimationFrame(dodge); }
+  addEventListener('scroll', queueDodge, { passive: true });
+  addEventListener('resize', queueDodge);
+""", s)
+    s = one("  function enter() {\n", "  function enter() {\n    setTimeout(queueDodge, 1300);\n", s)
 
     # styles go last so they win
     first = s.index('</style>'); second = s.index('</style>', first + 1)
