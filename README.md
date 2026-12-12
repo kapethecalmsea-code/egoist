@@ -10,6 +10,7 @@ The Egoist Drop 01 store. Next.js (App Router, TypeScript) on Vercel.
 | `public/egoist.js` | All storefront interaction. Returning visitors skip the intro (add `?intro` to the address to see it again). |
 | `public/store-extras.js` | The waitlist sign-up and the "Your order" link back to a buyer's order page. |
 | `lib/markup.ts`, `lib/store-css.ts` | Storefront markup and styles. |
+| `https://protecttheego.vercel.app` | The live store (`egoist-beta.vercel.app` forwards to it; `egoist.vercel.app` belongs to another Vercel account). `SITE_URL` in Vercel sets the address used in share previews. |
 | `/admin` | Owner page (password: `ADMIN_PASSWORD`). Orders, waitlist, phone alerts, delivery setup, stock per size, size guide, contact links, policies, giveaway codes. |
 | `/order/<id>?k=<key>` | The buyer's own order page: paid → courier booked → on the way → delivered, with the courier's tracking. Opens only with the private key in the link (from the confirmation page, the emails, or the owner's WhatsApp message). |
 | `/api/waitlist` | Waitlist sign-up (WhatsApp number or email). Shows in the bag before checkout opens, and on the tee once every size is sold out. Max 5 sign-ups per connection per day; stored in `waitlist.json`. |

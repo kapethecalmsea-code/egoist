@@ -2,6 +2,12 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // the old address forwards to the store's real one (egoist.vercel.app belongs to someone else)
+  async redirects() {
+    return [
+      { source: '/:path*', has: [{ type: 'host', value: 'egoist-beta.vercel.app' }], destination: 'https://protecttheego.vercel.app/:path*', permanent: true },
+    ];
+  },
   async headers() {
     return [
       // images, the 3D badge frames and the song never change under the same name: let phones keep them

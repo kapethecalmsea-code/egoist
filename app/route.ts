@@ -11,7 +11,7 @@ import { ordersOpen } from '@/lib/orders';
 export const revalidate = 300;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '';
+const SITE = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '');
 const TITLE = 'Egoist · Protect the Ego';
 const DESC = 'Drop 01 from Lagos. One black tee, printed in yellow front and back.';
 
