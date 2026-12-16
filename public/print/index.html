@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ebe5d8">
+<title>Egoist · Print Shop (concept)</title>
+<link rel="preload" href="/concept/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
+  src: url(/concept/fonts/archivo-latin-wdth-normal.woff2) format("woff2-variations"), url(/concept/fonts/archivo-latin-wdth-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-style: normal; font-display: swap; font-weight: 400; src: url(/concept/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-style: normal; font-display: swap; font-weight: 500; src: url(/concept/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); }
+@property --dot { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+/* paper, black ink, and the drop's ink */
+:root {
+  --paper: #ebe5d8; --paper2: #e2dacb; --kraft: #c4a77c; --ink: #141210; --ink2: #3b3631; --mute: #7c746a; --rule: #cfc6b5;
+  --red: #e5322b; --redink: #d42f28;
+  --tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .27  0 0 0 0 .2  0 0 0 -1.1 .62'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --display: "Archivo", "Arial Narrow", sans-serif; --mono: "Plex Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+main { overflow-x: clip; }
+body { margin: 0; color: var(--ink); background: var(--paper) var(--tex); font: 14px/1.55 var(--mono); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { width: min(1120px, 100%); margin: 0 auto; padding-inline: 20px; }
+.mono { font: 500 11px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stamp-crest { background: var(--redink); -webkit-mask: url(/concept/crest-mask.webp) center / contain no-repeat; mask: url(/concept/crest-mask.webp) center / contain no-repeat; filter: url(#rough); }
+
+/* ---------- header with the receipt printer ---------- */
+header.top { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; min-height: 62px;
+  padding: env(safe-area-inset-top, 0px) 20px 0; background: var(--paper) var(--tex); border-bottom: 2px solid var(--ink); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .stamp-crest { width: 46px; height: 35px; transform: rotate(-4deg); }
+.brand b { font: 900 22px/1 var(--display); font-stretch: 70%; letter-spacing: .01em; }
+header.top nav { justify-self: end; display: flex; gap: 6px; }
+.tbtn { position: relative; min-height: 40px; padding: 0 12px; background: none; border: 1.5px solid var(--ink); cursor: pointer; font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.tbtn b { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 4px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: 10px; letter-spacing: 0; }
+.tbtn.has b { background: var(--redink); }
+.slot { position: absolute; right: 20px; bottom: -6px; width: min(300px, calc(100% - 40px)); height: 6px; background: var(--ink); border-radius: 0 0 3px 3px; }
+
+/* ---------- printed headings: black plate + red plate, slightly out of register ---------- */
+.mis { position: relative; margin: 0; font: 900 clamp(52px, 17vw, 150px)/.86 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.01em; }
+.mis .k { position: relative; color: var(--ink); }
+.mis .r { position: absolute; left: 0; top: 0; color: var(--redink); mix-blend-mode: multiply; transform: translate(3px, 2px); will-change: transform; pointer-events: none; }
+.mis.small { font-size: clamp(34px, 10vw, 72px); }
+.lede { margin: 14px 0 0; max-width: 34ch; color: var(--ink2); }
+
+/* ---------- the press: pull the squeegee to print ---------- */
+.hero { padding-block: 26px 40px; display: grid; gap: 22px; }
+@media (min-width: 900px) { .hero { grid-template-columns: 1fr 1fr; align-items: center; column-gap: 56px; padding-block: 56px 70px; } }
+.pressbox { display: grid; gap: 12px; justify-items: center; padding-top: 34px; }
+.press { position: relative; width: min(100%, 420px); aspect-ratio: 4 / 5; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bed { position: absolute; inset: 8% 6%; }
+.bed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.bed .blank { filter: url(#blank); }
+.bed .print { filter: url(#red); clip-path: inset(0 0 100% 0); }
+.screen { position: absolute; inset: 0; border: 14px solid #8d8a84; border-image: linear-gradient(135deg, #c9c6bf, #7f7b74 40%, #b9b5ad 60%, #6f6b64) 1;
+  background: repeating-linear-gradient(0deg, rgba(20,18,16,.10) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(20,18,16,.10) 0 1px, transparent 1px 3px), rgba(255,255,255,.06);
+  box-shadow: 0 10px 0 -2px rgba(0,0,0,.12), 0 18px 30px rgba(0,0,0,.18); transition: transform .9s cubic-bezier(.7,0,.2,1), opacity .9s; transform-origin: 50% 0; }
+.press.done .screen { transform: translateY(-112%); opacity: 0; }
+.bead { position: absolute; left: 6%; right: 6%; height: 14px; margin-top: -2px; border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: radial-gradient(120% 140% at 50% 0, var(--redink) 55%, transparent 56%); filter: url(#rough); pointer-events: none; transform-origin: 50% 0; transition: opacity .3s; }
+.squeegee { position: absolute; left: -3%; right: -3%; height: 46px; margin-top: -40px; cursor: grab; touch-action: none; z-index: 3; display: grid; justify-items: center; }
+.squeegee:active { cursor: grabbing; }
+.squeegee .handle { width: 100%; height: 26px; border-radius: 6px; background: linear-gradient(180deg, #6b4b2e, #4a321d 55%, #3a2716); box-shadow: inset 0 2px 0 rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.28); }
+.squeegee .blade { width: 96%; height: 9px; margin-top: -2px; background: linear-gradient(180deg, #2a2a2a, #111); border-radius: 0 0 3px 3px; }
+.squeegee .grip { position: absolute; top: 7px; width: 56px; height: 12px; border-radius: 6px; background: rgba(0,0,0,.25); }
+.press.idle .squeegee { animation: nudge 2.2s ease-in-out infinite; }
+@keyframes nudge { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 10px; } 90% { translate: 0 2px; } }
+.press.done .squeegee { transform: translateY(40px); opacity: 0; transition: transform .5s, opacity .5s; pointer-events: none; }
+.press.done .bead { opacity: 0; }
+.pull-meter { display: flex; align-items: center; gap: 10px; width: min(100%, 420px); }
+.pull-meter i { flex: 1; height: 4px; background: var(--rule); position: relative; overflow: hidden; }
+.pull-meter i::after { content: ""; position: absolute; inset: 0; background: var(--redink); transform: scaleX(var(--m, 0)); transform-origin: left; }
+.fresh { width: min(100%, 420px); display: none; gap: 12px; }
+.fresh.on { display: grid; animation: up .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes up { from { opacity: 0; transform: translateY(12px); } }
+.fresh p { margin: 0; display: flex; justify-content: space-between; gap: 12px; }
+.fresh p b { font: 900 22px/1 var(--display); font-stretch: 70%; text-transform: uppercase; }
+
+/* ---------- buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 22px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer;
+  font: 500 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; box-shadow: 4px 4px 0 var(--redink); transition: transform .15s, box-shadow .15s; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--redink); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn[disabled] { opacity: .4; box-shadow: none; cursor: default; }
+
+/* ---------- the drying line ---------- */
+.sechead { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding-top: 34px; border-top: 2px solid var(--ink); }
+.line { position: relative; margin: 18px 0 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 28px; }
+.line::-webkit-scrollbar { display: none; }
+.track { position: relative; display: flex; gap: 18px; width: max-content; padding: 22px max(20px, calc((100vw - 1120px) / 2 + 20px)) 0; }
+.rope { position: absolute; left: 0; top: 8px; width: 100%; height: 40px; overflow: visible; pointer-events: none; }
+.hang { position: relative; flex: none; width: 200px; scroll-snap-align: center; transform-origin: 50% 0; will-change: transform; }
+.peg { position: absolute; left: 50%; top: -18px; z-index: 2; width: 12px; height: 34px; margin-left: -6px; border-radius: 3px; background: linear-gradient(90deg, #b98c5b, #d8ad7a 50%, #a77b4c); box-shadow: 0 2px 3px rgba(0,0,0,.25); }
+.peg::after { content: ""; position: absolute; left: -2px; right: -2px; top: 13px; height: 5px; border-radius: 2px; background: #8e8d88; }
+.sheetcard { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; background: #f3eee4 var(--tex); box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 14px 22px -10px rgba(0,0,0,.35); overflow: hidden; cursor: pointer; border: 0; padding: 0; text-align: left; }
+.sheetcard .face { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: contain; }
+.hang .cap { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.wet .face { filter: blur(11px) saturate(.8) !important; }
+.wet .kraft { position: absolute; left: -6%; right: -6%; top: -4%; height: 66%; background: var(--kraft) var(--tex); transform: rotate(-3deg); box-shadow: 0 4px 10px rgba(0,0,0,.18); }
+.wet .kraft span { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%) rotate(-8deg); padding: 6px 10px; border: 2px solid var(--redink); color: var(--redink); font: 900 18px/1 var(--display); font-stretch: 70%; white-space: nowrap; filter: url(#rough); }
+.wet .cap span { filter: blur(4px); }
+.hang.shake { animation: shake .45s; }
+@keyframes shake { 25% { transform: rotate(5deg); } 50% { transform: rotate(-4deg); } 75% { transform: rotate(2deg); } }
+.hint { color: var(--mute); }
+
+/* ---------- halftone: dots grow until the photo is solid ---------- */
+.ht { --dot: 1.2px; -webkit-mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .6px)) 0 0 / 7px 7px; mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .6px)) 0 0 / 7px 7px; }
+.ht.inking { animation: ink 1.5s cubic-bezier(.4,.1,.2,1) forwards; }
+.ht.solid { -webkit-mask: none; mask: none; animation: none; }
+@keyframes ink { to { --dot: 6px; } }
+
+/* ---------- the job ticket (product) ---------- */
+.ticket { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--paper2) var(--tex); transform: translateY(104%) rotate(3deg); transform-origin: 0 0; transition: transform .6s cubic-bezier(.7,0,.2,1); visibility: hidden; }
+.ticket.open { transform: none; visibility: visible; }
+.tk { width: min(1000px, 100%); margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 60px; display: grid; gap: 20px; }
+@media (min-width: 900px) { .tk { grid-template-columns: 1.1fr 1fr; column-gap: 48px; align-items: start; } .tk .tkhead { grid-column: 1 / -1; } }
+.tkhead { display: flex; justify-content: space-between; align-items: center; min-height: 46px; border-bottom: 2px solid var(--ink); }
+.tkhead button { background: none; border: 0; cursor: pointer; padding: 10px 0; }
+.tkpic { position: relative; aspect-ratio: 1; background: #f3eee4 var(--tex); box-shadow: 0 14px 24px -14px rgba(0,0,0,.35); }
+.tkpic img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; filter: url(#red); }
+.tksides { display: flex; gap: 8px; margin-top: 10px; }
+.tksides button { min-height: 40px; padding: 0 14px; background: none; border: 1.5px solid var(--ink); cursor: pointer; font: 500 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.tksides button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.rows { margin: 0; border-top: 1.5px dashed var(--ink2); }
+.rows div { display: flex; align-items: baseline; gap: 8px; padding: 11px 0; border-bottom: 1.5px dashed var(--rule); }
+.rows dt { color: var(--mute); text-transform: uppercase; letter-spacing: .14em; font-size: 11px; }
+.rows dd { margin: 0 0 0 auto; text-align: right; }
+.rows .lead { flex: 1; border-bottom: 1.5px dotted var(--rule); transform: translateY(-4px); }
+.inkdot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--redink); margin-right: 6px; vertical-align: -1px; }
+.tk h1 { margin: 6px 0 0; }
+.sizes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; border: 0; margin: 0; padding: 0; }
+.sizes legend { margin-bottom: 8px; color: var(--mute); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.sz { position: relative; display: grid; place-items: center; min-height: 54px; border: 1.5px solid var(--ink); cursor: pointer; font-size: 12px; letter-spacing: .1em; }
+.sz input { position: absolute; opacity: 0; pointer-events: none; }
+.sz svg { position: absolute; right: 3px; top: 2px; width: 24px; height: 24px; pointer-events: none; overflow: visible; }
+.sz path { fill: none; stroke: var(--redink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; transition: stroke-dashoffset .35s cubic-bezier(.6,0,.2,1); }
+.sz input:checked ~ svg path { stroke-dashoffset: 0; }
+.sz input:focus-visible ~ span { outline: 2px solid var(--redink); outline-offset: 4px; }
+.sz small { position: absolute; bottom: 3px; font-size: 8px; letter-spacing: .08em; color: var(--redink); }
+.tknote { min-height: 1.4em; margin: 0; color: var(--redink); font-size: 12px; }
+
+/* ---------- the receipt ---------- */
+.receipt { position: fixed; z-index: 42; top: calc(62px + env(safe-area-inset-top, 0px)); right: 20px; width: min(300px, calc(100% - 40px)); height: 0; overflow: hidden;
+  transition: height 1s steps(10, end); filter: drop-shadow(0 10px 14px rgba(0,0,0,.25)); }
+.receipt .paper { background: #fbf8f2 var(--tex); padding: 16px 16px 0; font: 400 12px/1.6 var(--mono);
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) bottom / 12px 10px repeat-x;
+  mask: linear-gradient(#000, #000) top / 100% calc(100% - 10px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) bottom / 12px 10px repeat-x; padding-bottom: 22px; }
+.rcrest { width: 54px; height: 41px; margin: 0 auto 6px; }
+.rc { text-align: center; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+.rhr { border: 0; border-top: 1.5px dashed var(--ink2); margin: 10px 0; }
+.rl { display: flex; justify-content: space-between; gap: 10px; }
+.rl.new { animation: printed .9s steps(6) both; }
+@keyframes printed { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.rtot { font-weight: 500; font-size: 13px; }
+.perf { position: relative; margin: 14px -16px 0; border-top: 2px dotted var(--ink2); }
+.perf span { position: absolute; right: 10px; top: -9px; padding: 0 4px; background: #fbf8f2; font-size: 12px; }
+.rtear { display: grid; gap: 6px; justify-items: center; padding: 14px 0 4px; touch-action: none; cursor: grab; }
+.rtear small { color: var(--mute); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.receipt.tearing .paper { transition: transform .9s cubic-bezier(.5,0,.8,.5), opacity .9s; transform: translateY(110vh) rotate(9deg); opacity: .2; }
+.rempty { text-align: center; color: var(--mute); padding: 10px 0 0; }
+
+/* ---------- sent to payment ---------- */
+.sent { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; align-content: center; gap: 22px; padding: 20px; text-align: center; background: var(--paper) var(--tex); opacity: 0; pointer-events: none; transition: opacity .35s; }
+.sent.on { opacity: 1; pointer-events: auto; }
+.sent .big { padding: 10px 18px; border: 4px solid var(--redink); color: var(--redink); font: 900 clamp(34px, 11vw, 70px)/1 var(--display); font-stretch: 70%; text-transform: uppercase; transform: rotate(-8deg) scale(2.4); opacity: 0; filter: url(#rough); }
+.sent.on .big { animation: slam .35s .25s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes slam { to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+.sent p { margin: 0; color: var(--ink2); max-width: 30ch; }
+
+/* ---------- the index ---------- */
+.index { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+.index.open { pointer-events: auto; }
+.index .dim { position: absolute; inset: 0; background: rgba(20,18,16,.45); opacity: 0; transition: opacity .35s; }
+.index.open .dim { opacity: 1; }
+.cards { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; transform: translateY(calc(100% + 40px)); transition: transform .5s cubic-bezier(.7,0,.2,1); visibility: hidden; }
+.index.open .cards { transform: none; visibility: visible; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+.card { position: relative; display: block; padding: 18px 20px; margin-top: -6px; background: #f6f1e7 var(--tex); border: 1.5px solid var(--ink); box-shadow: 0 -2px 0 rgba(0,0,0,.05);
+  transform: translateY(60%) rotate(var(--r, 0deg)); transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+.index.open .card { transform: translateY(0) rotate(var(--r, 0deg)); }
+.index.open .card:nth-child(2) { transition-delay: .05s; } .index.open .card:nth-child(3) { transition-delay: .1s; } .index.open .card:nth-child(4) { transition-delay: .15s; }
+.card b { display: block; font: 900 clamp(34px, 10vw, 54px)/.95 var(--display); font-stretch: 62%; text-transform: uppercase; }
+.card small { color: var(--mute); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.card b::after { content: ""; display: block; width: 0; height: 4px; margin-top: 4px; background: var(--redink); transition: width .35s; }
+.card:hover b::after, .card:focus-visible b::after { width: 100%; }
+.card.close { text-align: center; padding: 14px; cursor: pointer; font: 500 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; width: 100%; color: var(--ink); }
+
+.inkband { margin-top: 46px; padding: 18px 0; background: var(--redink); color: var(--paper); overflow: hidden; white-space: nowrap; transform: rotate(-1.2deg); filter: url(#rough); }
+.inkband div { display: inline-flex; animation: band 20s linear infinite; }
+.inkband span { font: 900 34px/1 var(--display); font-stretch: 62%; text-transform: uppercase; padding-right: 22px; }
+@keyframes band { to { transform: translateX(-50%); } }
+footer { padding: 36px 20px calc(36px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 10px 24px; color: var(--mute); }
+.toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 60; transform: translate(-50%, 20px); opacity: 0; padding: 12px 16px; background: var(--ink); color: var(--paper);
+  font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; transition: transform .3s, opacity .3s; white-space: nowrap; box-shadow: 3px 3px 0 var(--redink); pointer-events: none; }
+.toast.on { transform: translate(-50%, 0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- the drop's ink: the photo's yellow print becomes red, the black tee stays black -->
+  <filter id="red" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 1.1198 -0.1198 0 0  0 0.1875 0.8125 0 0  0 0.151 0.849 0 0  0 0 0 1 0"/></filter>
+  <!-- the blank tee: same photo with the print taken out -->
+  <filter id="blank" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 1 0 0  0 0 1 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+  <!-- rough ink edges for stamps and bands -->
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#press" aria-label="Egoist"><span class="stamp-crest" aria-hidden="true"></span><b>EGOIST</b></a>
+  <span></span>
+  <nav><button class="tbtn" id="indexBtn" type="button" aria-expanded="false">Index</button><button class="tbtn" id="rcptBtn" type="button" aria-expanded="false">Receipt<b id="count">0</b></button></nav>
+  <span class="slot" aria-hidden="true"></span>
+</header>
+<div class="receipt" id="receipt" aria-live="polite"><div class="paper" id="rpaper"></div></div>
+
+<main>
+  <section class="wrap hero" id="press">
+    <div>
+      <h1 class="mis"><span class="k">Pull the print.</span><span class="r" aria-hidden="true">Pull the print.</span></h1>
+      <p class="lede">Every Egoist piece starts here. Drag the squeegee down the screen and print the Protect the Ego tee yourself.</p>
+    </div>
+    <div class="pressbox">
+      <div class="press idle" id="pressEl">
+        <div class="bed"><img class="blank" src="/tee-text.webp" alt=""><img class="print" id="printImg" src="/tee-text.webp" alt="Protect the Ego tee, printed in red"></div>
+        <div class="screen" aria-hidden="true"></div>
+        <div class="bead" id="bead" aria-hidden="true"></div>
+        <div class="squeegee" id="squeegee" role="slider" tabindex="0" aria-label="Squeegee: drag down to print" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="handle"></div><div class="blade"></div><span class="grip"></span></div>
+      </div>
+      <div class="pull-meter mono" id="meter"><span>Ink</span><i></i><span id="pct">0%</span></div>
+      <div class="fresh" id="fresh">
+        <p class="mono"><span>Fresh off the screen</span><span>Red ink</span></p>
+        <p><b>Protect the Ego Tee</b><b>₦32,000</b></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-open="tee">See the tee →</button><button class="btn ghost" type="button" id="again">Pull again</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="line">
+    <div class="sechead"><h2 class="mis small"><span class="k">Drying line</span><span class="r" aria-hidden="true">Drying line</span></h2><span class="mono hint">Swipe the line</span></div>
+    <p class="lede">Ego Above All, printed in red. One piece is dry. The rest are still on the line.</p>
+  </section>
+  <div class="line" id="lineEl"><div class="track" id="track"></div></div>
+
+  <div class="inkband" aria-hidden="true"><div id="band"></div></div>
+  <footer class="mono"><span>Egoist © 2026</span><a href="#press">Pull a print</a><a href="#line">Drying line</a><span>Concept: the print shop</span></footer>
+</main>
+
+<div class="ticket" id="ticket" role="dialog" aria-modal="true" aria-label="Job ticket"></div>
+
+<div class="index" id="index">
+  <div class="dim" data-close></div>
+  <nav class="cards" aria-label="Index">
+    <a class="card" href="#press" style="--r:-1.5deg"><small>The screen</small><b>Pull a print</b></a>
+    <a class="card" href="#line" style="--r:1deg"><small>Ego Above All</small><b>Drying line</b></a>
+    <a class="card" href="#" data-receipt style="--r:-.6deg"><small>What you've printed</small><b>Receipt</b></a>
+    <button class="card close" type="button" data-close>Close</button>
+  </nav>
+</div>
+
+<div class="sent" id="sent" role="dialog" aria-modal="true" aria-label="Sent to payment">
+  <div class="big">Sent to payment</div>
+  <p>Torn off and sent. In the real shop, payment continues here as it does on the live site.</p>
+  <button class="btn" type="button" id="sentBack">Back to the shop</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const naira = n => '₦' + Number(n || 0).toLocaleString('en-NG');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
+  const RED = '#d42f28';
+  let toastT = 0;
+  const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1900); };
+
+  // ---- the red set: one piece is out, the rest are still drying ----
+  const PIECES = [
+    { id: 'tee', name: 'Protect the Ego Tee', price: 32000, front: '/tee-text.webp', back: '/tee-crest.webp', dry: true,
+      stock: { S: 6, M: 10, L: 10, XL: 6, XXL: 3 } },
+    { id: 'crest', name: 'Crest Tee', price: 32000, front: '/tee-crest.webp' },
+    { id: 'hood', name: 'Ego Hoodie', price: 58000, flat: 'hoodie' },
+    { id: 'ls', name: 'Sleeve Print Long Sleeve', price: 38000, flat: 'longsleeve' },
+    { id: 'shorts', name: 'Ego Shorts', price: 34000, flat: 'shorts' },
+    { id: 'cap', name: 'Ego Cap', price: 22000, flat: 'cap' },
+  ];
+  const pieceById = id => PIECES.find(p => p.id === id);
+  // ---- flat sketches for pieces without photos yet ----
+  const G = 'fill="#1c1a18" stroke="#3b3730" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  const L = 'fill="none" stroke="#3b3730" stroke-width="2.5" stroke-linecap="round"';
+  function flat(kind, c, side) {
+    const T = (x, y, s, t, tr = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Archivo, 'Arial Black', sans-serif" font-weight="900" font-size="${s}" style="font-stretch:125%;fill:${c}"${tr ? ` transform="${tr}"` : ''}>${t}</text>`;
+    const cord = (a, b) => `<path d="${a}" fill="none" stroke="#6e685f" stroke-width="3.5" stroke-linecap="round"/>` + b.map(([x, y]) => `<rect x="${x - 3}" y="${y - 2}" width="6" height="12" rx="2" style="fill:${c}"/>`).join('');
+    const back = side === 'back';
+    let s = '';
+    if (kind === 'hoodie') {
+      const body = 'M140 112 L104 126 C86 134 76 150 72 172 L42 372 C41 380 46 384 52 386 L78 392 C84 393 88 390 89 384 L114 236 L116 430 C116 438 120 442 128 442 L272 442 C280 442 284 438 284 430 L286 236 L311 384 C312 390 316 393 322 392 L348 386 C354 384 359 380 358 372 L328 172 C324 150 314 134 296 126 L260 112 C250 136 228 150 200 150 C172 150 150 136 140 112 Z';
+      s = back
+        ? `<path ${G} d="${body}"/><path ${G} d="M142 114 C140 70 168 36 200 36 C232 36 260 70 258 114 C256 168 236 200 200 204 C164 200 144 168 142 114 Z"/><path ${L} d="M200 38 V204 M116 418 H284 M45 360 L84 368 M355 360 L316 368"/>${T(200, 278, 36, 'PROTECT')}${T(200, 318, 36, 'THE EGO.')}`
+        : `<path ${G} d="M138 120 C134 62 166 30 200 30 C234 30 266 62 262 120 Z"/><path ${G} d="${body}"/><path d="M158 118 C156 78 176 56 200 56 C224 56 244 78 242 118 C232 134 218 142 200 142 C182 142 168 134 158 118 Z" fill="#0d0c0b" stroke="#3b3730" stroke-width="2.5"/><path ${L} d="M146 326 H254 L272 404 H128 Z M116 418 H284 M45 360 L84 368 M355 360 L316 368"/>${cord('M188 140 L185 210 M212 140 L215 210', [[185, 212], [215, 212]])}${T(200, 268, 30, 'EGOIST')}`;
+    } else if (kind === 'longsleeve') {
+      const body = 'M152 98 L106 114 C88 122 78 140 74 162 L44 372 C43 380 48 384 54 386 L80 392 C86 393 90 390 91 384 L116 226 L118 432 C118 438 122 442 128 442 L272 442 C278 442 282 438 282 432 L284 226 L309 384 C310 390 314 393 320 392 L346 386 C352 384 357 380 356 372 L326 162 C322 140 312 122 294 114 L248 98 C238 118 222 128 200 128 C178 128 162 118 152 98 Z';
+      s = back
+        ? `<path ${G} d="${body}"/><path ${L} d="M158 102 C170 112 186 116 200 116 C214 116 230 112 242 102 M118 420 H282 M47 360 L86 368 M353 360 L314 368"/>${T(200, 296, 96, 'EGO')}${T(200, 330, 15, 'PROTECT THE EGO.')}`
+        : `<path ${G} d="${body}"/><path ${L} d="M158 104 C168 122 182 132 200 132 C218 132 232 122 242 104 M118 420 H282 M47 360 L86 368 M353 360 L314 368"/>${T(248, 196, 14, 'EGOIST')}${T(0, 0, 13, 'PROTECT THE EGO.', 'translate(86 266) rotate(-81)')}`;
+    } else if (kind === 'cap') {
+      s = back
+        ? `<path ${G} d="M90 300 C130 312 270 312 310 300 L304 320 C250 332 150 332 96 320 Z"/><path ${G} d="M98 304 C96 196 146 138 200 138 C254 138 304 196 302 304 Z"/><path d="M164 304 C164 260 236 260 236 304 Z" fill="#0d0c0b" stroke="#3b3730" stroke-width="2.5"/><path ${G} d="M156 292 H244 V306 H156 Z"/><path ${L} d="M200 140 C166 170 148 232 146 304 M200 140 C234 170 252 232 254 304"/><circle cx="200" cy="138" r="8" fill="#2a2723"/>${T(200, 236, 17, 'EGOIST')}`
+        : `<path ${G} d="M98 304 C96 196 146 138 200 138 C254 138 304 196 302 304 Z"/><path ${G} d="M80 302 C118 322 282 322 320 302 C332 310 326 344 304 352 C252 370 148 370 96 352 C74 344 68 310 80 302 Z"/><path ${L} d="M200 140 C166 170 148 232 146 304 M200 140 C234 170 252 232 254 304"/><path d="M98 338 C152 356 248 356 302 338" fill="none" stroke="#3b3730" stroke-width="2" stroke-dasharray="5 6"/><circle cx="200" cy="138" r="8" fill="#2a2723"/><circle cx="160" cy="196" r="3" fill="#0d0c0b"/><circle cx="240" cy="196" r="3" fill="#0d0c0b"/>${T(200, 270, 40, 'EGO')}`;
+    } else if (kind === 'shorts') {
+      const legs = 'M116 142 L98 372 C97 380 102 385 110 385 L190 389 C196 389 199 385 199 379 L200 214 L201 379 C201 385 204 389 210 389 L290 385 C298 385 303 380 302 372 L284 142 Z';
+      s = back
+        ? `<path ${G} d="${legs}"/><path ${G} d="M116 108 H284 V142 H116 Z"/><path ${L} d="M226 236 H274 V284 H226 Z M102 352 L198 357 M202 357 L298 352 M200 142 V200"/>${T(200, 196, 30, 'EGOIST')}`
+        : `<path ${G} d="${legs}"/><path ${G} d="M116 108 H284 V142 H116 Z"/><path ${L} d="M120 160 C142 168 154 196 156 226 M280 160 C258 168 246 196 244 226 M102 352 L198 357 M202 357 L298 352 M200 142 V214"/>${cord('M192 142 C190 162 186 176 182 192 M208 142 C210 162 214 176 218 192', [[182, 194], [218, 194]])}${T(148, 330, 20, 'EGO')}`;
+    }
+    return s;
+  }
+  function art(pc, side = 'front', cls = '') {
+    const src = side === 'back' ? (pc.back || pc.front) : pc.front;
+    if (src) return `<img class="face ${cls}" style="filter:url(#red)" src="${src}" alt="${esc(pc.name)}${side === 'back' ? ', back' : ''}" draggable="false">`;
+    return `<svg class="face ${cls}" viewBox="0 0 400 500" role="img" aria-label="${esc(pc.name)}">${flat(pc.flat, RED, side)}</svg>`;
+  }
+
+  // ================= the press: pull the squeegee to print =================
+  const pressEl = $('pressEl'), sq = $('squeegee'), bead = $('bead'), printImg = $('printImg');
+  let inked = 0, pos = 0, done = false;
+  function paintPress() {
+    const H = pressEl.clientHeight, y = pos * H;
+    sq.style.top = y + 'px'; bead.style.top = (y + 4) + 'px';
+    bead.style.transform = `scaleY(${(1 - inked * .7).toFixed(3)})`;
+    // the bed is inset 8% top and bottom; the print shows above the furthest the blade has gone
+    const bedTop = .08, bedH = .84, shown = clamp((inked - bedTop) / bedH);
+    printImg.style.clipPath = `inset(0 0 ${((1 - shown) * 100).toFixed(2)}% 0)`;
+    $('meter').style.setProperty('--m', shown.toFixed(3));
+    $('pct').textContent = Math.round(shown * 100) + '%';
+    sq.setAttribute('aria-valuenow', Math.round(shown * 100));
+  }
+  function setPos(p) { pos = clamp(p, .02, 1); if (pos > inked) inked = pos; paintPress(); }
+  function finish() {
+    if (done) return; done = true;
+    const from = inked, t0 = performance.now();
+    const f = t => { const k = Math.min(1, (t - t0) / 260); inked = pos = from + (1 - from) * k; paintPress(); if (k < 1) requestAnimationFrame(f); else {
+      pressEl.classList.add('done'); buzz([15, 40, 25]); setTimeout(() => $('fresh').classList.add('on'), 450); } };
+    requestAnimationFrame(f);
+  }
+  function resetPress() {
+    done = false; inked = 0; pos = .02; pressEl.classList.remove('done'); pressEl.classList.add('idle'); $('fresh').classList.remove('on'); paintPress();
+  }
+  let grab = null;
+  sq.addEventListener('pointerdown', e => {
+    if (done) return;
+    pressEl.classList.remove('idle');
+    const r = pressEl.getBoundingClientRect();
+    grab = { off: e.clientY - (r.top + pos * r.height), id: e.pointerId };
+    try { sq.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  });
+  sq.addEventListener('pointermove', e => {
+    if (!grab) return;
+    const r = pressEl.getBoundingClientRect(), before = Math.floor(inked * 10);
+    setPos((e.clientY - grab.off - r.top) / r.height);
+    if (Math.floor(inked * 10) > before) buzz(4);   // a little drag in the fingers as the ink goes through
+  });
+  const release = () => { if (!grab) return; grab = null; if (inked > .93) finish(); };
+  sq.addEventListener('pointerup', release); sq.addEventListener('pointercancel', release);
+  sq.addEventListener('keydown', e => {
+    if (done) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); pressEl.classList.remove('idle'); setPos(pos + .08); if (inked > .93) finish(); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); setPos(pos - .08); }
+  });
+  $('again').addEventListener('click', resetPress);
+  addEventListener('resize', paintPress);
+  setPos(.02);
+
+  // ================= the drying line =================
+  const track = $('track'), lineEl = $('lineEl');
+  track.innerHTML = `<svg class="rope" id="rope" aria-hidden="true"></svg>` + PIECES.map(pc => pc.dry
+    ? `<div class="hang"><span class="peg"></span><button class="sheetcard" type="button" data-open="${pc.id}" aria-label="${esc(pc.name)}, ${naira(pc.price)}">${art(pc, 'front', 'ht')}</button>
+        <div class="cap"><span>${esc(pc.name)}</span><span>${naira(pc.price)}</span></div></div>`
+    : `<div class="hang wet"><span class="peg"></span><button class="sheetcard" type="button" data-wet aria-label="Still drying">${art(pc)}<span class="kraft"><span>Still drying</span></span></button>
+        <div class="cap" aria-hidden="true"><span>${esc(pc.name)}</span><span>${naira(pc.price)}</span></div></div>`).join('');
+  const hangs = [...track.querySelectorAll('.hang')];
+  function drawRope() {
+    const W = track.scrollWidth, pegs = hangs.map(h => h.offsetLeft + h.offsetWidth / 2);
+    let d = `M0 6`; let px = 0, py = 6;
+    pegs.concat([W]).forEach((x, i, all) => { const y = i === all.length - 1 ? 6 : 12; d += ` Q${((px + x) / 2).toFixed(1)} ${py + 26} ${x.toFixed(1)} ${y}`; px = x; py = y; });
+    const rope = $('rope'); rope.setAttribute('viewBox', `0 0 ${W} 40`); rope.style.width = W + 'px';
+    rope.innerHTML = `<path d="${d}" fill="none" stroke="#5b544b" stroke-width="2.2" stroke-linecap="round"/>`;
+  }
+  drawRope(); addEventListener('resize', drawRope);
+  // the line swings when you swipe it (and a little when you scroll past)
+  const sw = { a: 0, t: 0, x: lineEl.scrollLeft, y: scrollY, raf: 0 };
+  function swing() {
+    sw.a += (sw.t - sw.a) * .18; sw.t *= .86;
+    hangs.forEach((h, i) => { h.style.transform = `rotate(${(sw.a * (.75 + (i % 3) * .18)).toFixed(2)}deg)`; });
+    sw.raf = Math.abs(sw.a) + Math.abs(sw.t) > .03 ? requestAnimationFrame(swing) : (hangs.forEach(h => h.style.transform = ''), 0);
+  }
+  const kickSwing = v => { if (reduce) return; sw.t = clamp(sw.t + v, -14, 14); if (!sw.raf) sw.raf = requestAnimationFrame(swing); };
+  lineEl.addEventListener('scroll', () => { const dx = lineEl.scrollLeft - sw.x; sw.x = lineEl.scrollLeft; kickSwing(-dx * .25); }, { passive: true });
+  track.addEventListener('click', e => {
+    const w = e.target.closest('[data-wet]');
+    if (w) { const h = w.closest('.hang'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); buzz(10); toast('Still drying. Drops soon.'); }
+  });
+
+  // halftone: photos print in as dots, then go solid
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { inkIn(e.target); io.unobserve(e.target); } }), { threshold: .35 });
+  const inkIn = el => { el.classList.add('inking'); setTimeout(() => { el.classList.add('solid'); }, reduce ? 0 : 1600); };
+  document.querySelectorAll('.ht').forEach(el => io.observe(el));
+
+  // ================= printed headings drift out of register when you scroll fast =================
+  const plates = [...document.querySelectorAll('.mis .r')];
+  const mr = { y: scrollY, v: 0, raf: 0 };
+  function register() {
+    const dy = scrollY - mr.y; mr.y = scrollY;
+    mr.v += (clamp(dy, -40, 40) - mr.v) * .2;
+    const ox = 3 + mr.v * .25, oy = 2 + mr.v * .45;
+    plates.forEach(p => { p.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px)`; });
+    if (Math.abs(mr.v) > .05 || dy) mr.raf = requestAnimationFrame(register);
+    else { mr.raf = 0; plates.forEach(p => p.style.transform = ''); }
+  }
+  addEventListener('scroll', () => {
+    if (reduce) return;
+    if (!mr.raf) { mr.y = scrollY; mr.raf = requestAnimationFrame(register); }
+    const dy = scrollY - sw.y; sw.y = scrollY; if (Math.abs(dy) > 2) kickSwing(dy * .05);
+  }, { passive: true });
+
+  // ================= the job ticket =================
+  const ticket = $('ticket');
+  let side = 'front';
+  function openTicket(id) {
+    const pc = pieceById(id); if (!pc || !pc.dry) return;
+    side = 'front';
+    const sizes = Object.keys(pc.stock);
+    ticket.innerHTML = `<div class="tk">
+      <div class="tkhead mono"><button type="button" data-back>← Back to the shop</button><span>Job ticket</span></div>
+      <div><div class="tkpic" id="tkpic">${art(pc, 'front', 'ht')}</div>
+        <div class="tksides"><button type="button" data-side="front" aria-pressed="true">Front print</button><button type="button" data-side="back" aria-pressed="false">Back print</button></div></div>
+      <div>
+        <span class="mono hint">Ego Above All</span>
+        <h1 class="mis small"><span class="k">${esc(pc.name)}</span><span class="r" aria-hidden="true">${esc(pc.name)}</span></h1>
+        <dl class="rows" style="margin-top:18px">
+          <div><dt>Blank</dt><span class="lead"></span><dd>Black tee</dd></div>
+          <div><dt>Ink</dt><span class="lead"></span><dd><span class="inkdot"></span>Red</dd></div>
+          <div><dt>Front</dt><span class="lead"></span><dd>Protect the Ego.</dd></div>
+          <div><dt>Back</dt><span class="lead"></span><dd>Egoist crest</dd></div>
+          <div><dt>Price</dt><span class="lead"></span><dd>${naira(pc.price)}</dd></div>
+        </dl>
+        <fieldset class="sizes" style="margin-top:20px"><legend>Size</legend>${sizes.map(z => { const n = pc.stock[z];
+          return `<label class="sz"><input type="radio" name="tsz" value="${z}"${n ? '' : ' disabled'}><span>${z}</span>${n && n <= 3 ? `<small>${n} left</small>` : ''}<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L16 32 L35 7"/></svg></label>`; }).join('')}</fieldset>
+        <div style="display:grid;gap:10px;margin-top:18px"><button class="btn" type="button" id="addBtn">Print it on my receipt</button><p class="tknote" id="tknote" aria-live="polite"></p></div>
+      </div></div>`;
+    ticket.classList.add('open'); ticket.scrollTop = 0; document.body.style.overflow = 'hidden';
+    const pic = $('tkpic').querySelector('.ht'); setTimeout(() => inkIn(pic), reduce ? 0 : 450);
+    ticket.querySelector('[data-back]').addEventListener('click', () => history.length > 1 && location.hash === '#tee' ? history.back() : closeTicket());
+    ticket.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => {
+      side = b.dataset.side; ticket.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      const box = $('tkpic'); box.innerHTML = art(pc, side, 'ht'); inkIn(box.querySelector('.ht'));
+    }));
+    $('addBtn').addEventListener('click', () => {
+      const s = ticket.querySelector('input[name="tsz"]:checked');
+      if (!s) { $('tknote').textContent = 'Tick a size first.'; const f = ticket.querySelector('.sizes'); f.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 }); return; }
+      $('tknote').textContent = '';
+      addLine(pc, s.value);
+    });
+  }
+  function closeTicket() { ticket.classList.remove('open'); document.body.style.overflow = ''; }
+  document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); location.hash = o.dataset.open; } });
+  function route() { if (location.hash === '#tee') openTicket('tee'); else if (ticket.classList.contains('open')) closeTicket(); }
+  addEventListener('hashchange', route);
+
+  // ================= the receipt: prints a line for every piece, tear it off to check out =================
+  let BAG = []; try { BAG = JSON.parse(sessionStorage.getItem('egoist-print-bag') || '[]'); } catch (_) {}
+  const keep = () => { try { sessionStorage.setItem('egoist-print-bag', JSON.stringify(BAG)); } catch (_) {} };
+  const receipt = $('receipt'), rpaper = $('rpaper');
+  let rOpen = false;
+  function drawReceipt(fresh) {
+    const total = BAG.reduce((a, it) => a + it.price, 0);
+    const now = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    rpaper.innerHTML = `<div class="stamp-crest rcrest"></div><div class="rc">Egoist · Receipt</div><div class="rc" style="color:var(--mute)">${now}</div><hr class="rhr">
+      ${BAG.length ? BAG.map((it, i) => `<div class="rl${i === fresh ? ' new' : ''}"><span>${esc(it.name)} · ${esc(it.size)}</span><span>${naira(it.price)}</span></div>`).join('') : '<p class="rempty">Nothing printed yet.</p>'}
+      <hr class="rhr"><div class="rl rtot"><span>Total</span><span>${naira(total)}</span></div>
+      ${BAG.length ? `<div class="perf"><span>✂</span></div><div class="rtear" id="rtear" role="button" tabindex="0"><span class="mono">Tear to check out</span><small>Tap, or pull it down</small></div>` : ''}`;
+    const tear = $('rtear'); if (tear) wireTear(tear);
+    const c = $('count'); c.textContent = BAG.length; $('rcptBtn').classList.toggle('has', BAG.length > 0);
+  }
+  function setReceipt(open) {
+    rOpen = open; $('rcptBtn').setAttribute('aria-expanded', String(open));
+    receipt.style.height = open ? rpaper.scrollHeight + 'px' : '0px';
+  }
+  function addLine(pc, size) {
+    BAG.push({ id: pc.id, name: pc.name, size, price: pc.price }); keep();
+    drawReceipt(BAG.length - 1);
+    if (!rOpen) setReceipt(true); else receipt.style.height = rpaper.scrollHeight + 'px';
+    buzz([8, 30, 8, 30, 8]); toast(`Printed · ${pc.name} · ${size}`);
+  }
+  $('rcptBtn').addEventListener('click', () => { drawReceipt(); setReceipt(!rOpen); });
+  function tearOff() {
+    if (!BAG.length) return;
+    receipt.classList.add('tearing'); buzz([30, 20, 60]);
+    setTimeout(() => { $('sent').classList.add('on'); BAG = []; keep(); }, reduce ? 0 : 650);
+    setTimeout(() => { receipt.classList.remove('tearing'); receipt.style.transition = 'none'; setReceipt(false); drawReceipt(); void receipt.offsetWidth; receipt.style.transition = ''; }, reduce ? 0 : 1100);
+  }
+  function wireTear(el) {
+    let y0 = null;
+    el.addEventListener('click', tearOff);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tearOff(); } });
+    el.addEventListener('pointerdown', e => { y0 = e.clientY; try { el.setPointerCapture(e.pointerId); } catch (_) {} });
+    el.addEventListener('pointermove', e => { if (y0 == null) return; const d = e.clientY - y0; rpaper.style.transform = `translateY(${Math.max(0, d) * .5}px) rotate(${Math.max(0, d) * .02}deg)`; if (d > 90) { y0 = null; rpaper.style.transform = ''; tearOff(); } });
+    const up = () => { y0 = null; rpaper.style.transform = ''; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  $('sentBack').addEventListener('click', () => { $('sent').classList.remove('on'); if (location.hash === '#tee') history.back(); });
+  drawReceipt();
+
+  // ================= the index =================
+  const index = $('index');
+  const setIndex = o => { index.classList.toggle('open', o); $('indexBtn').setAttribute('aria-expanded', String(o)); };
+  $('indexBtn').addEventListener('click', () => setIndex(!index.classList.contains('open')));
+  index.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => setIndex(false)));
+  index.querySelectorAll('a.card').forEach(a => a.addEventListener('click', e => {
+    setIndex(false);
+    if (a.hasAttribute('data-receipt')) { e.preventDefault(); drawReceipt(); setReceipt(true); }
+  }));
+
+  // the ink band
+  const band = $('band'); const bs = '<span>Ego above all ·</span><span>Printed in red ·</span>'.repeat(4); band.innerHTML = bs + bs;
+  document.querySelectorAll('#press, #line').forEach(s => s.style.scrollMarginTop = '80px');
+  route();
+})();
+</script>
+</body>
+</html>
