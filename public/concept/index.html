@@ -420,13 +420,8 @@ a.orow:hover .oname { color: var(--drop-hi); }
 .ofield .osz input { min-height: 42px; padding: 0; border: 0; text-align: center; }
 
 /* ================= reactive layer ================= */
-:root { --tx: 0; --ty: 0; --sv: 0; --sva: 0; }
-/* 1. tilt */
-.gtilt { transform: perspective(700px) rotateY(calc(var(--tx) * 22deg)) rotateX(calc(var(--ty) * -16deg)); }
-.spin { transform: perspective(300px) rotateX(calc(var(--ty) * -22deg)) rotateZ(calc(var(--tx) * 7deg)); }
-.flip { transform: perspective(900px) rotateY(calc(var(--tx) * 12deg)) rotateX(calc(var(--ty) * -9deg));
-  filter: drop-shadow(calc(var(--tx) * -16px) calc(14px + var(--ty) * -10px) 18px rgba(0,0,0,.6));
-  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: zoom-in; }
+:root { --sv: 0; --sva: 0; }
+.flip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: zoom-in; }
 /* 2. the loupe */
 .holdhint { margin: 8px 0 0; text-align: center; color: var(--ash); font: 500 10px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
 .loupe { position: fixed; left: 0; top: 0; z-index: 70; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; overflow: hidden; pointer-events: none; background: var(--panel);
@@ -509,7 +504,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
 
 <div class="gate" id="gate">
   <div class="gpanel">
-    <div class="gtilt"><div class="gmark" id="gmark" role="img" aria-label="Egoist"></div></div>
+    <div class="gmark" id="gmark" role="img" aria-label="Egoist"></div>
     <div class="gstage" id="gstage"></div>
     <p class="gnote" id="gnote"></p>
   </div>
@@ -1242,32 +1237,6 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
   const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
 
-  // ---- 1. tilt: the phone's gyroscope (or the mouse on a laptop) leans the crest and the product ----
-  const tilt = { x: 0, y: 0, tx: 0, ty: 0, base: null, on: false, raf: 0 };
-  function tiltLoop() {
-    tilt.x += (tilt.tx - tilt.x) * .12; tilt.y += (tilt.ty - tilt.y) * .12;
-    const r = document.documentElement.style;
-    r.setProperty('--tx', tilt.x.toFixed(3)); r.setProperty('--ty', tilt.y.toFixed(3));
-    tilt.raf = Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > .002 ? requestAnimationFrame(tiltLoop) : 0;
-  }
-  const kickTilt = () => { if (!tilt.raf && !reduce) tilt.raf = requestAnimationFrame(tiltLoop); };
-  function onOrient(e) {
-    if (e.beta == null || e.gamma == null) return;
-    if (!tilt.base) tilt.base = { b: e.beta, g: e.gamma };
-    tilt.base.b += (e.beta - tilt.base.b) * .004; tilt.base.g += (e.gamma - tilt.base.g) * .004;   // slowly re-centre on how they hold it
-    tilt.tx = clamp((e.gamma - tilt.base.g) / 22); tilt.ty = clamp((e.beta - tilt.base.b) / 22); kickTilt();
-  }
-  function startTilt() {
-    if (tilt.on || reduce || finePointer) return; tilt.on = true;
-    const D = window.DeviceOrientationEvent; if (!D) return;
-    addEventListener('deviceorientation', onOrient);   // Android sends readings straight away
-    if (typeof D.requestPermission === 'function') D.requestPermission().catch(() => {});   // iPhone sends them once allowed
-  }
-  if (!finePointer) {   // iPhones only allow motion after a tap, so ask on the first one
-    const once = () => { startTilt(); removeEventListener('click', once, true); removeEventListener('keydown', once, true); };
-    addEventListener('click', once, true); addEventListener('keydown', once, true);
-  }
-
   // ---- 2. hold to see the print: a magnifier follows your finger ----
   let loupe = null;
   function setupLoupe() {
@@ -1426,7 +1395,6 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
         const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2), d = Math.hypot(dx, dy), Rr = Math.max(r.width, r.height) / 2 + 50;
         el.style.translate = d < Rr ? `${(dx * (1 - d / Rr) * .35).toFixed(1)}px ${(dy * (1 - d / Rr) * .35).toFixed(1)}px` : '';
       });
-      tilt.tx = clamp((mx / innerWidth - .5) * 1.6); tilt.ty = clamp((my / innerHeight - .5) * 1.6); kickTilt();
       if (!raf) raf = requestAnimationFrame(loop);
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => cur.classList.add('hide'));
