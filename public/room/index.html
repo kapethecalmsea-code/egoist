@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>Egoist · The room</title>
+<link rel="preload" href="/concept/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: 'Archivo'; src: url(/concept/fonts/archivo-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: 'Plex Mono'; src: url(/concept/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Plex Mono'; src: url(/concept/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+:root { --red: #e5322b; --ink: #f2f0ec; --mute: #8f8d99; --line: rgba(255,255,255,.14); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #07070a; color: var(--ink); overflow: hidden; overscroll-behavior: none; }
+body { font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+.mono { font-family: 'Plex Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; font-weight: 500; }
+.mute { color: var(--mute); }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#scene.drag { cursor: grabbing; }
+#scene.hot { cursor: pointer; }
+.fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; background: radial-gradient(130% 95% at 50% 46%, transparent 52%, rgba(0,0,0,.6) 100%); }
+.fx::after { content: ''; position: absolute; inset: -60px; opacity: .085; mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .8s steps(4) infinite; }
+@keyframes grain { 0% { transform: translate(0,0) } 25% { transform: translate(-22px,14px) } 50% { transform: translate(18px,-20px) } 75% { transform: translate(-10px,-8px) } }
+
+header.top { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: max(14px, env(safe-area-inset-top)) 18px 12px; pointer-events: none; }
+header.top > * { pointer-events: auto; }
+.hbtn { background: none; border: 0; padding: 8px 0; cursor: pointer; display: flex; gap: 9px; align-items: center; }
+.word { font-weight: 900; font-stretch: 125%; font-size: 19px; letter-spacing: .03em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+.bagbtn { justify-self: end; }
+.count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--ink); color: #000; display: grid; place-items: center; font-size: 11px; letter-spacing: 0; transition: transform .3s; }
+.count.pop { transform: scale(1.35); }
+
+.tags { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+.tag { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 7px; padding: 7px 11px 7px 9px; border-radius: 999px; background: rgba(10,10,14,.66); border: 1px solid var(--line); color: var(--ink); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); white-space: nowrap; opacity: 0; transition: opacity .35s; cursor: pointer; will-change: transform; }
+.tag.on { opacity: 1; }
+.tag:not(.on) { pointer-events: none; }
+.tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: ping 1.9s infinite; flex: none; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(229,50,43,.75) } 70% { box-shadow: 0 0 0 9px rgba(229,50,43,0) } 100% { box-shadow: 0 0 0 0 rgba(229,50,43,0) } }
+
+.hint { position: fixed; left: 50%; bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px)); transform: translateX(-50%); z-index: 12; display: flex; gap: 12px; align-items: center; padding: 11px 18px; border-radius: 999px; background: rgba(10,10,14,.66); border: 1px solid var(--line); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: opacity .6s; pointer-events: none; white-space: nowrap; }
+.hint.gone { opacity: 0; }
+.hint b { font-weight: 400; display: inline-block; animation: nudge 1.6s ease-in-out infinite; }
+.hint b + span + b { animation-direction: reverse; }
+@keyframes nudge { 0%, 100% { transform: translateX(0) } 50% { transform: translateX(-5px) } }
+.arrow { position: fixed; top: 50%; z-index: 11; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; border: 1px solid var(--line); background: rgba(10,10,14,.55); cursor: pointer; display: none; font-size: 18px; }
+.arrow.l { left: 18px; } .arrow.r { right: 18px; }
+@media (hover: hover) and (pointer: fine) { .arrow { display: grid; place-items: center; } }
+
+.scrim { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .35s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; max-height: 86svh; overflow-y: auto; overscroll-behavior: contain; background: rgba(13,13,18,.9); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 10px 18px calc(26px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .5s cubic-bezier(.2,.85,.2,1); }
+.sheet.on { transform: none; }
+@media (min-width: 860px) {
+  .sheet { left: auto; right: 18px; top: 76px; bottom: 18px; width: 430px; max-height: none; border: 1px solid var(--line); border-radius: 24px; transform: translateX(calc(100% + 40px)); }
+  .sheet.on { transform: none; }
+}
+.grab { width: 42px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); margin: 0 auto 14px; }
+@media (min-width: 860px) { .grab { display: none; } }
+.sh { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 16px; }
+.sh h2 { margin: 0; font-weight: 900; font-stretch: 125%; font-size: 28px; line-height: .95; text-transform: uppercase; letter-spacing: -.01em; }
+.sh small { display: block; margin-top: 6px; }
+.x { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; cursor: pointer; flex: none; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; }
+.card .im { aspect-ratio: 4 / 5; border-radius: 16px; background: #15151b; border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; position: relative; }
+.card img { width: 118%; max-width: none; filter: url(#red); }
+.card .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 14px; font-weight: 600; }
+.card.sealed { cursor: default; }
+.card.sealed img { filter: url(#red) blur(13px) brightness(.55); }
+.card.sealed b { position: absolute; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: rgba(0,0,0,.45); }
+.card.shake { animation: shake .4s; }
+@keyframes shake { 20% { transform: translateX(-6px) } 45% { transform: translateX(5px) } 70% { transform: translateX(-3px) } }
+.cta { width: 100%; border: 0; border-radius: 999px; padding: 17px 20px; background: var(--ink); color: #000; cursor: pointer; margin-top: 18px; }
+.cta:disabled { opacity: .35; cursor: default; }
+.ghost { width: 100%; border: 1px solid var(--line); border-radius: 999px; padding: 15px 20px; background: none; cursor: pointer; margin-top: 10px; }
+.back { background: none; border: 0; padding: 6px 0; cursor: pointer; }
+.pimg { aspect-ratio: 1; border-radius: 18px; background: radial-gradient(70% 70% at 50% 45%, #2a1012, #111116 70%); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; margin-top: 10px; }
+.pimg img { width: 100%; filter: url(#red); transition: opacity .25s; }
+.flip { display: flex; gap: 8px; justify-content: center; margin: 12px 0 18px; }
+.flip button, .sizes button { border: 1px solid var(--line); background: none; border-radius: 999px; padding: 9px 15px; cursor: pointer; }
+.flip button.on, .sizes button.on { background: var(--ink); color: #000; border-color: var(--ink); }
+.pname { margin: 6px 0 4px; font-weight: 900; font-stretch: 112%; font-size: 30px; line-height: 1; text-transform: uppercase; }
+.price { font-size: 17px; font-weight: 600; margin: 0 0 16px; }
+.sizes { display: flex; gap: 8px; flex-wrap: wrap; }
+.sizes button { min-width: 52px; padding: 12px 0; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+.row:last-of-type { border-bottom: 1px solid var(--line); }
+.row b { font-weight: 800; font-stretch: 112%; font-size: 18px; text-transform: uppercase; }
+.it { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.it img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; background: #15151b; filter: url(#red); }
+.it b { display: block; font-weight: 700; }
+.it button { background: none; border: 1px solid var(--line); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; }
+.tot { display: flex; justify-content: space-between; align-items: baseline; padding-top: 16px; border-top: 1px solid var(--line); margin-top: 4px; font-weight: 700; font-size: 18px; }
+.empty { color: var(--mute); padding: 26px 0; margin: 0; }
+.field { width: 100%; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.04); color: var(--ink); padding: 16px; font: 500 16px 'Plex Mono', monospace; margin-top: 6px; }
+p.lead { color: #cfccd6; line-height: 1.5; margin: 0 0 12px; font-size: 15px; }
+
+.menu { position: fixed; inset: 0; z-index: 40; background: rgba(7,7,10,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); display: flex; flex-direction: column; justify-content: center; padding: 0 24px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.menu.on { opacity: 1; pointer-events: auto; }
+.menu button.go { background: none; border: 0; text-align: left; padding: 8px 0; cursor: pointer; font-weight: 900; font-stretch: 125%; font-size: clamp(38px, 11vw, 76px); line-height: 1; text-transform: uppercase; display: flex; align-items: baseline; gap: 14px; transform: translateY(14px); opacity: 0; transition: transform .45s, opacity .45s, color .2s; }
+.menu.on button.go { transform: none; opacity: 1; }
+.menu button.go:hover { color: var(--red); }
+.menu button.go small { font: 500 11px 'Plex Mono', monospace; letter-spacing: .14em; color: var(--mute); }
+.menu .close { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 18px; background: none; border: 0; padding: 8px 0; cursor: pointer; }
+.menu p { margin-top: 28px; }
+
+.load { position: fixed; inset: 0; z-index: 60; background: #07070a; display: grid; place-items: center; transition: opacity .8s .1s; }
+.load.done { opacity: 0; pointer-events: none; }
+.load div { text-align: center; }
+.load b { display: block; font-weight: 900; font-stretch: 125%; font-size: 34px; letter-spacing: .03em; margin-bottom: 10px; }
+.load span { animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .3 } }
+
+.toast { position: fixed; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 46px); transform: translate(-50%, -12px); z-index: 50; padding: 11px 16px; border-radius: 999px; background: var(--ink); color: #000; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.nogl-msg { display: none; }
+body.nogl .nogl-msg { display: grid; position: fixed; inset: 0; z-index: 8; place-items: center; text-align: center; padding: 30px; }
+body.nogl .hint, body.nogl .arrow { display: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="red" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 1.1198 -0.1198 0 0  0 0.1875 0.8125 0 0  0 0.151 0.849 0 0  0 0 0 1 0"/></filter>
+</svg>
+
+<canvas id="scene" tabindex="0" aria-label="A room. Swipe to look around, tap things to shop."></canvas>
+<div class="fx" aria-hidden="true"></div>
+<div class="tags" id="tags"></div>
+
+<header class="top">
+  <button class="hbtn mono" id="menuBtn" type="button">Menu</button>
+  <a class="word" href="#" id="home">Egoist</a>
+  <button class="hbtn mono bagbtn" id="bagBtn" type="button">Bag <span class="count" id="count">0</span></button>
+</header>
+
+<button class="arrow l" id="prev" type="button" aria-label="Look left">&#8249;</button>
+<button class="arrow r" id="next" type="button" aria-label="Look right">&#8250;</button>
+<div class="hint mono" id="hint"><b>&#8249;</b><span>Swipe to look around · Tap anything</span><b>&#8250;</b></div>
+
+<div class="nogl-msg"><div><p class="mono mute">This device can't show the room.</p><button class="cta" type="button" data-go="new">Shop the drop</button></div></div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" aria-live="polite"><div class="grab"></div><div id="sheetBody"></div></section>
+
+<nav class="menu" id="menu" aria-hidden="true">
+  <button class="close mono" id="menuClose" type="button">Close</button>
+  <button class="go" type="button" data-go="new">Shop <small>New in</small></button>
+  <button class="go" type="button" data-go="all">All <small>Every piece</small></button>
+  <button class="go" type="button" data-go="tv">Drops</button>
+  <button class="go" type="button" data-go="archive">Archive</button>
+  <button class="go" type="button" data-go="texts">Drop texts</button>
+  <p class="mono mute">Or close this and look around the room.</p>
+</nav>
+
+<div class="toast mono" id="toast"></div>
+<div class="load" id="load"><div><b>Egoist</b><span class="mono mute">Setting up the room</span></div></div>
+
+<script type="importmap">{ "imports": { "three": "/room/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from './three.module.min.js';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+
+const $ = id => document.getElementById(id);
+const naira = n => '₦' + n.toLocaleString('en-NG');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let toastT;
+const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2000); };
+
+// ---------------- shop data (only the tee is real; everything else stays sealed) ----------------
+const TEE = { id: 'tee', name: 'Protect the Ego Tee', price: 32000, front: '/tee-text.webp', back: '/tee-crest.webp', sizes: ['S', 'M', 'L', 'XL', 'XXL'] };
+let BAG = [];
+try { BAG = JSON.parse(sessionStorage.getItem('egoist-room-bag') || '[]'); } catch (e) { BAG = []; }
+const keepBag = () => { try { sessionStorage.setItem('egoist-room-bag', JSON.stringify(BAG)); } catch (e) {} };
+const paintCount = pop => { const c = $('count'); c.textContent = BAG.length; if (pop) { c.classList.add('pop'); setTimeout(() => c.classList.remove('pop'), 300); } };
+paintCount();
+
+// ---------------- 3D ----------------
+const canvas = $('scene');
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+
+const hooks = { onOpen: () => {}, onClose: () => {} };
+let sheetOpen = false;
+let world = null;
+if (renderer) world = buildWorld();
+else { document.body.classList.add('nogl'); $('load').classList.add('done'); }
+
+function buildWorld() {
+  const DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+  renderer.setPixelRatio(DPR);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07070a);
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 40);
+
+  const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.r ?? .85, metalness: o.m ?? 0, ...(o.x || {}) });
+  const RB = (w, h, d, r = .04, s = 3) => new RoundedBoxGeometry(w, h, d, s, r);
+  function add(geo, mat, x, y, z, parent = scene, o = {}) {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+    if (o.rx) m.rotation.x = o.rx; if (o.ry) m.rotation.y = o.ry; if (o.rz) m.rotation.z = o.rz;
+    m.castShadow = !!o.cast; m.receiveShadow = o.recv ?? true; parent.add(m); return m;
+  }
+  const grp = (x, y, z, parent = scene, ry = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g; };
+  function limb(a, b, r, mat, parent) {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), len = A.distanceTo(B);
+    const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, Math.max(.001, len), 4, 12), mat);
+    m.position.copy(A).add(B).multiplyScalar(.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+    m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+  }
+  function canvasTex(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    if (draw) draw(x, w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return { tex: t, ctx: x, cvs: c };
+  }
+  const chrome = M(0xd7dbe2, { r: .22, m: .9 });
+
+  // hotspots: anything you can tap
+  const HOT = [];
+  const hot = (g, id, label, anchor, o = {}) => { g.userData.hot = { id, label, anchor: new THREE.Vector3(...anchor), fx: o.fx || 'squash', at: -9 }; HOT.push(g); return g; };
+
+  // ---------------- room shell ----------------
+  const R = 3.5, H = 3.0;
+  const wood = canvasTex(512, 512, (x, w, h) => {
+    x.fillStyle = '#2a211d'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) { x.fillStyle = `hsl(18, ${18 + (i * 7) % 9}%, ${12 + (i * 5) % 5}%)`; x.fillRect(0, i * 64 + 1, w, 62); }
+    x.globalAlpha = .08; for (let i = 0; i < 700; i++) { x.fillStyle = Math.random() < .5 ? '#000' : '#7a5a44'; x.fillRect(Math.random() * w, Math.random() * h, 40 + Math.random() * 90, 1); }
+  });
+  wood.tex.wrapS = wood.tex.wrapT = THREE.RepeatWrapping; wood.tex.repeat.set(3, 3);
+  add(new THREE.PlaneGeometry(7, 7), new THREE.MeshStandardMaterial({ map: wood.tex, roughness: .55 }), 0, 0, 0, scene, { rx: -Math.PI / 2 });
+  const fluff = canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = '#8e88a8'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5000; i++) { x.fillStyle = `hsla(${250 + Math.random() * 20}, 18%, ${42 + Math.random() * 30}%, .55)`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  });
+  fluff.tex.wrapS = fluff.tex.wrapT = THREE.RepeatWrapping; fluff.tex.repeat.set(4, 4);
+  add(new THREE.CircleGeometry(1.45, 56), new THREE.MeshStandardMaterial({ map: fluff.tex, roughness: 1, color: 0x8a8498 }), 0, .008, -.75, scene, { rx: -Math.PI / 2 });
+
+  const wallM = M(0x262a35, { r: .95 });
+  add(new THREE.PlaneGeometry(7, H), wallM, 0, H / 2, -R);
+  add(new THREE.PlaneGeometry(7, H), wallM, 0, H / 2, R, scene, { ry: Math.PI });
+  add(new THREE.PlaneGeometry(7, H), wallM, -R, H / 2, 0, scene, { ry: Math.PI / 2 });
+  add(new THREE.PlaneGeometry(7, H), wallM, R, H / 2, 0, scene, { ry: -Math.PI / 2 });
+  add(new THREE.PlaneGeometry(7, 7), M(0x15161b), 0, H, 0, scene, { rx: Math.PI / 2 });
+  const skirt = M(0x17181d, { r: .6 });
+  add(new THREE.BoxGeometry(7, .09, .02), skirt, 0, .045, -R + .01); add(new THREE.BoxGeometry(7, .09, .02), skirt, 0, .045, R - .01);
+  add(new THREE.BoxGeometry(.02, .09, 7), skirt, -R + .01, .045, 0); add(new THREE.BoxGeometry(.02, .09, 7), skirt, R - .01, .045, 0);
+  // LED strip round the ceiling
+  const led = new THREE.MeshBasicMaterial({ color: 0x9a6bff, toneMapped: false });
+  add(new THREE.BoxGeometry(6.9, .025, .025), led, 0, H - .07, -R + .03); add(new THREE.BoxGeometry(6.9, .025, .025), led, 0, H - .07, R - .03);
+  add(new THREE.BoxGeometry(.025, .025, 6.9), led, -R + .03, H - .07, 0); add(new THREE.BoxGeometry(.025, .025, 6.9), led, R - .03, H - .07, 0);
+
+  // ---------------- textures that need the font and the crest ----------------
+  const RED = '#e5322b';
+  const crestImg = new Image(); crestImg.src = '/concept/crest-mask.webp';
+  const paintCrest = (x, cx, cy, w, color) => {
+    const h = w * crestImg.height / crestImg.width;
+    const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h);
+    const k = c.getContext('2d'); k.drawImage(crestImg, 0, 0, w, h); k.globalCompositeOperation = 'source-in'; k.fillStyle = color; k.fillRect(0, 0, w, h);
+    x.drawImage(c, cx - w / 2, cy - h / 2);
+  };
+  const wide = (x, weight, size) => { x.font = `${weight} ${size}px Archivo`; try { x.fontStretch = 'ultra-expanded'; } catch (e) {} };
+
+  const backPrint = canvasTex(512, 400);
+  const frontPrint = canvasTex(512, 256);
+  const posterA = canvasTex(512, 700, (x, w, h) => { x.fillStyle = '#b8231d'; x.fillRect(0, 0, w, h); });
+  const posterB = canvasTex(512, 700, (x, w, h) => { x.fillStyle = '#0c0c0f'; x.fillRect(0, 0, w, h); });
+  const bagPrint = canvasTex(256, 200);
+  const ready = Promise.all([
+    new Promise(r => { if (crestImg.complete && crestImg.naturalWidth) r(); else { crestImg.onload = r; crestImg.onerror = r; } }),
+    document.fonts.load('900 64px Archivo').catch(() => {}),
+  ]).then(() => {
+    const hasCrest = crestImg.naturalWidth > 0;
+    { const { ctx: x, cvs } = backPrint; x.clearRect(0, 0, cvs.width, cvs.height); if (hasCrest) paintCrest(x, 256, 200, 470, RED); backPrint.tex.needsUpdate = true; }
+    { const { ctx: x } = frontPrint; x.clearRect(0, 0, 512, 256); x.fillStyle = RED; x.textAlign = 'center'; wide(x, 900, 92); x.fillText('PROTECT', 256, 112); x.fillText('THE EGO.', 256, 210); frontPrint.tex.needsUpdate = true; }
+    { const { ctx: x } = posterA; x.fillStyle = '#b8231d'; x.fillRect(0, 0, 512, 700);
+      x.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 700; i += 4) x.fillRect(0, i, 512, 1);
+      if (hasCrest) paintCrest(x, 256, 300, 430, '#0b0b0d');
+      x.fillStyle = '#0b0b0d'; x.textAlign = 'center'; wide(x, 900, 58); x.fillText('PROTECT THE EGO.', 256, 600);
+      x.font = '500 18px "Plex Mono", monospace'; x.fillText('EGOIST  ·  LAGOS', 256, 646); posterA.tex.needsUpdate = true; }
+    { const { ctx: x } = posterB; x.fillStyle = '#0c0c0f'; x.fillRect(0, 0, 512, 700);
+      const g = x.createLinearGradient(0, 120, 0, 560); g.addColorStop(0, '#ffffff'); g.addColorStop(.45, '#9aa0aa'); g.addColorStop(.5, '#3a3d44'); g.addColorStop(.62, '#d9dde3'); g.addColorStop(1, '#7d828b');
+      x.fillStyle = g; x.textAlign = 'center'; wide(x, 900, 128); x.fillText('EGO', 256, 250); x.fillText('ABOVE', 256, 390); x.fillText('ALL', 256, 530);
+      if (hasCrest) paintCrest(x, 256, 625, 120, RED); posterB.tex.needsUpdate = true; }
+    { const { ctx: x } = bagPrint; x.clearRect(0, 0, 256, 200); if (hasCrest) paintCrest(x, 128, 100, 230, RED); bagPrint.tex.needsUpdate = true; }
+  });
+
+  // ---------------- the game on the TV ----------------
+  const GW = 240, GH = 180;
+  const game = canvasTex(GW, GH);
+  game.tex.magFilter = THREE.NearestFilter; game.tex.generateMipmaps = false; game.tex.minFilter = THREE.LinearFilter;
+  const G = { pos: 0, speed: 190, curve: 0, x: 0, mode: 'play', modeT: 0, crashAt: 14 + Math.random() * 8, crash: -9, lap: 2 };
+  function drawGame(t) {
+    const x = game.ctx, hy = 78;
+    if (G.mode === 'static') {
+      const img = x.createImageData(GW, GH); for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+      x.putImageData(img, 0, 0); game.tex.needsUpdate = true; return;
+    }
+    if (G.mode === 'drops') {
+      x.fillStyle = '#120405'; x.fillRect(0, 0, GW, GH);
+      x.fillStyle = RED; x.fillRect(0, 0, GW, 26); x.fillStyle = '#000'; x.font = 'bold 12px monospace'; x.textAlign = 'left'; x.fillText('EGOIST TV', 10, 17);
+      x.textAlign = 'right'; x.fillText('CH 07', GW - 10, 17);
+      x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = 'bold 30px monospace'; x.fillText('IN RED', GW / 2, 92);
+      x.font = 'bold 13px monospace'; x.fillStyle = RED; x.fillText('OUT NOW', GW / 2, 116);
+      if (Math.floor(t * 2) % 2) { x.fillStyle = '#fff'; x.fillText('▶ SHOP THE DROP', GW / 2, 150); }
+    } else {
+      // sky
+      const sky = x.createLinearGradient(0, 0, 0, hy); sky.addColorStop(0, '#0a0720'); sky.addColorStop(.6, '#3b1356'); sky.addColorStop(1, '#ff4f6e');
+      x.fillStyle = sky; x.fillRect(0, 0, GW, hy);
+      const sx = GW / 2 - G.curve * 30;
+      const sun = x.createLinearGradient(0, hy - 52, 0, hy); sun.addColorStop(0, '#ffd166'); sun.addColorStop(1, '#ff3d7f');
+      x.fillStyle = sun; x.beginPath(); x.arc(sx, hy - 6, 40, Math.PI, 0); x.fill();
+      x.fillStyle = '#3b1356'; for (let i = 0; i < 5; i++) x.fillRect(sx - 42, hy - 8 - i * 7, 84, 1 + i * .5);
+      x.fillStyle = '#170a2c'; x.beginPath(); x.moveTo(0, hy);
+      for (let i = 0; i <= 12; i++) { const px = i * 20 - ((G.curve * 50 + G.pos * .05) % 20); x.lineTo(px, hy - 10 - 9 * Math.abs(Math.sin(i * 1.7 + 2))); }
+      x.lineTo(GW, hy); x.fill();
+      // road
+      for (let y = hy; y < GH; y++) {
+        const p = (y - hy + 1) / (GH - hy), z = 1 / p;
+        const cx = GW / 2 + G.curve * Math.pow(1 - p, 2) * 95 - G.x * p * 50;
+        const rw = p * 170 + 4, stripe = Math.floor(z * 3 + G.pos * .02) % 2;
+        x.fillStyle = stripe ? '#1d0b33' : '#25103f'; x.fillRect(0, y, GW, 1);
+        x.fillStyle = stripe ? '#fff' : RED; x.fillRect(cx - rw / 2 - rw * .08, y, rw * 1.16, 1);
+        x.fillStyle = stripe ? '#2f2f3d' : '#363648'; x.fillRect(cx - rw / 2, y, rw, 1);
+        if (stripe) { x.fillStyle = '#e9e9f2'; x.fillRect(cx - rw * .015, y, rw * .03, 1); }
+      }
+      // car
+      const bob = Math.sin(t * 30) * .6, cx = GW / 2 + G.x * 6;
+      x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(cx - 30, GH - 14, 60, 6);
+      x.fillStyle = '#111'; x.fillRect(cx - 28, GH - 28 + bob, 10, 14); x.fillRect(cx + 18, GH - 28 + bob, 10, 14);
+      x.fillStyle = '#c4161c'; x.fillRect(cx - 26, GH - 40 + bob, 52, 22);
+      x.fillStyle = '#e5322b'; x.fillRect(cx - 18, GH - 50 + bob, 36, 12);
+      x.fillStyle = '#2a0b10'; x.fillRect(cx - 14, GH - 48 + bob, 28, 8);
+      x.fillStyle = '#ffe08a'; x.fillRect(cx - 24, GH - 34 + bob, 9, 4); x.fillRect(cx + 15, GH - 34 + bob, 9, 4);
+      // HUD
+      x.font = 'bold 11px monospace'; x.textAlign = 'left'; x.fillStyle = '#000'; x.fillText(`LAP ${G.lap}/3`, 9, 17); x.fillStyle = '#fff'; x.fillText(`LAP ${G.lap}/3`, 8, 16);
+      x.textAlign = 'right'; const sp = `${Math.round(G.speed)} KM/H`; x.fillStyle = '#000'; x.fillText(sp, GW - 7, 17); x.fillStyle = '#ffd166'; x.fillText(sp, GW - 8, 16);
+      const ca = t - G.crash;
+      if (ca < 1.2) { x.fillStyle = `rgba(255,255,255,${Math.max(0, .85 - ca * 2)})`; x.fillRect(0, 0, GW, GH); x.textAlign = 'center'; x.font = 'bold 26px monospace'; x.fillStyle = RED; x.fillText('CRASH!', GW / 2, 70); }
+      if (G.mode === 'paused') { x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, GW, GH); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 22px monospace'; x.fillText('PAUSED', GW / 2, 86); x.font = 'bold 10px monospace'; x.fillText('▶ RESUME', GW / 2, 108); }
+    }
+    x.fillStyle = 'rgba(0,0,0,.2)'; for (let y = 0; y < GH; y += 2) x.fillRect(0, y, GW, 1);
+    game.tex.needsUpdate = true;
+  }
+
+  // ---------------- TV wall ----------------
+  const tvG = grp(0, 0, -3.02);
+  add(RB(1.72, .46, .62, .04), M(0x18181d, { r: .45 }), 0, .23, 0, tvG, { cast: true });
+  const tv = grp(0, .46, 0, tvG);
+  add(RB(1.02, .8, .62, .08, 4), M(0xbcb9b1, { r: .42 }), 0, .4, .04, tv, { cast: true });
+  add(RB(.78, .6, .4, .08, 3), M(0xaaa79f, { r: .5 }), 0, .42, -.38, tv, { cast: true });
+  add(new THREE.PlaneGeometry(.88, .67), M(0x0d0d10, { r: .3 }), 0, .44, .351, tv);
+  add(new THREE.PlaneGeometry(.8, .6), new THREE.MeshBasicMaterial({ map: game.tex, toneMapped: false }), 0, .44, .356, tv, { recv: false });
+  add(new THREE.CylinderGeometry(.018, .018, .02, 16), M(0x55535a, { r: .4 }), .38, .08, .355, tv, { rx: Math.PI / 2 });
+  add(new THREE.CylinderGeometry(.018, .018, .02, 16), M(0x55535a, { r: .4 }), .32, .08, .355, tv, { rx: Math.PI / 2 });
+  hot(tvG, 'tv', 'Drops', [0, 1.55, -2.95], { fx: 'pop' });
+  const consoleG = grp(.62, .46, .05, tvG);
+  add(RB(.34, .085, .28, .02), M(0x0f0f12, { r: .3 }), 0, .043, 0, consoleG, { cast: true });
+  add(new THREE.TorusGeometry(.032, .006, 8, 24), new THREE.MeshBasicMaterial({ color: 0x56ff86, toneMapped: false }), 0, .087, 0, consoleG, { rx: -Math.PI / 2 });
+  [0xe5322b, 0x1b1b22, 0xd9d2c3, 0x3a5bff].forEach((c, i) => add(new THREE.BoxGeometry(.19, .022, .26), M(c, { r: .5 }), -.62, .472 + i * .023, .05 + (i % 2) * .01, tvG, { ry: (i - 1.5) * .06 }));
+  // poster on the TV wall
+  const pB = grp(-1.75, 1.72, -R + .012);
+  add(new THREE.PlaneGeometry(.74, 1.01), new THREE.MeshStandardMaterial({ map: posterB.tex, roughness: .55 }), 0, 0, 0, pB);
+  hot(pB, 'archive', 'Archive', [-1.75, 2.3, -3.4], { fx: 'pop' });
+
+  // ---------------- sofa + him ----------------
+  const sofa = grp(0, 0, .78);
+  const cream = M(0xd8d0bf, { r: .92 });
+  add(RB(2.24, .42, .96, .08, 4), cream, 0, .21, 0, sofa, { cast: true });
+  add(RB(1.02, .17, .84, .07, 4), cream, -.52, .5, -.05, sofa, { cast: true });
+  add(RB(1.02, .17, .84, .07, 4), cream, .52, .5, -.05, sofa, { cast: true });
+  add(RB(2.24, .64, .3, .11, 4), cream, 0, .72, .36, sofa, { cast: true });
+  add(RB(.27, .66, .96, .11, 4), cream, -1.13, .38, 0, sofa, { cast: true });
+  add(RB(.27, .66, .96, .11, 4), cream, 1.13, .38, 0, sofa, { cast: true });
+  add(RB(.42, .4, .15, .07, 3), M(0xb02019, { r: .9 }), .78, .73, .14, sofa, { cast: true, rz: -.18, ry: .15 });
+  add(RB(.36, .05, .62, .02, 2), M(0x0f0f12, { r: .95 }), -1.13, .72, -.04, sofa, { cast: true, rz: .05 });
+  hot(sofa, 'sofa', null, [0, 1.1, .8]);
+
+  const person = grp(-.2, .6, .74);
+  const hoodie = M(0x121216, { r: .96 });
+  const sweats = M(0x5d5d64, { r: .97 });
+  const skin = M(0x5b3a2a, { r: .6 });
+  add(new THREE.SphereGeometry(.2, 20, 14), sweats, 0, .05, .02, person, { cast: true }).scale.set(1.25, .65, 1.1);
+  limb([-.11, .03, -.02], [-.15, .05, -.46], .085, sweats, person);
+  limb([.11, .03, -.02], [.15, .05, -.46], .085, sweats, person);
+  limb([-.15, .05, -.46], [-.16, -.45, -.5], .07, sweats, person);
+  limb([.15, .05, -.46], [.17, -.45, -.5], .07, sweats, person);
+  const shoe = M(0xeeeae2, { r: .5 }), sole = M(0xb3201a, { r: .6 });
+  [-.16, .17].forEach(sx => { add(RB(.13, .1, .29, .04), shoe, sx, -.53, -.56, person, { cast: true }); add(RB(.135, .025, .3, .01), sole, sx, -.585, -.56, person); });
+
+  const torso = grp(0, .05, .03, person); torso.rotation.x = -.24;
+  add(new THREE.CapsuleGeometry(.19, .3, 6, 16), hoodie, 0, .36, 0, torso, { cast: true }).scale.set(1.32, 1, .88);
+  add(new THREE.CapsuleGeometry(.12, .12, 4, 12), hoodie, 0, .16, .0, torso, { cast: true }).scale.set(2.2, 1, 1.4);
+  const printM = tex => new THREE.MeshStandardMaterial({ map: tex, alphaTest: .35, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.FrontSide });
+  add(new THREE.CylinderGeometry(.194, .194, .27, 24, 1, true, -.95, 1.9), printM(backPrint.tex), 0, .43, 0, torso).scale.set(1.32, 1, .88);
+  add(new THREE.CylinderGeometry(.194, .194, .15, 24, 1, true, Math.PI - .78, 1.56), printM(frontPrint.tex), 0, .45, 0, torso).scale.set(1.32, 1, .88);
+  // hood up, face lost in the dark
+  const head = grp(0, .66, -.01, torso);
+  add(new THREE.SphereGeometry(.118, 20, 16), new THREE.MeshBasicMaterial({ color: 0x030303 }), 0, .1, -.01, head);
+  const hoodGeo = new THREE.SphereGeometry(.155, 28, 20, 4.71 + .95, Math.PI * 2 - 1.9, 0, Math.PI * .86);
+  const hood = add(hoodGeo, new THREE.MeshStandardMaterial({ color: 0x121216, roughness: .96, side: THREE.DoubleSide }), 0, .1, .0, head, { cast: true });
+  hood.scale.set(1, 1.1, 1.14);
+  add(new THREE.CapsuleGeometry(.1, .1, 4, 12), hoodie, 0, -.03, .11, head, { cast: true }).scale.set(1.45, .7, .75);
+  // arms + pad
+  const arms = grp(0, .56, 0, torso);
+  limb([-.25, 0, .01], [-.3, -.28, -.17], .068, hoodie, arms);
+  limb([.25, 0, .01], [.3, -.28, -.17], .068, hoodie, arms);
+  limb([-.3, -.28, -.17], [-.1, -.3, -.36], .058, hoodie, arms);
+  limb([.3, -.28, -.17], [.1, -.3, -.36], .058, hoodie, arms);
+  const pad = grp(0, -.3, -.4, arms);
+  add(new THREE.SphereGeometry(.042, 12, 10), skin, -.085, 0, .02, pad, { cast: true });
+  add(new THREE.SphereGeometry(.042, 12, 10), skin, .085, 0, .02, pad, { cast: true });
+  const padM = M(0x18181c, { r: .35 });
+  add(RB(.2, .045, .1, .02), padM, 0, 0, -.01, pad, { cast: true });
+  [[.05, .02, 0xe5322b], [.075, 0, 0x56ff86], [.05, -.02, 0x3a8bff], [.025, 0, 0xffd166]].forEach(([bx, bz, c]) => add(new THREE.SphereGeometry(.009, 8, 6), new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), bx, .026, bz - .01, pad));
+  hot(person, 'fit', 'The fit', [-.2, 1.68, .74], { fx: 'none' });
+
+  // ---------------- side table, lava lamp, flip phone ----------------
+  const table = grp(1.64, 0, .95);
+  add(new THREE.CylinderGeometry(.3, .3, .03, 40), chrome, 0, .5, 0, table, { cast: true });
+  add(new THREE.CylinderGeometry(.035, .035, .48, 16), chrome, 0, .25, 0, table, { cast: true });
+  add(new THREE.CylinderGeometry(.2, .22, .02, 32), chrome, 0, .01, 0, table, { cast: true });
+  const lava = grp(-.06, .515, -.06, table);
+  add(new THREE.CylinderGeometry(.07, .1, .15, 28), chrome, 0, .075, 0, lava, { cast: true });
+  const glass = add(new THREE.CylinderGeometry(.062, .092, .38, 28), new THREE.MeshStandardMaterial({ color: 0xff6a4a, emissive: 0xff2a1a, emissiveIntensity: .5, transparent: true, opacity: .72, roughness: .15 }), 0, .34, 0, lava, { recv: false });
+  add(new THREE.CylinderGeometry(.035, .062, .08, 28), chrome, 0, .57, 0, lava, { cast: true });
+  const blobM = new THREE.MeshBasicMaterial({ color: 0xffb36b, toneMapped: false });
+  const blobs = [0, 1, 2, 3].map(i => { const b = add(new THREE.SphereGeometry(.03 + i * .005, 14, 10), blobM, 0, .3, 0, lava, { recv: false }); b.userData = { sp: .35 + i * .13, ph: i * 1.9 }; return b; });
+  const lavaLight = new THREE.PointLight(0xff3a22, 3.2, 4.5, 1.6); lavaLight.position.set(1.58, .95, .9); scene.add(lavaLight);
+  hot(lava, 'lava', null, [1.58, 1.2, .9], { fx: 'squash' });
+  const phone = grp(.12, .516, .1, table, -.5);
+  const silver = M(0xc9ccd2, { r: .3, m: .75 });
+  add(RB(.058, .014, .11, .008, 2), silver, 0, .007, 0, phone, { cast: true });
+  const lid = grp(0, .012, -.055, phone); lid.rotation.x = .22;
+  add(RB(.058, .012, .1, .008, 2), silver, 0, 0, -.05, lid, { cast: true });
+  const phoneScreen = add(new THREE.PlaneGeometry(.042, .055), new THREE.MeshBasicMaterial({ color: 0x9fe6ff, toneMapped: false }), 0, .0068, -.05, lid, { rx: -Math.PI / 2 });
+  hot(phone, 'texts', 'Drop texts', [1.8, .75, 1.08], { fx: 'buzz' });
+
+  // ---------------- window (right wall) ----------------
+  const win = grp(R - .02, 1.58, -.95, scene, -Math.PI / 2);
+  const sky = canvasTex(512, 352, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#05061a'); g.addColorStop(.7, '#1d1450'); g.addColorStop(1, '#5a2a6a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#e9ecff'; x.beginPath(); x.arc(390, 70, 22, 0, Math.PI * 2); x.fill();
+    for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .7})`; x.fillRect(Math.random() * w, Math.random() * h * .6, 1.5, 1.5); }
+    let bx = 0; while (bx < w) { const bw = 26 + Math.random() * 50, bh = 60 + Math.random() * 170; x.fillStyle = '#07071a'; x.fillRect(bx, h - bh, bw, bh);
+      for (let yy = h - bh + 8; yy < h - 6; yy += 11) for (let xx = bx + 5; xx < bx + bw - 5; xx += 9) if (Math.random() < .28) { x.fillStyle = Math.random() < .2 ? '#ff6b5a' : '#ffd88a'; x.fillRect(xx, yy, 4, 5); }
+      bx += bw + 3; }
+  });
+  add(RB(1.56, 1.14, .1, .02), M(0xcfcac2, { r: .6 }), 0, 0, -.03, win);
+  add(new THREE.PlaneGeometry(1.42, 1.0), new THREE.MeshBasicMaterial({ map: sky.tex, toneMapped: false, color: 0x9a9aa8 }), 0, 0, .025, win, { recv: false });
+  add(new THREE.BoxGeometry(.02, 1.0, .02), M(0xcfcac2, { r: .6 }), 0, 0, .035, win);
+  add(new THREE.BoxGeometry(1.6, .05, .16), M(0xcfcac2, { r: .6 }), 0, -.59, .04, win);
+  const moon = new THREE.DirectionalLight(0x7f8cff, .55); moon.position.set(6, 2.6, -.9); moon.target.position.set(0, .4, 0); scene.add(moon, moon.target);
+
+  // sneaker boxes (right back corner)
+  const boxes = grp(2.92, 0, 2.6, scene, .4);
+  [[0xb3201a, 0], [0x111114, .14], [0xd8d0bf, .28], [0xb3201a, .42]].forEach(([c, y], i) => { add(RB(.38, .13, .26, .012), M(c, { r: .7 }), (i % 2) * .03, y + .065, 0, boxes, { cast: true, ry: (i - 1.5) * .08 }); add(RB(.395, .03, .275, .01), M(c, { r: .6 }), (i % 2) * .03, y + .125, 0, boxes, { ry: (i - 1.5) * .08 }); });
+  hot(boxes, 'boxes', null, [2.92, .8, 2.6]);
+
+  // ---------------- back wall: door, poster, shopping bag ----------------
+  const door = grp(1.75, 0, R - .02, scene, Math.PI);
+  add(RB(1.06, 2.2, .06, .01), M(0x1d1b1a, { r: .7 }), 0, 1.1, 0, door);
+  add(RB(.92, 2.1, .05, .01), M(0x4a4038, { r: .65 }), 0, 1.05, .02, door, { cast: true });
+  add(new THREE.SphereGeometry(.035, 16, 12), chrome, -.36, 1.0, .07, door);
+  const pA = grp(-1.25, 1.66, R - .012, scene, Math.PI);
+  add(new THREE.PlaneGeometry(.9, 1.23), new THREE.MeshStandardMaterial({ map: posterA.tex, roughness: .6 }), 0, 0, 0, pA);
+  hot(pA, 'archive', 'Archive', [-1.25, 2.38, 3.42], { fx: 'pop' });
+  const bag = grp(.8, 0, -.1, scene, Math.PI + .35);
+  add(RB(.38, .44, .17, .012), M(0x0d0d10, { r: .7 }), 0, .22, 0, bag, { cast: true });
+  add(new THREE.PlaneGeometry(.26, .2), new THREE.MeshStandardMaterial({ map: bagPrint.tex, transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 }), 0, .26, .087, bag);
+  add(new THREE.TorusGeometry(.075, .008, 8, 24, Math.PI), M(0x0d0d10, { r: .6 }), 0, .44, .04, bag);
+  add(new THREE.TorusGeometry(.075, .008, 8, 24, Math.PI), M(0x0d0d10, { r: .6 }), 0, .44, -.04, bag);
+  hot(bag, 'bag', 'Bag', [.8, .66, -.1]);
+
+  // inflatable chair (back left), very Y2K
+  const chair = grp(-2.55, 0, 2.55, scene, -.75);
+  const vinyl = new THREE.MeshStandardMaterial({ color: 0x8f5cff, roughness: .12, metalness: .05, transparent: true, opacity: .78, emissive: 0x2a1060, emissiveIntensity: .35 });
+  add(new THREE.TorusGeometry(.36, .16, 18, 36), vinyl, 0, .16, 0, chair, { rx: Math.PI / 2, cast: true });
+  add(new THREE.TorusGeometry(.3, .13, 18, 36), vinyl, 0, .55, .26, chair, { rx: .35, cast: true });
+  add(new THREE.TorusGeometry(.2, .1, 14, 28), vinyl, -.42, .36, 0, chair, { ry: Math.PI / 2, cast: true });
+  add(new THREE.TorusGeometry(.2, .1, 14, 28), vinyl, .42, .36, 0, chair, { ry: Math.PI / 2, cast: true });
+  hot(chair, 'chair', null, [-2.55, .9, 2.55]);
+
+  // ---------------- left wall: rail + pile of clothes ----------------
+  const teeShape = (() => {
+    const s = new THREE.Shape();
+    s.moveTo(-.08, 0); s.lineTo(-.18, -.025); s.lineTo(-.33, -.12); s.lineTo(-.27, -.25); s.lineTo(-.205, -.21); s.lineTo(-.215, -.66); s.lineTo(.215, -.66); s.lineTo(.205, -.21); s.lineTo(.27, -.25); s.lineTo(.33, -.12); s.lineTo(.18, -.025); s.lineTo(.08, 0);
+    s.quadraticCurveTo(0, -.07, -.08, 0); return s;
+  })();
+  const teeGeo = new THREE.ExtrudeGeometry(teeShape, { depth: .018, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 2, curveSegments: 6 });
+  teeGeo.translate(0, 0, -.009);
+  const rail = grp(-3.12, 0, .55);
+  add(new THREE.CylinderGeometry(.014, .014, 1.78, 12), chrome, 0, .89, -1.0, rail, { cast: true });
+  add(new THREE.CylinderGeometry(.014, .014, 1.78, 12), chrome, 0, .89, 1.0, rail, { cast: true });
+  add(new THREE.CylinderGeometry(.013, .013, 2.04, 12), chrome, 0, 1.76, 0, rail, { rx: Math.PI / 2, cast: true });
+  add(new THREE.BoxGeometry(.32, .025, .03), chrome, 0, .012, -1.0, rail); add(new THREE.BoxGeometry(.32, .025, .03), chrome, 0, .012, 1.0, rail);
+  const hangers = [];
+  [[0x0d0d10, 'front'], [0xb3201a, null], [0x8d8d92, null], [0x0d0d10, 'back'], [0xd8d0bf, null], [0x0d0d10, null]].forEach(([c, print], i) => {
+    const h = grp(.0, 1.72, -.78 + i * .31, rail, Math.PI / 2);
+    add(new THREE.TorusGeometry(.025, .004, 6, 16, Math.PI * 1.5), chrome, 0, .045, 0, h, { rz: Math.PI });
+    add(new THREE.BoxGeometry(.36, .01, .01), chrome, 0, -.008, 0, h, { rz: 0 });
+    const t = add(teeGeo, M(c, { r: .95 }), 0, -.02, 0, h, { cast: true });
+    if (print === 'front') add(new THREE.PlaneGeometry(.26, .13), new THREE.MeshStandardMaterial({ map: frontPrint.tex, alphaTest: .35, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }), 0, -.2, .017, h);
+    if (print === 'back') add(new THREE.PlaneGeometry(.3, .23), new THREE.MeshStandardMaterial({ map: backPrint.tex, alphaTest: .35, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }), 0, -.27, .017, h);
+    h.userData.ph = i * 1.3; hangers.push(h);
+  });
+  hot(rail, 'all', 'All pieces', [-3.1, 2.02, .55]);
+
+  function lumpGeo(seed) {
+    const g = new THREE.SphereGeometry(.3, 22, 14), p = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .14 * Math.sin(v.x * 13 + seed) * Math.cos(v.z * 11 + seed * 1.7) + .07 * Math.sin(v.y * 19 + seed * 2.3); v.multiplyScalar(n); p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g;
+  }
+  const pile = grp(-.82, 0, -1.62); pile.scale.setScalar(.9);
+  [[0x0d0d10, 0, 0, 1.2, .42, 1.0], [0xb3201a, .22, .12, .8, .34, .7], [0x8d8d92, -.25, .1, .85, .36, .8], [0x0d0d10, -.05, .2, .75, .32, .7], [0xd8d0bf, .12, -.2, .7, .3, .75], [0xb3201a, -.18, -.18, .6, .28, .6], [0x26262c, .3, -.05, .55, .3, .6]].forEach(([c, x, z, sx, sy, sz], i) => {
+    const m = add(lumpGeo(i * 2.1 + 1), M(c, { r: .96 }), x, .3 * sy * .75 + (i > 2 ? .08 : 0), z, pile, { cast: true, ry: i * 1.3 });
+    m.scale.set(sx, sy, sz);
+  });
+  const flatTee = add(teeGeo, M(0x0d0d10, { r: .95 }), .02, .25, .05, pile, { cast: true, rx: -Math.PI / 2 + .12, rz: .5 });
+  flatTee.scale.setScalar(.95);
+  const pilePrint = add(new THREE.PlaneGeometry(.25, .125), new THREE.MeshStandardMaterial({ map: frontPrint.tex, alphaTest: .35, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }), 0, -.2, .02, flatTee);
+  hot(pile, 'new', 'New in', [-.82, .64, -1.62]);
+
+  // ---------------- lights ----------------
+  scene.add(new THREE.HemisphereLight(0x4f5578, 0x0d0c12, .7));
+  const tvLight = new THREE.SpotLight(0xc4d2ff, 26, 10, 1.0, .8, 1.4);
+  tvLight.position.set(0, .9, -2.6); tvLight.target.position.set(0, .7, 1.8);
+  tvLight.castShadow = true; tvLight.shadow.mapSize.set(1024, 1024); tvLight.shadow.bias = -.0004; tvLight.shadow.normalBias = .02; tvLight.shadow.camera.near = .2; tvLight.shadow.camera.far = 9;
+  scene.add(tvLight, tvLight.target);
+  const tvFill = new THREE.PointLight(0xa8b8ff, 2.2, 6, 1.5); tvFill.position.set(0, 1.25, -2.4); scene.add(tvFill);
+  const ledA = new THREE.PointLight(0x8f5cff, 3.2, 7, 1.3); ledA.position.set(-2.6, 2.75, 1.6); scene.add(ledA);
+  const ledB = new THREE.PointLight(0x8f5cff, 3.2, 7, 1.3); ledB.position.set(2.6, 2.75, -1.6); scene.add(ledB);
+  const backLamp = new THREE.PointLight(0xffe2cc, 1.8, 6, 1.6); backLamp.position.set(0, 2.3, 3.05); scene.add(backLamp);
+
+  // ---------------- camera: walk round him ----------------
+  const VIEWS = [
+    { t: [0, .7, -1.15], r: 4.12, h: 2.45 },      // behind him, looking over his shoulder at the TV
+    { t: [-.9, .95, -.05], r: 4.1, h: 1.85 },  // from the window side, rail behind him
+    { t: [0, 1.0, 1.15], r: 3.68, h: 1.72 },   // from the TV: the front of the fit, the door
+    { t: [.85, .95, .3], r: 3.45, h: 1.8 },    // from the rail side: window, lamp
+  ];
+  const STEP = Math.PI / 4;
+  let az = 0, azGoal = 0;
+  const lerp = (a, b, k) => a + (b - a) * k;
+  function placeCamera() {
+    const u = ((az / (Math.PI / 2)) % 4 + 4) % 4, i = Math.floor(u), f = u - i, s = f * f * (3 - 2 * f);
+    const A = VIEWS[i], B = VIEWS[(i + 1) % 4];
+    const tx = lerp(A.t[0], B.t[0], s), ty = lerp(A.t[1], B.t[1], s), tz = lerp(A.t[2], B.t[2], s), r = lerp(A.r, B.r, s), h = lerp(A.h, B.h, s);
+    camera.position.set(tx + Math.sin(az) * r, h, tz + Math.cos(az) * r);
+    camera.lookAt(tx, ty, tz);
+  }
+  function resize() {
+    const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.fov = Math.max(46, Math.min(66, 72 - camera.aspect * 16)); camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize); resize();
+
+  // ---------------- labels ----------------
+  const tagsEl = $('tags');
+  HOT.forEach(g => {
+    const hd = g.userData.hot; if (!hd.label) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tag mono'; b.innerHTML = `<i></i><span>${esc(hd.label)}</span>`;
+    b.addEventListener('click', () => activate(g)); tagsEl.appendChild(b); hd.tag = b; hd.vis = false; hd.clear = true;
+  });
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3();
+  const hotOf = o => { while (o) { if (o.userData && o.userData.hot) return o; o = o.parent; } return null; };
+  function pick(cx, cy) {
+    ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObject(scene, true).find(h => h.object.visible && h.object.type === 'Mesh');
+    return hit ? hotOf(hit.object) : null;
+  }
+  let lastOcc = 0;
+  function updateTags(now, settled) {
+    const W = innerWidth, Hh = innerHeight, occ = now - lastOcc > 180; if (occ) lastOcc = now;
+    HOT.forEach(g => {
+      const hd = g.userData.hot; if (!hd.tag) return;
+      tmp.copy(hd.anchor).project(camera);
+      const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * Hh;
+      const dist = camera.position.distanceTo(hd.anchor);
+      let ok = tmp.z < 1 && x > 40 && x < W - 40 && y > 74 && y < Hh - 70 && dist < 6.2;
+      if (ok && occ) {
+        const dir = hd.anchor.clone().sub(camera.position).normalize(); ray.set(camera.position, dir);
+        const first = ray.intersectObject(scene, true).find(h => h.object.type === 'Mesh');
+        hd.clear = !first || first.distance > dist - .3 || hotOf(first.object) === g;
+      }
+      ok = ok && hd.clear && settled && !sheetOpen;
+      if (ok) hd.tag.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      if (ok !== hd.vis) { hd.vis = ok; hd.tag.classList.toggle('on', ok); }
+    });
+  }
+
+  // ---------------- touch ----------------
+  let drag = null, hinted = false;
+  const hideHint = () => { if (!hinted) { hinted = true; $('hint').classList.add('gone'); } };
+  canvas.addEventListener('pointerdown', e => {
+    if (sheetOpen) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+    drag = { x: e.clientX, y: e.clientY, az0: az, moved: false, lx: e.clientX, lt: performance.now(), v: 0 };
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (drag) {
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 8) { drag.moved = true; canvas.classList.add('drag'); hideHint(); }
+      if (drag.moved) {
+        const K = (Math.PI / 2) / (Math.min(innerWidth, 760) * .62);
+        azGoal = az = drag.az0 - dx * K;
+        const now = performance.now(), dt = Math.max(1, now - drag.lt);
+        drag.v = lerp(drag.v, -(e.clientX - drag.lx) * K / dt * 1000, .5); drag.lx = e.clientX; drag.lt = now;
+      }
+    } else if (e.pointerType === 'mouse' && !sheetOpen) {
+      canvas.classList.toggle('hot', !!pick(e.clientX, e.clientY));
+    }
+  });
+  const endDrag = e => {
+    if (!drag) return;
+    const d = drag; drag = null; canvas.classList.remove('drag');
+    if (!d.moved) { const g = pick(e.clientX, e.clientY); if (g) activate(g); return; }
+    const proj = az + Math.max(-1.6, Math.min(1.6, d.v)) * .22;
+    azGoal = Math.round(proj / STEP) * STEP;
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', e => { if (drag) { drag.moved = true; endDrag(e); } });
+  const stepView = dir => { hideHint(); azGoal = Math.round(azGoal / STEP) * STEP + dir * STEP; };
+  $('prev').addEventListener('click', () => stepView(-1));
+  $('next').addEventListener('click', () => stepView(1));
+  addEventListener('keydown', e => { if (sheetOpen || $('menu').classList.contains('on')) return; if (e.key === 'ArrowLeft') stepView(-1); if (e.key === 'ArrowRight') stepView(1); });
+
+  // ---------------- reactions ----------------
+  const S = { pause: 0, pauseGoal: 0, lavaBoost: 0, crashKick: 0, buzz: -9 };
+  function activate(g) {
+    hideHint();
+    const hd = g.userData.hot; hd.at = performance.now() / 1000;
+    switch (hd.id) {
+      case 'fit': S.pauseGoal = 1; G.mode = 'paused'; openSheet('fit'); break;
+      case 'tv': G.mode = 'static'; G.modeT = performance.now() / 1000; setTimeout(() => { if (G.mode === 'static') G.mode = 'drops'; }, 450); openSheet('drops'); break;
+      case 'new': openSheet('new'); break;
+      case 'all': openSheet('all'); break;
+      case 'archive': openSheet('archive'); break;
+      case 'texts': S.buzz = performance.now() / 1000; try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (e) {} setTimeout(() => openSheet('texts'), 380); break;
+      case 'bag': openSheet('bag'); break;
+      case 'lava': S.lavaBoost = 1; break;
+      default: break;
+    }
+  }
+  hooks.onClose = () => { S.pauseGoal = 0; if (G.mode !== 'play') { G.mode = 'play'; } };
+  hooks.bagBounce = () => { bag.userData.hot.at = performance.now() / 1000; };
+  hooks.goView = id => { const g = HOT.find(h => h.userData.hot.id === id); if (g) activate(g); };
+
+  // ---------------- loop ----------------
+  const clock = new THREE.Clock(); let gameAcc = 0, t = 0, firstFrame = true, nudgeAt = 1.4;
+  const baseTv = new THREE.Color(0xc4d2ff), warm = new THREE.Color(0xff8fa8), redTv = new THREE.Color(0xff5048), white = new THREE.Color(0xffffff);
+  function frame() {
+    requestAnimationFrame(frame);
+    if (document.hidden) { clock.getDelta(); return; }
+    const dt = Math.min(clock.getDelta(), .05); t += dt;
+    const now = performance.now() / 1000;
+
+    // first-visit nudge so people see the room turns
+    if (nudgeAt && t > nudgeAt && !hinted) { const k = t - nudgeAt; if (k < 1.6) azGoal = Math.sin(k / 1.6 * Math.PI) * .22; else { azGoal = 0; nudgeAt = 0; } }
+    if (!drag) az += (azGoal - az) * (1 - Math.exp(-dt * 6.5));
+    placeCamera();
+
+    // game
+    if (G.mode === 'play') {
+      G.curve = Math.max(-1, Math.min(1, Math.sin(t * .37) * .85 + Math.sin(t * .13 + 1) * .45));
+      G.x = lerp(G.x, -G.curve * .6, 1 - Math.exp(-dt * 2));
+      G.speed = lerp(G.speed, 205 + Math.sin(t * .5) * 15, 1 - Math.exp(-dt * .8));
+      G.pos += G.speed * dt;
+      if (t > G.crashAt) { G.crash = t; G.crashAt = t + 18 + Math.random() * 12; G.speed = 40; S.crashKick = 1; if (Math.random() < .3) G.lap = G.lap % 3 + 1; }
+    }
+    gameAcc += dt; if (gameAcc > 1 / 30) { gameAcc = 0; drawGame(t); }
+    const crashA = t - G.crash;
+    let tvI = 24 + Math.sin(t * 9.3) * 1.5 + Math.sin(t * 23.7) * 1.2, tvC = baseTv.clone().lerp(warm, .22 + G.curve * .08);
+    if (crashA < 1) { tvI += 26 * Math.max(0, 1 - crashA * 1.6); tvC.lerp(white, Math.max(0, .8 - crashA)); }
+    if (G.mode === 'static') { tvI = 18 + Math.random() * 22; tvC = white.clone(); }
+    if (G.mode === 'drops') { tvC = redTv.clone(); tvI = 22; }
+    if (G.mode === 'paused') { tvI = 13; }
+    tvLight.intensity = tvI; tvLight.color.copy(tvC); tvFill.color.copy(tvC); tvFill.intensity = tvI * .09;
+
+    // him
+    S.pause += (S.pauseGoal - S.pause) * (1 - Math.exp(-dt * 4));
+    S.crashKick = Math.max(0, S.crashKick - dt * 1.6);
+    const play = 1 - S.pause, kick = Math.sin(S.crashKick * Math.PI) * S.crashKick;
+    torso.rotation.x = -.24 + .2 * S.pause + Math.sin(t * 2.1) * .012 + kick * .16;
+    torso.rotation.z = -G.curve * .11 * play;
+    arms.rotation.x = -S.pause * .35 + kick * .25 * play;
+    pad.rotation.z = (-G.curve * .32 + Math.sin(t * 21) * .025) * play;
+    pad.rotation.x = Math.sin(t * 13) * .02 * play;
+    const pw = person.getWorldPosition(tmp), dx = camera.position.x - pw.x, dz = camera.position.z - pw.z;
+    const look = Math.max(-.95, Math.min(.95, Math.atan2(-dx, -dz)));
+    head.rotation.y = lerp(Math.sin(t * .6) * .05 + (crashA < 1.4 ? Math.sin(crashA * 14) * .18 * (1.4 - crashA) : 0), look, S.pause);
+    head.rotation.z = -G.curve * .07 * play;
+    head.rotation.x = .08 * play - .1 * S.pause;
+
+    // lava lamp
+    S.lavaBoost = Math.max(0, S.lavaBoost - dt * .35);
+    const lv = 1 + S.lavaBoost * 3;
+    blobs.forEach((b, i) => { const ud = b.userData; ud.ph += dt * ud.sp * lv; b.position.set(Math.sin(ud.ph * 1.3) * .018, .2 + (Math.sin(ud.ph) * .5 + .5) * .27, Math.cos(ud.ph * .9) * .015); b.scale.set(1, 1 + Math.sin(ud.ph * 2) * .25, 1); });
+    lavaLight.intensity = 3.2 + Math.sin(t * 1.7) * .4 + S.lavaBoost * 6; glass.material.emissiveIntensity = .5 + S.lavaBoost * .9;
+
+    // rail sway, phone buzz
+    hangers.forEach(h => { h.rotation.x = Math.sin(t * .9 + h.userData.ph) * .035; });
+    const ba = now - S.buzz; phone.rotation.z = ba < .9 ? Math.sin(ba * 70) * .06 * (1 - ba / .9) : 0;
+    phoneScreen.material.color.setHex(ba < 1.2 && Math.floor(ba * 8) % 2 ? 0xffffff : 0x9fe6ff);
+
+    // tap bounce
+    HOT.forEach(g => {
+      const hd = g.userData.hot, a = now - hd.at;
+      if (hd.fx === 'none' || hd.fx === 'buzz') return;
+      const s = a < .8 ? Math.sin(a * 19) * Math.exp(-a * 6.5) * .085 : 0;
+      if (hd.fx === 'pop') g.scale.setScalar(1 + s * .6); else g.scale.set(1 + s * .55, 1 - s, 1 + s * .55);
+    });
+
+    const settled = !drag && Math.abs(azGoal - az) < .04 && (!nudgeAt || hinted);
+    updateTags(performance.now(), settled);
+    renderer.render(scene, camera);
+    if (firstFrame) { firstFrame = false; ready.then(() => setTimeout(() => $('load').classList.add('done'), 150)); }
+  }
+  drawGame(0);
+  frame();
+  return { scene, camera, G, S, get az() { return az; }, set azGoal(v) { azGoal = v; nudgeAt = 0; }, home() { nudgeAt = 0; azGoal = Math.round(az / (Math.PI * 2)) * Math.PI * 2; }, hooks };
+}
+
+// ---------------- panels ----------------
+const body = $('sheetBody');
+const head = (title, sub) => `<div class="sh"><div><h2>${title}</h2>${sub ? `<small class="mono mute">${sub}</small>` : ''}</div><button class="x mono" type="button" data-close>Close</button></div>`;
+const teeCard = () => `<button class="card" type="button" data-p="tee"><span class="im"><img src="${TEE.front}" alt=""></span><span class="meta"><span>${esc(TEE.name)}</span><span>${naira(TEE.price)}</span></span></button>`;
+const sealedCard = (img = TEE.back) => `<div class="card sealed" data-sealed><span class="im"><img src="${img}" alt=""><b class="mono">Sealed</b></span><span class="meta mono mute"><span>Sealed until the drop</span></span></div>`;
+const VIEWS_HTML = {
+  new: () => head('New in', 'In red') + `<div class="grid">${teeCard()}${sealedCard()}${sealedCard(TEE.front)}${sealedCard()}</div>`,
+  all: () => head('All pieces', 'Everything that is out') + `<div class="grid">${teeCard()}${sealedCard()}${sealedCard(TEE.front)}${sealedCard()}${sealedCard(TEE.front)}${sealedCard()}</div>`,
+  drops: () => head('Drops') + `<div class="row"><div><small class="mono mute">Out now</small><br><b>In Red</b></div><button class="x mono" type="button" data-view="new">Shop</button></div><div class="row"><div><small class="mono mute">Next</small><br><b>Sealed</b></div><span class="mono mute">Date soon</span></div>`,
+  archive: () => head('Archive') + `<p class="lead">Sold-out drops end up here, so you can see what you missed.</p><p class="empty mono">Nothing archived yet.</p>`,
+  texts: () => head('Drop texts') + `<p class="lead">Get a text the moment the next drop opens.</p><label class="mono mute" for="tel">Phone number</label><input class="field" id="tel" type="tel" inputmode="tel" placeholder="080 0000 0000" autocomplete="tel"><button class="cta mono" type="button" id="textMe">Text me</button>`,
+  fit: () => head('The fit', 'What he has on') + `<div class="row"><div><small class="mono mute">Hoodie</small><br><b>Sealed</b></div><span class="mono mute">Next drop</span></div><div class="row"><div><small class="mono mute">Sweatpants</small><br><b>Sealed</b></div><span class="mono mute">Next drop</span></div><button class="cta mono" type="button" data-view="new">Shop what's out now</button>`,
+  bag: () => {
+    const items = BAG.length ? BAG.map((it, i) => `<div class="it"><img src="${it.img}" alt=""><div><b>${esc(it.name)}</b><small class="mono mute">${esc(it.size)} · ${naira(it.price)}</small></div><button type="button" data-rm="${i}" aria-label="Remove">×</button></div>`).join('') : '<p class="empty mono">Your bag is empty.</p>';
+    return head('Bag') + items + (BAG.length ? `<div class="tot"><span class="mono">Total</span><span>${naira(BAG.reduce((a, b) => a + b.price, 0))}</span></div><button class="cta mono" type="button" id="checkout">Checkout</button>` : `<button class="ghost mono" type="button" data-view="new">Shop the drop</button>`);
+  },
+};
+let product = { side: 'front', size: null };
+const productHTML = () => `<div class="sh" style="margin:0"><button class="back mono" type="button" data-view="new">← Back</button><button class="x mono" type="button" data-close>Close</button></div>
+  <div class="pimg"><img id="pimg" src="${product.side === 'front' ? TEE.front : TEE.back}" alt="${esc(TEE.name)}, ${product.side}"></div>
+  <div class="flip"><button class="mono ${product.side === 'front' ? 'on' : ''}" type="button" data-side="front">Front</button><button class="mono ${product.side === 'back' ? 'on' : ''}" type="button" data-side="back">Back</button></div>
+  <small class="mono mute">In red</small><h3 class="pname">${esc(TEE.name)}</h3><p class="price">${naira(TEE.price)}</p>
+  <div class="sizes">${TEE.sizes.map(s => `<button class="mono ${product.size === s ? 'on' : ''}" type="button" data-size="${s}">${s}</button>`).join('')}</div>
+  <button class="cta mono" type="button" id="add" ${product.size ? '' : 'disabled'}>${product.size ? 'Add to bag · ' + product.size : 'Pick a size'}</button>`;
+let current = null;
+function render(view) { current = view; body.innerHTML = view === 'product' ? productHTML() : VIEWS_HTML[view](); $('sheet').scrollTop = 0; }
+function openSheet(view) { render(view); sheetOpen = true; $('sheet').classList.add('on'); $('scrim').classList.add('on'); closeMenu(); }
+function closeSheet() { if (!sheetOpen) return; sheetOpen = false; $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); hooks.onClose(); }
+$('scrim').addEventListener('click', closeSheet);
+body.addEventListener('click', e => {
+  const b = e.target.closest('button, [data-sealed]'); if (!b) return;
+  if (b.hasAttribute('data-close')) return closeSheet();
+  if (b.dataset.view) return render(b.dataset.view);
+  if (b.dataset.p) { product = { side: 'front', size: null }; return render('product'); }
+  if (b.hasAttribute('data-sealed')) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return toast('Sealed until the drop'); }
+  if (b.dataset.side) { product.side = b.dataset.side; return render('product'); }
+  if (b.dataset.size) { product.size = b.dataset.size; return render('product'); }
+  if (b.id === 'add' && product.size) { BAG.push({ name: TEE.name, size: product.size, price: TEE.price, img: TEE.front }); keepBag(); paintCount(true); if (world) world.hooks.bagBounce(); toast(`In the bag · ${product.size}`); product.size = null; return render('product'); }
+  if (b.dataset.rm) { BAG.splice(+b.dataset.rm, 1); keepBag(); paintCount(); return render('bag'); }
+  if (b.id === 'checkout') return toast('Checkout continues as on the live site');
+  if (b.id === 'textMe') { const v = ($('tel').value || '').replace(/\D/g, ''); return toast(v.length >= 10 ? 'Mock: no text was sent' : 'Enter your number'); }
+});
+// swipe the sheet down to close (phones)
+(() => { let y0 = null; const sh = $('sheet');
+  sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  sh.addEventListener('touchmove', e => { if (y0 === null) return; const d = e.touches[0].clientY - y0; if (d > 0) sh.style.transform = `translateY(${d}px)`; }, { passive: true });
+  sh.addEventListener('touchend', e => { if (y0 === null) return; const d = (e.changedTouches[0].clientY - y0); sh.style.transform = ''; y0 = null; if (d > 110) closeSheet(); });
+})();
+
+// ---------------- menu + header ----------------
+const menu = $('menu');
+function closeMenu() { menu.classList.remove('on'); menu.setAttribute('aria-hidden', 'true'); }
+$('menuBtn').addEventListener('click', () => { closeSheet(); menu.classList.add('on'); menu.setAttribute('aria-hidden', 'false'); menu.querySelectorAll('.go').forEach((b, i) => b.style.transitionDelay = `${i * 45}ms`); });
+$('menuClose').addEventListener('click', closeMenu);
+const goMap = { new: 'new', all: 'all', tv: 'drops', archive: 'archive', texts: 'texts' };
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { closeMenu(); const g = b.dataset.go; if (world && g === 'tv') world.hooks.goView('tv'); else openSheet(goMap[g] || 'new'); }));
+$('bagBtn').addEventListener('click', () => sheetOpen && current === 'bag' ? closeSheet() : openSheet('bag'));
+$('home').addEventListener('click', e => { e.preventDefault(); closeSheet(); closeMenu(); if (world) world.home(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeMenu(); } });
+window.__room = world;
+</script>
+</body>
+</html>
