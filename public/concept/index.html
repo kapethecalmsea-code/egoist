@@ -496,6 +496,16 @@ a.orow:hover .oname { color: var(--drop-hi); }
 .cur.hide { opacity: 0; }
 body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-on:not(.owner-mode) button, body.cursor-on:not(.owner-mode) label, body.cursor-on:not(.owner-mode) summary, body.cursor-on:not(.owner-mode) .flip { cursor: none; }
 .cta, header.top button, .spin, .filters button, .sides button { transition: translate .3s cubic-bezier(.2,.8,.2,1), background .25s, color .25s, border-color .25s; }
+
+/* blurred pieces: teasers */
+.blurred .face { filter: blur(14px) brightness(.8) !important; transform: scale(1.06); }
+.blurred .meta, .tile.blurred > span { filter: blur(5px); user-select: none; }
+.card.blurred, .tile.blurred { cursor: default; }
+.card.blurred .pic::after { display: none; }
+.bpic { position: relative; aspect-ratio: 1; overflow: hidden; }
+.bpic .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pdp.blurred h1, .pdp.blurred .price { filter: blur(7px); user-select: none; }
+.own .blurred .face, .othumb .face, .opic .face { filter: none; }
 </style>
 </head>
 <body class="locked">
@@ -566,9 +576,10 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
         { id: 'red-cap', drop: 'd02', type: 'Headwear', name: 'Ego Cap', price: 22000, flat: 'cap', stock: { 'One size': 20 }, points: [EX, 'Sketch: the product photo goes here'] },
       ] };
   }
+  const blurAllButFirst = s => { if (!s.blurV1) { s.pieces.forEach(p => { p.blur = p.id !== 'ego-tee'; }); s.blurV1 = true; } return s; };
   function load() {
-    try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 2 && Array.isArray(j.drops) && Array.isArray(j.pieces)) return j; } catch (_) {}
-    const s = seed(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} return s;
+    try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 2 && Array.isArray(j.drops) && Array.isArray(j.pieces)) { const had = j.blurV1; blurAllButFirst(j); if (!had) localStorage.setItem(KEY, JSON.stringify(j)); return j; } } catch (_) {}
+    const s = blurAllButFirst(seed()); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} return s;
   }
   let S = load(), saveOk = true;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); saveOk = true; } catch (_) { saveOk = false; } }
@@ -793,11 +804,16 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
   const tape = line => { const s = `<span>${esc(line || 'PROTECT THE EGO.')} ·</span>`.repeat(6); return `<div class="tape"><div>${s}${s}</div></div>`; };
   function card(pc) {
     const out = isOut(pc.drop), gone = out || stockLeft(pc) === 0;
+    if (pc.blur) return `<div class="card reveal blurred" style="--c:var(--h${pc.drop})" aria-label="Not shown yet">
+      <div class="pic">${art(pc, 'front')}</div>
+      <div class="meta" aria-hidden="true"><span>${esc(pc.name)}</span><span>${naira(pc.price)}</span></div></div>`;
     return `<a class="card reveal${gone ? ' out' : ''}" href="#/p/${pc.id}" style="--c:var(--h${pc.drop})">
       <div class="pic">${art(pc, 'front')}${art(pc, 'back')}${gone ? '<span class="stamp">SOLD OUT</span>' : ''}</div>
       <div class="meta"><span>${esc(pc.name)}</span><span>${naira(pc.price)}</span></div></a>`;
   }
-  const tile = (pc, side) => `<a class="tile${isOut(pc.drop) || stockLeft(pc) === 0 ? ' out' : ''}" href="#/p/${pc.id}" tabindex="-1" style="--c:var(--h${pc.drop})">
+  const tile = (pc, side) => pc.blur
+    ? `<div class="tile blurred" style="--c:var(--h${pc.drop})"><div class="tpic">${art(pc, side)}</div><span><i></i>${esc(pc.name)}</span></div>`
+    : `<a class="tile${isOut(pc.drop) || stockLeft(pc) === 0 ? ' out' : ''}" href="#/p/${pc.id}" tabindex="-1" style="--c:var(--h${pc.drop})">
       <div class="tpic">${art(pc, side)}</div><span><i></i>${esc(pc.name)}</span></a>`;
   function renderMenu() {
     const ld = liveDrop(), cd = S.drops.find(d => d.status === 'coming');
@@ -879,6 +895,10 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
     const pc = pieceById(id); if (!pc) return notFound();
     lastPiece = pc;
     if (!isOpen(pc.drop)) return lockedPage(pc.drop);
+    if (pc.blur) { const d = dropById(pc.drop); lastPiece = null; return `<section class="wrap pdp blurred" style="--drop:var(--d${d.id});--drop-hi:var(--h${d.id});--ink:var(--i${d.id})">
+      <div class="reveal"><div class="bpic">${art(pc, 'front')}</div></div>
+      <div class="buy reveal"><a class="from mono" href="#/drop/${d.id}">From <b>${esc(d.name)}</b></a><h1 aria-hidden="true">${esc(pc.name)}</h1><div class="price" aria-hidden="true">${naira(pc.price)}</div>
+        <button class="cta add" type="button" disabled style="background:none;color:var(--ash);border:1px solid var(--line);box-shadow:none">Not shown yet</button></div></section>`; }
     const d = dropById(pc.drop), out = isOut(pc.drop) || stockLeft(pc) === 0;
     let sizes = sizesOf(pc); if (!sizes.length) sizes = ['One size'];
     const can = z => !out && (+(pc.stock || {})[z] || 0) > 0;
@@ -956,7 +976,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
   const pill = d => `<span class="pill ${d.status}">${STATUS[d.status]}</span>`;
   const ownTop = back => `<div class="own-top">${back ? `<a href="${back.href}">← ${esc(back.label)}</a>` : '<span>Egoist · Owner</span>'}<span class="saved" id="oSaved">Saved</span><a href="#/" data-view>View site →</a></div>`;
   const dropRow = d => `<a class="orow" href="#/owner/drop/${d.id}"><i style="background:${d.color}"></i><span class="oname">${esc(d.name)}</span>${pill(d)}<small>${piecesOf(d.id).length}</small><b>→</b></a>`;
-  const pieceRow = pc => { const n = stockLeft(pc); return `<a class="orow piece" href="#/owner/piece/${pc.id}"><span class="othumb">${art(pc)}</span><span class="oname">${esc(pc.name)}<small>${naira(pc.price)} · ${n ? n + ' left' : 'sold out'}</small></span><b>→</b></a>`; };
+  const pieceRow = pc => { const n = stockLeft(pc); return `<a class="orow piece" href="#/owner/piece/${pc.id}"><span class="othumb">${art(pc)}</span><span class="oname">${esc(pc.name)}<small>${naira(pc.price)} · ${n ? n + ' left' : 'sold out'}${pc.blur ? ' · blurred on the site' : ''}</small></span><b>→</b></a>`; };
   function ownerHome() {
     const d = onSite();
     return `<div class="own">${ownTop()}
@@ -1010,6 +1030,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
       <div class="ofield"><span>Sizes and stock</span>
         <div class="osizes">${ALLSIZES.map(z => { const on = !!pc.stock && z in pc.stock; return `<div class="osz${on ? ' on' : ''}"><button type="button" data-size="${z}" aria-pressed="${on}">${z}</button><input inputmode="numeric" data-stock="${z}" value="${on ? pc.stock[z] : ''}"${on ? '' : ' disabled'} aria-label="${z} in stock" placeholder="–"></div>`; }).join('')}</div>
         <small>Tap a size to sell it, then type how many you have. At 0 it shows as sold out.</small></div>
+      <div class="ofield"><span>On the site</span><label class="ocheck"><input type="checkbox" id="pBlur"${pc.blur ? ' checked' : ''}><span>Blur it (a teaser people can't open or buy)</span></label></div>
       <label class="ofield"><span>Description · one point per line</span><textarea id="pPoints" rows="4">${esc((pc.points || []).join('\n'))}</textarea></label>
       <label class="ofield"><span>Drop</span><select id="pDrop">${S.drops.map(x => `<option value="${x.id}"${x.id === pc.drop ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       <a class="obtn ghost" href="#/p/${pc.id}" data-view>See it on the site →</a>
@@ -1038,7 +1059,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
       });
       $('oReset').addEventListener('click', () => {
         if (!confirm('Put the mock-up back to how it started? Drops and pieces you made here will go.')) return;
-        S = seed(); save(); paintColours(); renderMenu(); render();
+        S = blurAllButFirst(seed()); save(); paintColours(); renderMenu(); render();
       });
     }
     if (view === 'drop') {
@@ -1100,6 +1121,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
       $('pName').addEventListener('input', e => { pc.name = e.target.value.trim() || 'Untitled piece'; $('pTitle').textContent = pc.name; saveSoon(); });
       $('pPrice').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; pc.price = +v || 0; saveSoon(); });
       $('pType').addEventListener('input', e => { pc.type = e.target.value.trim() || 'Other'; saveSoon(); });
+      $('pBlur').addEventListener('change', e => { pc.blur = e.target.checked; saveSoon(); });
       $('pPoints').addEventListener('input', e => { pc.points = e.target.value.split('\n').map(x => x.trim()).filter(Boolean); saveSoon(); });
       $('pDrop').addEventListener('change', e => { pc.drop = e.target.value; save(); render(); });
       document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
