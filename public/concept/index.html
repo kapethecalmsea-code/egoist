@@ -86,8 +86,9 @@ header.top { position: fixed; inset: 0 0 auto; z-index: 20; height: calc(84px + 
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: linear-gradient(var(--night) 65%, transparent); }
 header.top button { background: none; border: 0; cursor: pointer; padding: 12px 0; }
 header.top .right { justify-self: end; }
-.spin { display: block; width: 60px; height: 48px; perspective: 400px; }
-.spin .mark { width: 100%; height: 100%; animation: coin 7s linear infinite; }
+.spin { display: block; width: 66px; height: 51px; }
+/* the live site's pre-rendered chrome spin: 48 frames (a half turn) in a 6x8 sheet, recoloured to the drop */
+.chrome { display: block; width: 100%; height: 100%; background: url(/crest-spin-sheet.webp) 0 0 / 600% 800% no-repeat; }
 @keyframes coin { to { transform: rotateY(360deg); } }
 .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--line); color: var(--ash); font-size: 10px; letter-spacing: 0; transition: background .3s, color .3s; }
 .count.has { background: var(--drop); color: var(--ink); box-shadow: 0 0 0 1px var(--drop-hi); }
@@ -521,7 +522,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
 
 <header class="top">
   <div><button class="mono" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button></div>
-  <a href="#/" class="spin" aria-label="Egoist, home"><div class="mark"></div></a>
+  <a href="#/" class="spin" aria-label="Egoist, home"><span class="chrome" id="chrome"></span></a>
   <div class="right">
     <button class="mono bagbtn" id="bagBtn" type="button" aria-label="Bag">
       <svg class="bagicon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><defs><clipPath id="bagclip"><path d="M5 8h14l-1 13H6L5 8Z"/></clipPath></defs><path class="tissue" d="M8.5 8.5 L10 4.6 L12 7 L14 4.2 L15.6 8.5" fill="none" stroke="var(--drop-hi)" stroke-width="1.4" stroke-linejoin="round"/><g clip-path="url(#bagclip)"><rect class="bagfill" x="4" y="7.5" width="16" height="14.5" fill="var(--drop)"/></g><path d="M5 8h14l-1 13H6L5 8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Bag <span class="count" id="count">0</span>
@@ -692,6 +693,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
     });
     $('tints').innerHTML = svg;
     const t = themeDrop(); if (!t) return;
+    $('chrome').style.filter = `url(#tint-${t.id})`;
     root.setProperty('--drop', t.color); root.setProperty('--drop-hi', lift(t.color)); root.setProperty('--ink', inkOn(t.color));
   }
 
@@ -1442,6 +1444,15 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => cur.classList.add('hide'));
   }
+
+  // ---- header crest: turn the chrome, one rendered frame at a time ----
+  (() => {
+    const el = $('chrome'); let ang = 0, last = 0, cur = -1;
+    const show = a => { const e = ((a + 90) % 180) - 90; let f = Math.round(e / 3.75); if (f < 0) f += 48; f %= 48;
+      if (f !== cur) { cur = f; el.style.backgroundPosition = `${(f % 6) * 20}% ${Math.floor(f / 6) * 100 / 7}%`; } };
+    const tick = t => { const dt = Math.min(.05, (t - (last || t)) / 1000); last = t; ang = (ang + dt * 90) % 360; show(ang); requestAnimationFrame(tick); };
+    show(0); if (!reduce) requestAnimationFrame(tick);
+  })();
 
   // ---- menu, bag ----
   $('menuBtn').addEventListener('click', () => { const o = $('menu').classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded', String(o)); });
