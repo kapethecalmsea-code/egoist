@@ -418,6 +418,90 @@ a.orow:hover .oname { color: var(--drop-hi); }
 .osz.on { border-color: var(--bone); }
 .osz.on button { background: var(--bone); color: var(--night); }
 .ofield .osz input { min-height: 42px; padding: 0; border: 0; text-align: center; }
+
+/* ================= reactive layer ================= */
+:root { --tx: 0; --ty: 0; --sv: 0; --sva: 0; }
+/* 1. tilt */
+.gtilt { transform: perspective(700px) rotateY(calc(var(--tx) * 22deg)) rotateX(calc(var(--ty) * -16deg)); }
+.spin { transform: perspective(300px) rotateX(calc(var(--ty) * -22deg)) rotateZ(calc(var(--tx) * 7deg)); }
+.flip { transform: perspective(900px) rotateY(calc(var(--tx) * 12deg)) rotateX(calc(var(--ty) * -9deg));
+  filter: drop-shadow(calc(var(--tx) * -16px) calc(14px + var(--ty) * -10px) 18px rgba(0,0,0,.6));
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: zoom-in; }
+/* 2. the loupe */
+.holdhint { margin: 8px 0 0; text-align: center; color: var(--ash); font: 500 10px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+.loupe { position: fixed; left: 0; top: 0; z-index: 70; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; overflow: hidden; pointer-events: none; background: var(--panel);
+  box-shadow: 0 0 0 2px var(--drop-hi), 0 18px 40px rgba(0,0,0,.65); opacity: 0; transform: scale(.4); transition: opacity .16s, transform .28s cubic-bezier(.3,1.5,.5,1); }
+.loupe.on { opacity: 1; transform: none; }
+.loupe .lface { position: absolute; left: 0; top: 0; display: block; max-width: none; object-fit: contain; }
+/* 5. sizes */
+.sizes label { position: relative; overflow: hidden; align-content: center; gap: 2px; }
+.sizes label em { display: none; font: 500 8px/1 var(--mono); font-style: normal; letter-spacing: .1em; color: var(--drop-hi); }
+.sizes label.low em { display: block; }
+.sizes label.low { border-color: var(--drop-hi); animation: lowpulse 1.6s ease-in-out infinite; }
+.sizes input:checked + label.low em { color: var(--ink); }
+@keyframes lowpulse { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--drop-hi) 35%, transparent); } }
+.sizes label.cross { opacity: 1 !important; animation: crossfade .6s .5s forwards; }
+.sizes label.cross::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: 2px; background: var(--drop-hi); transform: rotate(-24deg) scaleX(0); transform-origin: left center; animation: cross .45s cubic-bezier(.6,0,.2,1) forwards; }
+@keyframes cross { to { transform: rotate(-24deg) scaleX(1); } }
+@keyframes crossfade { to { opacity: .4; } }
+/* 6. the bag */
+.bagicon { overflow: visible; }
+.bagfill { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--bagfill, 0)); transition: transform .7s cubic-bezier(.3,1.5,.5,1); }
+.tissue { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(3px) scaleY(.2); transition: opacity .3s .25s, transform .5s .25s cubic-bezier(.3,1.6,.5,1); }
+.bagbtn.full .tissue { opacity: 1; transform: none; }
+.bagbtn.rustle svg { animation: rustle .6s; transform-origin: 50% 100%; }
+@keyframes rustle { 15% { transform: rotate(-10deg) scale(1.1, .9); } 40% { transform: rotate(8deg) scale(.95, 1.08); } 65% { transform: rotate(-4deg); } }
+.drawer { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+.drawer.open { pointer-events: auto; }
+.dback { position: absolute; inset: 0; background: rgba(0,0,0,.6); opacity: 0; transition: opacity .35s; }
+.drawer.open .dback { opacity: 1; }
+.dpanel { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 92vw); display: grid; grid-template-rows: auto 1fr auto; background: var(--night); border-left: 1px solid var(--line);
+  transform: translateX(100%); transition: transform .45s cubic-bezier(.7,0,.2,1); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.drawer.open .dpanel { transform: none; }
+.dhead { display: flex; justify-content: space-between; align-items: center; min-height: 64px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.dhead b { color: var(--drop-hi); font-weight: 500; }
+.dhead button { background: none; border: 0; cursor: pointer; padding: 12px 0; }
+.ditems { overflow-y: auto; padding: 6px 20px; }
+.ditem { display: grid; grid-template-columns: 56px minmax(0, 1fr) 36px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); animation: gfade .4s both; }
+.ditem b { display: block; font: 900 14px/1.15 var(--display); font-stretch: 125%; text-transform: uppercase; }
+.ditem small { color: var(--ash); font-size: 11px; }
+.ditem button { width: 36px; height: 36px; background: none; border: 1px solid var(--line); color: var(--ash); cursor: pointer; font-size: 18px; line-height: 1; }
+.dempty { color: var(--ash); padding: 24px 0; }
+.dfoot { display: grid; gap: 12px; padding: 16px 20px 20px; border-top: 1px solid var(--line); }
+.dtotal { display: flex; justify-content: space-between; }
+.dfoot .cta:disabled { opacity: .35; cursor: default; }
+.pack { position: fixed; inset: 0; z-index: 65; display: grid; justify-items: center; align-content: center; gap: 28px; padding: 20px; background: rgba(0,0,0,.94); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.pack.on { opacity: 1; pointer-events: auto; }
+.pbag { position: relative; width: 200px; height: 250px; perspective: 700px; }
+.phandle { position: absolute; left: 50%; top: 0; width: 86px; height: 64px; margin-left: -43px; border: 3px solid var(--bone); border-bottom: 0; border-radius: 43px 43px 0 0; transition: opacity .3s; }
+.pitems { position: absolute; left: 0; right: 0; top: 50px; height: 0; z-index: 1; }
+.pitem { position: absolute; left: 50%; top: 0; width: 76px; aspect-ratio: 4 / 5; margin-left: -38px; opacity: 0; animation: pfall .7s cubic-bezier(.5,0,.75,.5) forwards; }
+.pitem:nth-child(2) { margin-left: -60px; } .pitem:nth-child(3) { margin-left: -16px; } .pitem:nth-child(4) { margin-left: -46px; }
+.pitem .face { width: 100%; height: 100%; object-fit: contain; }
+@keyframes pfall { 0% { opacity: 1; transform: translateY(-230px) rotate(-14deg); } 100% { opacity: 1; transform: translateY(70px) rotate(9deg); } }
+.pbody { position: absolute; left: 0; right: 0; top: 56px; bottom: 0; z-index: 2; display: grid; place-items: center; background: #141210; border: 2px solid var(--bone); }
+.pbody .mark { width: 62%; aspect-ratio: 480 / 361; background: var(--drop-hi); }
+.pflap { position: absolute; left: -2px; right: -2px; top: 56px; height: 56px; z-index: 3; background: #1c1916; border: 2px solid var(--bone); transform-origin: 50% 0; transform: rotateX(176deg); opacity: 0; }
+.pack.p-close .pflap { animation: pflap .5s cubic-bezier(.6,0,.2,1) forwards; }
+.pack.p-close .phandle { opacity: .25; }
+@keyframes pflap { 0% { opacity: 1; transform: rotateX(176deg); } 100% { opacity: 1; transform: rotateX(0); } }
+.pstamp { position: absolute; left: 50%; top: 64%; z-index: 4; padding: 8px 14px; border: 3px solid var(--drop-hi); color: var(--drop-hi); background: rgba(0,0,0,.4);
+  font: 900 26px/1 var(--display); font-stretch: 125%; white-space: nowrap; opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.6); }
+.pack.p-stamp .pstamp { animation: pstamp .32s cubic-bezier(.2,1.5,.4,1) forwards; }
+.pack.p-stamp .pbag { animation: thud .35s .12s; }
+@keyframes pstamp { to { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); } }
+@keyframes thud { 30% { transform: translateY(6px) scale(1.02, .97); } }
+.pmsg, .pdone { opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .4s; margin: 0; }
+.pmsg { color: var(--ash); text-align: center; }
+.pack.p-done .pmsg, .pack.p-done .pdone { opacity: 1; transform: none; }
+/* 7. the banner bends with scroll speed */
+.tape { transform: rotate(-1.6deg) skewX(calc(var(--sv) * -14deg)) scaleY(calc(1 + var(--sva) * .35)); }
+/* 9. laptop cursor + magnets */
+.cur { position: fixed; left: 0; top: 0; z-index: 80; width: 30px; height: 23px; pointer-events: none; background: #fff; mix-blend-mode: difference;
+  -webkit-mask: url(/crest-flat.webp) center / contain no-repeat; mask: url(/crest-flat.webp) center / contain no-repeat; transition: opacity .2s; }
+.cur.hide { opacity: 0; }
+body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-on:not(.owner-mode) button, body.cursor-on:not(.owner-mode) label, body.cursor-on:not(.owner-mode) summary, body.cursor-on:not(.owner-mode) .flip { cursor: none; }
+.cta, header.top button, .spin, .filters button, .sides button { transition: translate .3s cubic-bezier(.2,.8,.2,1), background .25s, color .25s, border-color .25s; }
 </style>
 </head>
 <body class="locked">
@@ -425,7 +509,7 @@ a.orow:hover .oname { color: var(--drop-hi); }
 
 <div class="gate" id="gate">
   <div class="gpanel">
-    <div class="gmark" id="gmark" role="img" aria-label="Egoist"></div>
+    <div class="gtilt"><div class="gmark" id="gmark" role="img" aria-label="Egoist"></div></div>
     <div class="gstage" id="gstage"></div>
     <p class="gnote" id="gnote"></p>
   </div>
@@ -436,7 +520,7 @@ a.orow:hover .oname { color: var(--drop-hi); }
   <a href="#/" class="spin" aria-label="Egoist, home"><div class="mark"></div></a>
   <div class="right">
     <button class="mono bagbtn" id="bagBtn" type="button" aria-label="Bag">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Bag <span class="count" id="count">0</span>
+      <svg class="bagicon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><defs><clipPath id="bagclip"><path d="M5 8h14l-1 13H6L5 8Z"/></clipPath></defs><path class="tissue" d="M8.5 8.5 L10 4.6 L12 7 L14 4.2 L15.6 8.5" fill="none" stroke="var(--drop-hi)" stroke-width="1.4" stroke-linejoin="round"/><g clip-path="url(#bagclip)"><rect class="bagfill" x="4" y="7.5" width="16" height="14.5" fill="var(--drop)"/></g><path d="M5 8h14l-1 13H6L5 8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Bag <span class="count" id="count">0</span>
     </button>
   </div>
 </header>
@@ -796,8 +880,10 @@ a.orow:hover .oname { color: var(--drop-hi); }
         <div class="grid">${ps.map(card).join('')}</div></article>`; }).join('')
       : '<p class="empty">Nothing here yet. Every drop lands here once it sells out, so people can see what they missed.</p>'}</section>`;
   }
+  let lastPiece = null;
   function product(id) {
     const pc = pieceById(id); if (!pc) return notFound();
+    lastPiece = pc;
     if (!isOpen(pc.drop)) return lockedPage(pc.drop);
     const d = dropById(pc.drop), out = isOut(pc.drop) || stockLeft(pc) === 0;
     let sizes = sizesOf(pc); if (!sizes.length) sizes = ['One size'];
@@ -805,11 +891,11 @@ a.orow:hover .oname { color: var(--drop-hi); }
     const only = sizes.filter(can).length === 1 && sizes.length === 1;
     return `<section class="wrap pdp" style="--drop:var(--d${d.id});--drop-hi:var(--h${d.id});--ink:var(--i${d.id})">
       <div class="reveal"><div class="flip" id="flip"><div class="faces">${art(pc, 'front')}${art(pc, 'back')}</div></div>
-        <div class="sides" role="group" aria-label="Side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div></div>
+        <div class="sides" role="group" aria-label="Side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div><p class="holdhint">Hold the photo to see the print</p></div>
       <div class="buy reveal">
         <a class="from mono" href="#/drop/${d.id}">From <b>${esc(d.name)}</b></a>
         <h1>${esc(pc.name)}</h1><div class="price">${naira(pc.price)}</div>
-        <fieldset class="sizes"><legend class="vh">Size</legend>${sizes.map((z, i) => `<input type="radio" name="size" id="z-${i}" value="${esc(z)}"${can(z) ? '' : ' disabled'}${only && can(z) ? ' checked' : ''}><label for="z-${i}">${esc(z)}</label>`).join('')}</fieldset>
+        <fieldset class="sizes"><legend class="vh">Size</legend>${sizes.map((z, i) => `<input type="radio" name="size" id="z-${i}" data-z="${esc(z)}" value="${esc(z)}"${can(z) ? '' : ' disabled'}${only && can(z) ? ' checked' : ''}><label for="z-${i}"><span>${esc(z)}</span><em></em></label>`).join('')}</fieldset>
         <button class="cta add" id="addBtn" type="button"${out ? ' disabled style="background:none;color:var(--ash);border:1px solid var(--line);box-shadow:none"' : ''}>${out ? 'Sold out' : 'Add to bag'}</button>
         <p class="note" id="note" aria-live="polite"></p>
         <div class="info">
@@ -1118,6 +1204,8 @@ a.orow:hover .oname { color: var(--drop-hi); }
       document.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     }));
     const add = $('addBtn'); if (add) add.addEventListener('click', () => addToBag());
+    clearTimeout(simT); curPiece = null;
+    if ($('flip') && lastPiece) { setupLoupe(); setupSizes(lastPiece); }
     $('replay').addEventListener('click', () => { try { sessionStorage.removeItem('egoist-in'); } catch (_) {} showGate(entryGate()); });
     clearInterval(clockTimer); startClock();
     fitWord(); scramble(); motion();
@@ -1141,26 +1229,220 @@ a.orow:hover .oname { color: var(--drop-hi); }
       { transform: `translate(${dx}px, ${dy}px) scale(.04) rotate(20deg)`, opacity: .6 },
     ], { duration: reduce ? 10 : 900, easing: 'cubic-bezier(.5,0,.3,1)' });
     anim.onfinish = () => {
-      f.remove(); bag++;
-      const c = $('count'); c.textContent = bag; c.classList.add('has'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
-      const bb = $('bagBtn'); bb.classList.remove('wiggle'); void bb.offsetWidth; bb.classList.add('wiggle');
+      f.remove();
+      if (lastPiece) { BAG.push({ id: lastPiece.id, size: size.value }); keepBag(); }
+      paintBag(true);
       const toast = $('toast'); toast.textContent = `ADDED TO BAG. · ${size.value.toUpperCase()}`; toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 1800);
       try { navigator.vibrate && navigator.vibrate([12, 30, 20]); } catch (_) {}
     };
   }
 
+  // ================= reactive layer =================
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
+
+  // ---- 1. tilt: the phone's gyroscope (or the mouse on a laptop) leans the crest and the product ----
+  const tilt = { x: 0, y: 0, tx: 0, ty: 0, base: null, on: false, raf: 0 };
+  function tiltLoop() {
+    tilt.x += (tilt.tx - tilt.x) * .12; tilt.y += (tilt.ty - tilt.y) * .12;
+    const r = document.documentElement.style;
+    r.setProperty('--tx', tilt.x.toFixed(3)); r.setProperty('--ty', tilt.y.toFixed(3));
+    tilt.raf = Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > .002 ? requestAnimationFrame(tiltLoop) : 0;
+  }
+  const kickTilt = () => { if (!tilt.raf && !reduce) tilt.raf = requestAnimationFrame(tiltLoop); };
+  function onOrient(e) {
+    if (e.beta == null || e.gamma == null) return;
+    if (!tilt.base) tilt.base = { b: e.beta, g: e.gamma };
+    tilt.base.b += (e.beta - tilt.base.b) * .004; tilt.base.g += (e.gamma - tilt.base.g) * .004;   // slowly re-centre on how they hold it
+    tilt.tx = clamp((e.gamma - tilt.base.g) / 22); tilt.ty = clamp((e.beta - tilt.base.b) / 22); kickTilt();
+  }
+  function startTilt() {
+    if (tilt.on || reduce || finePointer) return; tilt.on = true;
+    const D = window.DeviceOrientationEvent; if (!D) return;
+    addEventListener('deviceorientation', onOrient);   // Android sends readings straight away
+    if (typeof D.requestPermission === 'function') D.requestPermission().catch(() => {});   // iPhone sends them once allowed
+  }
+  if (!finePointer) {   // iPhones only allow motion after a tap, so ask on the first one
+    const once = () => { startTilt(); removeEventListener('click', once, true); removeEventListener('keydown', once, true); };
+    addEventListener('click', once, true); addEventListener('keydown', once, true);
+  }
+
+  // ---- 2. hold to see the print: a magnifier follows your finger ----
+  let loupe = null;
+  function setupLoupe() {
+    const flipEl = $('flip'); if (!flipEl) return;
+    const Z = 2.6, R = 80;
+    let timer = 0, start = null, active = false, mouse = false;
+    const face = () => flipEl.querySelector(flipEl.classList.contains('back') ? '.faces .face:last-child' : '.faces .face:first-child');
+    const move = (x, y) => {
+      if (!loupe || !loupe._r) return;
+      const r = loupe._r, c = loupe.firstChild, oy = mouse ? 0 : -110;
+      loupe.style.left = x + 'px'; loupe.style.top = (y + oy) + 'px';
+      c.style.transform = `translate(${-(x - r.left) * Z + R}px, ${-(y - r.top) * Z + R}px)`;
+    };
+    const show = (x, y) => {
+      const f = face(); if (!f) return;
+      if (!loupe) { loupe = document.createElement('div'); loupe.className = 'loupe'; loupe.setAttribute('aria-hidden', 'true'); document.body.appendChild(loupe); }
+      const r = f.getBoundingClientRect(), c = f.cloneNode(true);
+      c.removeAttribute('loading'); c.setAttribute('class', 'lface');
+      c.style.width = r.width * Z + 'px'; c.style.height = r.height * Z + 'px';
+      loupe.replaceChildren(c); loupe._r = r; loupe.classList.add('on'); move(x, y);
+    };
+    const end = () => { clearTimeout(timer); start = null; if (active) { active = false; if (loupe) loupe.classList.remove('on'); } };
+    flipEl.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      mouse = e.pointerType === 'mouse'; start = { x: e.clientX, y: e.clientY }; clearTimeout(timer);
+      const id = e.pointerId;
+      timer = setTimeout(() => { active = true; try { flipEl.setPointerCapture(id); } catch (_) {} show(start.x, start.y); buzz(8); }, mouse ? 140 : 260);
+    });
+    flipEl.addEventListener('pointermove', e => {
+      if (active) { move(e.clientX, e.clientY); return; }
+      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) { clearTimeout(timer); start = null; }   // it's a scroll, not a hold
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => flipEl.addEventListener(ev, end));
+    flipEl.addEventListener('touchmove', e => { if (active) e.preventDefault(); }, { passive: false });
+    flipEl.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  // ---- 5. sizes that talk back: low stock pulses, a size that sells out crosses itself out ----
+  let curPiece = null, sizeView = null, simT = 0;
+  function paintSizes(pc, gone) {
+    const out = isOut(pc.drop);
+    document.querySelectorAll('.sizes input[data-z]').forEach(inp => {
+      const z = inp.dataset.z, n = +(sizeView[z] || 0), lab = inp.nextElementSibling;
+      const none = out || n <= 0, low = !none && n <= 3;
+      if (none && !inp.disabled) {
+        inp.disabled = true;
+        if (gone === z) { lab.classList.add('cross'); buzz([20, 30, 20]); }
+        if (inp.checked) { inp.checked = false; $('note').textContent = `${z} just sold out. Pick another size.`; }
+        else if (gone === z) $('note').textContent = `${z} just sold out.`;
+      }
+      lab.classList.toggle('low', low);
+      const em = lab.querySelector('em'); if (em) em.textContent = low ? `${n} left` : '';
+    });
+    const add = $('addBtn');
+    if (add && !out && !Object.values(sizeView).some(n => +n > 0)) { add.disabled = true; add.textContent = 'Sold out'; add.style.cssText = 'background:none;color:var(--ash);border:1px solid var(--line);box-shadow:none'; }
+  }
+  function setupSizes(pc) {
+    clearTimeout(simT); curPiece = pc; sizeView = Object.assign({}, pc.stock || {});
+    paintSizes(pc);
+    // mock-up only: someone else buys the last few of a nearly-gone size while you look
+    if (isOut(pc.drop) || !liveDrop()) return;
+    const low = sizesOf(pc).filter(z => (+sizeView[z] || 0) > 0 && (+sizeView[z] || 0) <= 3).sort((a, b) => sizeView[a] - sizeView[b])[0];
+    const left = sizesOf(pc).filter(z => (+sizeView[z] || 0) > 0).length;
+    if (!low || left < 2) return;
+    const step = () => { if (curPiece !== pc || !$('flip')) return; sizeView[low] = Math.max(0, sizeView[low] - 1); paintSizes(pc, sizeView[low] ? null : low); if (sizeView[low] > 0) simT = setTimeout(step, 2400); };
+    simT = setTimeout(step, 5000);
+  }
+  // another tab (the owner page) changed the stock: the product page updates on the spot
+  addEventListener('storage', e => {
+    if (e.key !== KEY) return;
+    S = load(); paintColours(); renderMenu();
+    if (curPiece && $('flip')) {
+      const pc = pieceById(curPiece.id); if (!pc) return;
+      const before = sizeView; curPiece = pc; sizeView = Object.assign({}, pc.stock || {});
+      const gone = Object.keys(before).find(z => +before[z] > 0 && !(+sizeView[z] > 0));
+      paintSizes(pc, gone);
+    }
+  });
+
+  // ---- 6. a bag that fills, and checkout that seals it ----
+  let BAG = []; try { BAG = JSON.parse(sessionStorage.getItem('egoist-bag') || '[]'); } catch (_) {}
+  const keepBag = () => { try { sessionStorage.setItem('egoist-bag', JSON.stringify(BAG)); } catch (_) {} };
+  function paintBag(pop) {
+    const n = BAG.length, c = $('count'), bb = $('bagBtn');
+    c.textContent = n; c.classList.toggle('has', n > 0);
+    bb.style.setProperty('--bagfill', [0, .36, .62, .86][Math.min(n, 3)]);
+    bb.classList.toggle('full', n >= 3);
+    if (pop) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); bb.classList.remove('rustle'); void bb.offsetWidth; bb.classList.add('rustle'); }
+  }
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="drawer" id="drawer"><div class="dback" data-close></div>
+      <aside class="dpanel" role="dialog" aria-modal="true" aria-label="Bag">
+        <div class="dhead"><span class="mono">Bag · <b id="dcount">0</b></span><button class="mono" type="button" data-close>Close</button></div>
+        <div class="ditems" id="ditems"></div>
+        <div class="dfoot"><div class="dtotal mono"><span>Total</span><b id="dtotal">₦0</b></div><button class="cta" id="checkout" type="button">Checkout</button></div>
+      </aside></div>
+    <div class="pack" id="pack" role="dialog" aria-modal="true" aria-label="Order">
+      <div class="pbag" id="pbag"><div class="phandle"></div><div class="pitems" id="pitems"></div><div class="pbody"><div class="mark"></div></div><div class="pflap"></div><div class="pstamp">PROTECTED</div></div>
+      <p class="pmsg mono">Sealed. Payment continues as on the live site.</p>
+      <button class="cta pdone" id="pdone" type="button">Back to the site</button>
+    </div>`);
+  function drawBag() {
+    const items = BAG.map((it, i) => ({ it, i, pc: pieceById(it.id) })).filter(x => x.pc);
+    $('dcount').textContent = items.length;
+    $('ditems').innerHTML = items.length ? items.map(({ it, i, pc }) => `<div class="ditem"><span class="othumb">${art(pc)}</span><div><b>${esc(pc.name)}</b><small>${esc(it.size)} · ${naira(pc.price)}</small></div><button type="button" data-rm="${i}" aria-label="Remove ${esc(pc.name)}">×</button></div>`).join('') : '<p class="dempty mono">Your bag is empty.</p>';
+    $('dtotal').textContent = naira(items.reduce((a, x) => a + (+x.pc.price || 0), 0));
+    $('checkout').disabled = !items.length;
+    $('ditems').querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { BAG.splice(+b.dataset.rm, 1); keepBag(); paintBag(); drawBag(); }));
+  }
+  const openBag = () => { drawBag(); $('drawer').classList.add('open'); };
+  const closeBag = () => $('drawer').classList.remove('open');
+  $('drawer').querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeBag));
+  $('checkout').addEventListener('click', () => {
+    const pcs = BAG.map(it => pieceById(it.id)).filter(Boolean); if (!pcs.length) return;
+    closeBag();
+    const pack = $('pack'); pack.className = 'pack on';
+    $('pitems').innerHTML = pcs.slice(0, 4).map((pc, i) => `<span class="pitem" style="animation-delay:${.25 + i * .16}s">${art(pc)}</span>`).join('');
+    const t = reduce ? 0 : 1;
+    setTimeout(() => pack.classList.add('p-close'), t * (950 + Math.min(pcs.length, 4) * 160));
+    setTimeout(() => { pack.classList.add('p-stamp'); buzz([10, 40, 60]); }, t * (1550 + Math.min(pcs.length, 4) * 160));
+    setTimeout(() => pack.classList.add('p-done'), t * (2200 + Math.min(pcs.length, 4) * 160));
+  });
+  $('pdone').addEventListener('click', () => { BAG = []; keepBag(); paintBag(); $('pack').className = 'pack'; });
+
+  // ---- 7. the banner bends with how fast you scroll ----
+  const sv = { y: scrollY, v: 0, raf: 0 };
+  function svLoop() {
+    const dy = scrollY - sv.y; sv.y = scrollY;
+    sv.v += (clamp(dy / 35) - sv.v) * .14;
+    const r = document.documentElement.style, a = Math.abs(sv.v);
+    r.setProperty('--sv', sv.v.toFixed(3)); r.setProperty('--sva', a.toFixed(3));
+    document.querySelectorAll('.tape > div').forEach(el => { const an = el.getAnimations && el.getAnimations()[0]; if (an) an.playbackRate = 1 + a * 5; });
+    if (a > .003 || dy) sv.raf = requestAnimationFrame(svLoop);
+    else { sv.raf = 0; r.setProperty('--sv', 0); r.setProperty('--sva', 0); }
+  }
+  addEventListener('scroll', () => { if (!sv.raf && !reduce) sv.raf = requestAnimationFrame(svLoop); }, { passive: true });
+
+  // ---- 9. laptop: a crest cursor, and buttons that pull towards it ----
+  if (finePointer && !reduce) {
+    const cur = document.createElement('div'); cur.className = 'cur hide'; cur.setAttribute('aria-hidden', 'true'); document.body.appendChild(cur);
+    document.body.classList.add('cursor-on');
+    let mx = -100, my = -100, cx = -100, cy = -100, sc = 1, ts = 1, raf = 0;
+    const loop = () => {
+      cx += (mx - cx) * .25; cy += (my - cy) * .25; sc += (ts - sc) * .2;
+      cur.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%) scale(${sc})`;
+      raf = Math.abs(mx - cx) + Math.abs(my - cy) + Math.abs(ts - sc) > .05 ? requestAnimationFrame(loop) : 0;
+    };
+    const MAG = '.cta, header.top button, .spin, .filters button, .sides button';
+    addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      const t = e.target instanceof Element ? e.target : document.body;
+      ts = t.closest('.pic, .tpic, .flip') ? 2.6 : t.closest('a, button, label, summary') ? 1.8 : 1;
+      cur.classList.toggle('hide', !!t.closest('input, textarea, select, .own') || document.body.classList.contains('owner-mode'));
+      document.querySelectorAll(MAG).forEach(el => {
+        const r = el.getBoundingClientRect(); if (!r.width) return;
+        const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2), d = Math.hypot(dx, dy), Rr = Math.max(r.width, r.height) / 2 + 50;
+        el.style.translate = d < Rr ? `${(dx * (1 - d / Rr) * .35).toFixed(1)}px ${(dy * (1 - d / Rr) * .35).toFixed(1)}px` : '';
+      });
+      tilt.tx = clamp((mx / innerWidth - .5) * 1.6); tilt.ty = clamp((my / innerHeight - .5) * 1.6); kickTilt();
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => cur.classList.add('hide'));
+  }
+
   // ---- menu, bag ----
-  let bag = 0;
   $('menuBtn').addEventListener('click', () => { const o = $('menu').classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded', String(o)); });
   $('menuClose').addEventListener('click', () => { $('menu').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); });
-  $('bagBtn').addEventListener('click', () => { const t = $('toast'); t.textContent = bag ? `${bag} IN THE BAG · CHECKOUT AS ON THE LIVE SITE` : 'YOUR BAG IS EMPTY.'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); });
+  $('bagBtn').addEventListener('click', openBag);
 
   // ================= start =================
   (async () => {
     try { history.scrollRestoration = 'manual'; } catch (_) {}
     settle();
     await loadImages();
-    paintColours(); renderMenu(); render();
+    paintColours(); renderMenu(); render(); paintBag();
     if (location.hash.startsWith('#/owner')) { gate.classList.add('gone'); document.body.classList.remove('locked'); return; }
     showGate(entryGate());
   })();
