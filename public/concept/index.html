@@ -331,6 +331,93 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
 .pick input { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .pick input::-webkit-color-swatch-wrapper { padding: 0; } .pick input::-webkit-color-swatch { border: 0; border-radius: 50%; } .pick input::-moz-color-swatch { border: 0; border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* ================= owner page (mock-up) ================= */
+.tape span { text-transform: uppercase; }
+.nophoto { display: grid; place-items: center; align-content: center; gap: 10px; color: var(--ash); font: 500 9px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.nophoto .mark { width: 46%; aspect-ratio: 480 / 361; background: var(--line); }
+.ownlink { color: var(--bone); }
+.gnote a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+body.owner-mode header.top { display: none; }
+body.owner-mode main { padding-top: 0; }
+.own { width: min(720px, 100%); margin: 0 auto; padding: env(safe-area-inset-top, 0px) 20px 70px; }
+.own-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; margin: 0 -20px 18px; padding: 0 20px; background: var(--night); border-bottom: 1px solid var(--line); }
+.own-top a, .own-top span { font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; padding: 10px 0; }
+.own-top a:hover { color: var(--drop-hi); }
+.saved { color: var(--ash); opacity: 0; transition: opacity .3s; }
+.saved.on { opacity: 1; }
+.own-note { font: 400 12px/1.6 var(--mono); color: var(--ash); border: 1px dashed #3a3730; padding: 10px 12px; margin: 0 0 6px; }
+.own h2 { font: 500 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--ash); margin: 32px 0 12px; }
+.oh1 { font: 900 clamp(26px, 7vw, 40px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; margin: 8px 0 6px; overflow-wrap: anywhere; }
+.ocard { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; border: 1px solid var(--line); background: var(--panel); transition: border-color .2s; }
+a.ocard:hover { border-color: var(--bone); }
+.ocard h3 { font: 900 20px/1.05 var(--display); font-stretch: 125%; text-transform: uppercase; margin: 8px 0 6px; overflow-wrap: anywhere; }
+.ocard p, .ohead p { margin: 0; font-size: 12px; line-height: 1.55; }
+.muted { color: var(--ash) !important; }
+.gp { aspect-ratio: 3 / 4; background: var(--gp); color: var(--gi); display: grid; place-items: center; align-content: center; gap: 8px; padding: 8px; transition: background .5s, color .5s; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.gp-mark { width: 82%; aspect-ratio: 1000 / 751; background: currentColor; -webkit-mask: url(crest-mask.webp) center / contain no-repeat; mask: url(crest-mask.webp) center / contain no-repeat; }
+.gp b { font: 900 13px/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.gp b i { display: inline-block; font: 500 8px var(--mono); letter-spacing: .16em; font-style: normal; border: 1px solid currentColor; padding: 3px 5px; }
+.ohead { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 26px; }
+.pill { display: inline-block; padding: 3px 9px; border: 1px solid #3a3730; border-radius: 999px; font: 500 9px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ash); white-space: nowrap; }
+.pill.live { background: var(--bone); color: var(--night); border-color: var(--bone); }
+.pill.coming { border-color: var(--bone); color: var(--bone); }
+.pill.draft { border-style: dashed; }
+.olist { border-top: 1px solid var(--line); }
+.orow { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto 20px 14px; gap: 12px; align-items: center; min-height: 60px; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.orow i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px #3a3730; }
+.orow b { font-weight: 400; color: var(--ash); }
+.orow > small { color: var(--ash); font-size: 11px; text-align: right; }
+.oname { font: 900 15px/1.15 var(--display); font-stretch: 125%; text-transform: uppercase; overflow-wrap: anywhere; }
+.oname small { display: block; margin-top: 5px; font: 400 11px var(--mono); letter-spacing: .04em; text-transform: none; color: var(--ash); }
+a.orow:hover .oname { color: var(--drop-hi); }
+.orow.dim { grid-template-columns: minmax(0, 1fr) auto; min-height: 50px; }
+.orow.dim span { font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ash); }
+.orow.dim small { color: #57524c; font-size: 10px; }
+.orow.piece { grid-template-columns: 56px minmax(0, 1fr) 14px; }
+.othumb { position: relative; width: 56px; aspect-ratio: 4 / 5; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.othumb .face { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.othumb .nophoto span { display: none; }
+.ofield { display: grid; gap: 8px; margin-bottom: 22px; }
+.ofield > span:first-child { font: 500 10px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--ash); }
+.ofield input:not([type=checkbox]):not([type=color]):not([type=file]), .ofield textarea, .ofield select {
+  width: 100%; min-height: 50px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 0; color: var(--bone); font: 16px/1.4 var(--mono); -webkit-appearance: none; appearance: none; }
+.ofield input:focus, .ofield textarea:focus, .ofield select:focus { outline: none; border-color: var(--bone); }
+.ofield input:disabled { opacity: .35; }
+.ofield textarea { resize: vertical; }
+.ofield small { color: var(--ash); font-size: 11px; line-height: 1.5; }
+.ofield small b { color: var(--bone); font-weight: 500; }
+.otwo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.oswatches { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.osw { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px #3a3730; }
+.osw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--night), 0 0 0 4px var(--bone); }
+.pickc { overflow: hidden; background: conic-gradient(#e5322b, #fbce0e, #2e9e4e, #2b8be5, #7b3fe4, #e5322b); }
+.pickc input { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); opacity: 0; cursor: pointer; }
+.oseg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); }
+.oseg button { min-height: 46px; padding: 0 4px; background: none; border: 0; border-left: 1px solid var(--line); cursor: pointer; font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bone); }
+.oseg button:first-child { border-left: 0; }
+.oseg button[aria-pressed="true"] { background: var(--bone); color: var(--night); }
+.ocheck { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; cursor: pointer; }
+.ocheck input { width: 20px; height: 20px; accent-color: var(--bone); }
+.obtn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 14px; background: var(--bone); color: var(--night); border: 0; cursor: pointer; font: 500 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+.obtn.ghost { background: none; color: var(--bone); border: 1px solid var(--line); }
+.obtn.ghost:hover { border-color: var(--bone); }
+.olink { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ash); font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+.odanger { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
+.ophotos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 26px; }
+.ophoto { position: relative; display: grid; gap: 8px; cursor: pointer; }
+.ophoto input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.opic { position: relative; display: block; aspect-ratio: 4 / 5; background: var(--panel); border: 1px dashed #3a3730; overflow: hidden; transition: border-color .2s; }
+.opic .face { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.ophoto:hover .opic, .ophoto:focus-within .opic { border-color: var(--bone); }
+.ophoto small { color: var(--ash); font-size: 11px; }
+.ophoto.busy .opic::after { content: "Saving…"; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.65); font: 500 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.osizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.osz { display: grid; border: 1px solid var(--line); }
+.osz button { min-height: 42px; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--ash); cursor: pointer; font: 500 11px var(--mono); letter-spacing: .1em; }
+.osz.on { border-color: var(--bone); }
+.osz.on button { background: var(--bone); color: var(--night); }
+.ofield .osz input { min-height: 42px; padding: 0; border: 0; text-align: center; }
 </style>
 </head>
 <body class="locked">
@@ -365,31 +452,87 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
 
 
 <script>
+
 (() => {
   const $ = id => document.getElementById(id);
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const naira = n => '₦' + n.toLocaleString('en-NG');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const naira = n => '₦' + Number(n || 0).toLocaleString('en-NG');
   const pad = n => String(n).padStart(2, '0');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
-  // ---- what the owner page would hold: drops (one colour each) and pieces ----
-  // Drop 01 is real. Drop 02 is an example: two tees are Drop 01's photos with a red print,
-  // the rest are flat sketches standing in for product photos.
-  const DROPS = {
-    '01': { n: '01', name: 'Protect the Ego', line: 'PROTECT THE EGO.', color: '#fbce0e', tint: '' },
-    '02': { n: '02', name: 'Ego Above All', line: 'EGO ABOVE ALL.', color: '#e5322b', tint: 'tint' },
-  };
+  // ================= data: everything the owner page saves =================
+  // Mock-up: kept in this browser (localStorage + IndexedDB for photos). The real one saves online.
+  const KEY = 'egoist-concept-v2';
   const EX = 'Example piece for this mock-up';
-  const PIECES = [
-    { id: 'ego-tee', drop: '01', type: 'Tees', name: 'Protect the Ego Tee', price: 30000, front: '/tee-text.webp', back: '/tee-crest.webp',
-      points: ['Black tee', 'PROTECT THE EGO. across the chest in heavy yellow', 'Full Egoist crest across the back'] },
-    { id: 'red-tee', drop: '02', type: 'Tees', name: 'Ego Tee', price: 32000, front: '/tee-text.webp', back: '/tee-crest.webp', points: [EX, 'Red print on the chest', 'Crest across the back'] },
-    { id: 'red-hood', drop: '02', type: 'Hoodies', name: 'Ego Hoodie', price: 58000, flat: 'hoodie', points: [EX, 'Sketch: the product photo goes here'] },
-    { id: 'red-ls', drop: '02', type: 'Long sleeves', name: 'Sleeve Print Long Sleeve', price: 38000, flat: 'longsleeve', points: [EX, 'Sketch: the product photo goes here'] },
-    { id: 'red-crest', drop: '02', type: 'Tees', name: 'Crest Tee', price: 32000, front: '/tee-crest.webp', back: '/tee-text.webp', points: [EX, 'Full crest on the front'] },
-    { id: 'red-shorts', drop: '02', type: 'Bottoms', name: 'Ego Shorts', price: 34000, flat: 'shorts', points: [EX, 'Sketch: the product photo goes here'] },
-    { id: 'red-cap', drop: '02', type: 'Headwear', name: 'Ego Cap', price: 22000, flat: 'cap', sizes: ['One size'], points: [EX, 'Sketch: the product photo goes here'] },
-  ];
+  const ALLSIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One size'];
+  const TYPES = ['Tees', 'Hoodies', 'Long sleeves', 'Sweatshirts', 'Jackets', 'Bottoms', 'Headwear', 'Bags', 'Accessories'];
+  const STATUS = { draft: 'Draft', coming: 'Coming', live: 'Live', archived: 'Archived' };
+  const stock = o => Object.assign({}, o);
+  const nextSat6 = () => { const d = new Date(); d.setDate(d.getDate() + (((6 - d.getDay() + 7) % 7) || 7)); d.setHours(18, 0, 0, 0); return d.getTime(); };
+  function seed() {
+    const sz = { S: 6, M: 10, L: 10, XL: 6, XXL: 3 };
+    return { v: 2,
+      drops: [
+        { id: 'd01', name: 'Protect the Ego', line: 'PROTECT THE EGO.', color: '#fbce0e', status: 'archived', dropAt: null, ask: false, password: '' },
+        { id: 'd02', name: 'Ego Above All', line: 'EGO ABOVE ALL.', color: '#e5322b', status: 'coming', dropAt: Date.now() + ((3 * 24 + 14) * 3600 + 22 * 60 + 9) * 1000, ask: true, password: 'EGO' },
+      ],
+      pieces: [
+        { id: 'ego-tee', drop: 'd01', type: 'Tees', name: 'Protect the Ego Tee', price: 30000, front: '/tee-text.webp', back: '/tee-crest.webp', stock: stock({ S: 0, M: 0, L: 0, XL: 0, XXL: 0 }),
+          points: ['Black tee', 'PROTECT THE EGO. across the chest in heavy yellow', 'Full Egoist crest across the back'] },
+        { id: 'red-tee', drop: 'd02', type: 'Tees', name: 'Ego Tee', price: 32000, front: '/tee-text.webp', back: '/tee-crest.webp', tint: true, stock: stock(sz), points: [EX, 'Print on the chest', 'Crest across the back'] },
+        { id: 'red-hood', drop: 'd02', type: 'Hoodies', name: 'Ego Hoodie', price: 58000, flat: 'hoodie', stock: stock(sz), points: [EX, 'Sketch: the product photo goes here'] },
+        { id: 'red-ls', drop: 'd02', type: 'Long sleeves', name: 'Sleeve Print Long Sleeve', price: 38000, flat: 'longsleeve', stock: stock(sz), points: [EX, 'Sketch: the product photo goes here'] },
+        { id: 'red-crest', drop: 'd02', type: 'Tees', name: 'Crest Tee', price: 32000, front: '/tee-crest.webp', back: '/tee-text.webp', tint: true, stock: stock(sz), points: [EX, 'Full crest on the front'] },
+        { id: 'red-shorts', drop: 'd02', type: 'Bottoms', name: 'Ego Shorts', price: 34000, flat: 'shorts', stock: stock(sz), points: [EX, 'Sketch: the product photo goes here'] },
+        { id: 'red-cap', drop: 'd02', type: 'Headwear', name: 'Ego Cap', price: 22000, flat: 'cap', stock: { 'One size': 20 }, points: [EX, 'Sketch: the product photo goes here'] },
+      ] };
+  }
+  function load() {
+    try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 2 && Array.isArray(j.drops) && Array.isArray(j.pieces)) return j; } catch (_) {}
+    const s = seed(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} return s;
+  }
+  let S = load(), saveOk = true;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); saveOk = true; } catch (_) { saveOk = false; } }
+  const dropById = id => S.drops.find(d => d.id === id);
+  const pieceById = id => S.pieces.find(p => p.id === id);
+  const piecesOf = id => S.pieces.filter(p => p.drop === id);
+  const sizesOf = pc => ALLSIZES.filter(z => pc.stock && z in pc.stock);
+  const stockLeft = pc => sizesOf(pc).reduce((a, z) => a + (+pc.stock[z] || 0), 0);
+  // the drop on the site: coming or live. Only ever one.
+  const onSite = () => S.drops.find(d => d.status === 'coming' || d.status === 'live');
+  const liveDrop = () => { const d = onSite(); return d && d.status === 'live' ? d : null; };
+  // a countdown that has run out is a live drop
+  function settle() { const d = onSite(); if (d && d.status === 'coming' && d.dropAt && d.dropAt <= Date.now()) { d.status = 'live'; save(); return true; } return false; }
+  const isOut = id => (dropById(id) || {}).status === 'archived';
+  const isOpen = id => { const s = (dropById(id) || {}).status; return s === 'live' || s === 'archived'; };
+  const archived = () => S.drops.filter(d => d.status === 'archived').slice().reverse();
+  const live = () => { const d = liveDrop(); return d ? piecesOf(d.id) : []; };
+  const themeDrop = () => onSite() || archived()[0] || S.drops[S.drops.length - 1];
+
+  // photos uploaded on the owner page
+  const IMG = {};
+  const idb = (() => {
+    let p;
+    const open = () => p || (p = new Promise((res, rej) => { const r = indexedDB.open('egoist-concept', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('img', mode), q = fn(t.objectStore('img')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+    return { put: (k, v) => tx('readwrite', s => s.put(v, k)), get: k => tx('readonly', s => s.get(k)), del: k => tx('readwrite', s => s.delete(k)) };
+  })();
+  async function loadImages() {
+    const refs = S.pieces.flatMap(p => [p.front, p.back]).filter(x => x && x.startsWith('idb:'));
+    await Promise.all(refs.map(async r => { if (IMG[r]) return; try { const b = await idb.get(r.slice(4)); if (b) IMG[r] = URL.createObjectURL(b); } catch (_) {} }));
+  }
+  const srcOf = ref => !ref ? '' : ref.startsWith('idb:') ? (IMG[ref] || '') : ref;
+  async function shrink(file) {
+    try {
+      const img = window.createImageBitmap ? await createImageBitmap(file) : await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(res => c.toBlob(res, 'image/webp', .86));
+      return b && b.size ? b : file;
+    } catch (_) { return file; }
+  }
 
   // ---- flat sketches for pieces without photos yet ----
   const G = 'fill="#1c1a18" stroke="#3b3730" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
@@ -422,26 +565,13 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
     return s;
   }
   function art(pc, side = 'front') {
-    const d = DROPS[pc.drop];
-    if (pc.flat) return `<svg class="face" viewBox="0 0 400 500" role="img" aria-label="${esc(pc.name)}, ${side} (sketch)">${flat(pc.flat, `var(--d${d.n})`, side)}</svg>`;
-    return `<img class="face" style="filter:url(#tint-${d.n})" src="${side === 'back' ? pc.back : pc.front}" alt="${esc(pc.name)}, ${side}" loading="lazy" draggable="false">`;
+    const ref = side === 'back' ? (pc.back || pc.front) : (pc.front || pc.back), url = srcOf(ref);
+    if (url) return `<img class="face" ${pc.tint ? `style="filter:url(#tint-${pc.drop})" ` : ''}src="${esc(url)}" alt="${esc(pc.name)}, ${side}" loading="lazy" draggable="false">`;
+    if (pc.flat) return `<svg class="face" viewBox="0 0 400 500" role="img" aria-label="${esc(pc.name)}, ${side} (sketch)">${flat(pc.flat, `var(--d${pc.drop})`, side)}</svg>`;
+    return `<div class="face nophoto"><div class="mark"></div><span>Photo needed</span></div>`;
   }
 
-  // ---- state ----
-  let current = '02', between = false, bag = 0;
-  const SWATCHES = [['Red', '#e5322b'], ['Cream', '#e9e2d0'], ['Navy', '#1f2d5c'], ['Forest', '#2e5e3e'], ['Grey', '#8a8a86'], ['Black', '#141414']];
-  // mock-up: give the example drop a new colour and watch everything follow
-  function recolour(c, live) {
-    DROPS['02'].color = c.toLowerCase();
-    if (current !== '02') setDrop('02'); else { paintColours(); }
-    document.querySelectorAll('.mockbar [data-colour]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.colour === DROPS['02'].color)));
-    document.querySelectorAll('.mockbar [data-drop]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.drop === current)));
-    if (!live) { const a = $('anyColour'); if (a) a.value = DROPS['02'].color; }
-  }
-  const isOpen = n => !between ? n <= current : n < current;   // shown and buyable or archived
-  const isOut = n => n < current;
-  const nextN = () => between ? current : pad(+current + 1);
-  // colour maths: readable ink on the colour, and a lifted version for use on black
+  // ---- colour maths: readable ink on the colour, and a lifted version for use on black ----
   const BONE = '#efe9e1';
   const rgb = h => h.replace('#', '').match(/\w\w/g).map(x => parseInt(x, 16));
   const hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
@@ -450,7 +580,7 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
   const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return hex(A.map((v, i) => v + (B[i] - v) * t)); };
   const inkOn = c => contrast(c, '#000000') >= contrast(c, BONE) ? '#000000' : BONE;
   const lift = c => { let t = 0, x = c; while (contrast(x, '#000000') < 4.5 && t < 1) { t += .05; x = mix(c, BONE, t); } return x; };
-  // product photos: their print is yellow; turn it into the drop's colour, leave the black tee alone
+  // mock-up only: the example tees reuse Drop 01's photo, so their yellow print is turned into the drop's colour
   function tintMatrix(c) {
     const [r, g, b] = rgb(c), k = v => (v - 14) / 192;
     return [0, k(r), 1 - k(r), 0, 0, 0, k(g), 1 - k(g), 0, 0, 0, k(b), 1 - k(b), 0, 0, 0, 0, 0, 1, 0].map(v => +v.toFixed(4)).join(' ');
@@ -458,83 +588,93 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
   function paintColours() {
     const root = document.documentElement.style;
     let svg = '';
-    Object.values(DROPS).forEach(d => {
-      root.setProperty('--d' + d.n, d.color); root.setProperty('--h' + d.n, lift(d.color));
-      root.setProperty('--i' + d.n, inkOn(d.color)); root.setProperty('--hi' + d.n, inkOn(lift(d.color)));
-      svg += `<filter id="tint-${d.n}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${d.n === '01' && d.color.toLowerCase() === '#fbce0e' ? '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0' : tintMatrix(d.color)}"/></filter>`;
+    S.drops.forEach(d => {
+      root.setProperty('--d' + d.id, d.color); root.setProperty('--h' + d.id, lift(d.color));
+      root.setProperty('--i' + d.id, inkOn(d.color)); root.setProperty('--hi' + d.id, inkOn(lift(d.color)));
+      svg += `<filter id="tint-${d.id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${tintMatrix(d.color)}"/></filter>`;
     });
     $('tints').innerHTML = svg;
-    const c = DROPS[current].color;
-    root.setProperty('--drop', c); root.setProperty('--drop-hi', lift(c)); root.setProperty('--ink', inkOn(c));
+    const t = themeDrop(); if (!t) return;
+    root.setProperty('--drop', t.color); root.setProperty('--drop-hi', lift(t.color)); root.setProperty('--ink', inkOn(t.color));
   }
-  function setDrop(n) {
-    current = n;
-    paintColours();
-    renderMenu();
-  }
-  const archived = () => Object.keys(DROPS).filter(isOut).sort().reverse();
-  const live = () => between ? [] : PIECES.filter(p => p.drop === current);
 
-  // ---- the gate: before the drop a timer, at drop time a password ----
-  const GATE_PW = 'EGO';                       // the owner sets this per drop
-  let gateEnd = 0, gateTimer = 0;
+  // ================= the gate: before the drop a timer, at drop time a password =================
+  let gateEnd = 0, gateTimer = 0, pendingGate = false;
   const gate = $('gate'), gstage = $('gstage'), gnote = $('gnote');
   const left = () => Math.max(0, Math.round((gateEnd - Date.now()) / 1000));
   const split = s => ({ d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 });
+  function gateMode() {
+    settle();
+    const d = onSite();
+    if (!d) return 'open';
+    if (d.status === 'coming') return d.dropAt ? 'countdown' : 'soon';
+    return d.ask && d.password ? 'password' : 'open';
+  }
   function paintClock(sec, flip = true) {
     const v = split(sec);
     gstage.querySelectorAll('.gclock b').forEach(b => { const t = pad(v[b.dataset.u]); if (b.textContent !== t) { b.textContent = t; if (flip) { b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); } } });
   }
+  function getPasswordFirst() {
+    $('gget').addEventListener('click', e => {
+      e.currentTarget.outerHTML = `<form class="gform" id="gwl"><input type="text" placeholder="WhatsApp or email" aria-label="WhatsApp number or email" style="text-transform:none;letter-spacing:.04em"><button type="submit">Notify me</button></form>`;
+      $('gwl').querySelector('input').focus();
+      $('gwl').addEventListener('submit', ev => { ev.preventDefault(); $('gwl').outerHTML = '<p class="glabel">You\'re on the list. The password comes to you first.</p>'; });
+    });
+  }
   function stage(mode) {
     clearInterval(gateTimer);
-    const name = esc(DROPS[current].name);
+    const d = onSite(), name = esc(d ? d.name : '');
     if (mode === 'countdown') {
       gstage.innerHTML = `<p class="glabel">${name} · drops in</p>
         <div class="gclock" role="timer" aria-live="off">${[['d', 'Days'], ['h', 'Hrs'], ['m', 'Min'], ['s', 'Sec']].map(([u, l], i) => `${i ? '<i>:</i>' : ''}<div><b data-u="${u}">00</b><small>${l}</small></div>`).join('')}</div>
         <button class="glink" type="button" id="gget">Get the password first</button>`;
-      gnote.innerHTML = 'Mock-up · <button type="button" id="gff">Skip to drop time</button>';
+      gnote.innerHTML = 'Mock-up · <button type="button" id="gff">Skip to drop time</button> · <a href="#/owner" id="gown">Owner page</a>';
       paintClock(left());
       gateTimer = setInterval(() => { const s = left(); paintClock(s); if (!s) dropTime(); }, 1000);
-      $('gget').addEventListener('click', e => {
-        e.currentTarget.outerHTML = `<form class="gform" id="gwl"><input type="text" placeholder="WhatsApp or email" aria-label="WhatsApp number or email" style="text-transform:none;letter-spacing:.04em"><button type="submit">Notify me</button></form>`;
-        $('gwl').querySelector('input').focus();
-        $('gwl').addEventListener('submit', ev => { ev.preventDefault(); $('gwl').outerHTML = '<p class="glabel">You\'re on the list. The password comes to you first.</p>'; });
-      });
+      getPasswordFirst();
       $('gff').addEventListener('click', fastForward);
+    } else if (mode === 'soon') {
+      gstage.innerHTML = `<p class="glabel">${name}</p><p class="glabel" style="font-size:16px">Dropping soon</p><button class="glink" type="button" id="gget">Get the password first</button>`;
+      gnote.innerHTML = 'Mock-up · <a href="#/owner" id="gown">Owner page</a>';
+      getPasswordFirst();
     } else if (mode === 'password') {
       gstage.innerHTML = `<p class="glabel">${name} is live · enter the password</p>
         <form class="gform" id="gpass" autocomplete="off"><input id="gpw" type="text" placeholder="Password" aria-label="Password" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button type="submit">Enter</button></form>
         <p class="gmsg" id="gmsg" aria-live="polite"></p>`;
-      gnote.innerHTML = `Mock-up · the password is <b>${GATE_PW}</b>`;
+      gnote.innerHTML = `Mock-up · the password is <b>${esc(d.password)}</b> · <a href="#/owner" id="gown">Owner page</a>`;
       $('gpass').addEventListener('submit', tryPassword);
       setTimeout(() => { try { $('gpw').focus({ preventScroll: true }); } catch (_) {} }, 450);
     } else {
       gstage.innerHTML = ''; gnote.innerHTML = '';
     }
+    const own = $('gown'); if (own) own.addEventListener('click', () => { gate.classList.add('gone'); document.body.classList.remove('locked'); });
   }
-  // the timer hits zero: it becomes a password
+  // the timer hits zero: the drop goes live; with a password it asks for it, without one it opens
   function dropTime() {
     clearInterval(gateTimer);
+    settle(); paintColours(); renderMenu(); render(true);
     const m = $('gmark'); m.classList.remove('spin1'); void m.offsetWidth; m.classList.add('spin1');
     try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (_) {}
-    setTimeout(() => stage('password'), 380);
+    const d = onSite();
+    setTimeout(() => (d && d.ask && d.password) ? stage('password') : openGate(), 380);
   }
-  // mock-up only: run the clock down to zero fast
+  // mock-up: run the clock down to zero fast (this really makes the drop live)
   function fastForward() {
     clearInterval(gateTimer);
+    const d = onSite(); if (d) { d.dropAt = Date.now() + 1500; save(); }
     const from = left(), t0 = performance.now(), dur = reduce ? 10 : 1500;
     gstage.querySelectorAll('.gclock b').forEach(b => b.classList.remove('tick'));
     $('gff').disabled = true;
-    const f = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); paintClock(Math.round(from * (1 - e)), false); k < 1 ? requestAnimationFrame(f) : setTimeout(dropTime, 250); };
+    const f = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); paintClock(Math.round(from * (1 - e)), false); k < 1 ? requestAnimationFrame(f) : setTimeout(() => { const x = onSite(); if (x) { x.dropAt = Date.now() - 1; save(); } dropTime(); }, 250); };
     requestAnimationFrame(f);
   }
   function tryPassword(e) {
     e.preventDefault();
-    const form = $('gpass'), v = $('gpw').value.trim().toUpperCase();
-    if (v === GATE_PW) {
+    const d = onSite(), form = $('gpass'), v = $('gpw').value.trim().toUpperCase();
+    if (d && v && v === String(d.password).trim().toUpperCase()) {
       form.classList.add('ok'); $('gmsg').textContent = 'You\'re in.';
       const m = $('gmark'); m.classList.remove('spin1'); void m.offsetWidth; m.classList.add('spin1');
-      try { sessionStorage.setItem('egoist-in', '1'); } catch (_) {}
+      try { sessionStorage.setItem('egoist-in', d.id); } catch (_) {}
       try { navigator.vibrate && navigator.vibrate(15); } catch (_) {}
       $('gpw').blur();
       setTimeout(openGate, 650);
@@ -548,9 +688,16 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
     window.scrollTo(0, 0); document.body.classList.add('locked');
     gate.classList.remove('gone', 'leave', 'up'); void gate.offsetWidth; gate.classList.add('up');
     $('gmark').classList.remove('spin1');
-    if (mode === 'countdown') gateEnd = Date.now() + ((3 * 24 + 14) * 3600 + 22 * 60 + 9) * 1000;
+    if (mode === 'countdown') gateEnd = (onSite() || {}).dropAt || Date.now();
     stage(mode);
     if (mode === 'open') setTimeout(openGate, reduce ? 10 : 1300);
+  }
+  // which gate a visitor gets right now
+  function entryGate() {
+    const m = gateMode(), d = onSite();
+    let inside = null; try { inside = sessionStorage.getItem('egoist-in'); } catch (_) {}
+    if (m === 'password' && d && inside === d.id) return 'open';
+    return m;
   }
   const toTop = () => { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; };
   function openGate() {
@@ -563,25 +710,25 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
     setTimeout(() => { if (gate.classList.contains('leave')) gate.classList.add('gone'); }, 850);
   }
 
-  // ---- building blocks ----
-  const words = t => t.split(' ').map((w, i) => `<span class="w"><span style="animation-delay:${.15 + i * .09}s">${esc(w)}</span></span>`).join(' ');
-  const tape = line => { const s = `<span>${esc(line)} ·</span>`.repeat(6); return `<div class="tape"><div>${s}${s}</div></div>`; };
+  // ================= the site =================
+  const words = t => String(t).split(' ').map((w, i) => `<span class="w"><span style="animation-delay:${.15 + i * .09}s">${esc(w)}</span></span>`).join(' ');
+  const tape = line => { const s = `<span>${esc(line || 'PROTECT THE EGO.')} ·</span>`.repeat(6); return `<div class="tape"><div>${s}${s}</div></div>`; };
   function card(pc) {
-    const d = DROPS[pc.drop], out = isOut(pc.drop);
-    return `<a class="card reveal${out ? ' out' : ''}" href="#/p/${pc.id}" style="--c:var(--h${d.n})">
-      <div class="pic">${art(pc, 'front')}${art(pc, 'back')}${out ? '<span class="stamp">SOLD OUT</span>' : ''}</div>
+    const out = isOut(pc.drop), gone = out || stockLeft(pc) === 0;
+    return `<a class="card reveal${gone ? ' out' : ''}" href="#/p/${pc.id}" style="--c:var(--h${pc.drop})">
+      <div class="pic">${art(pc, 'front')}${art(pc, 'back')}${gone ? '<span class="stamp">SOLD OUT</span>' : ''}</div>
       <div class="meta"><span>${esc(pc.name)}</span><span>${naira(pc.price)}</span></div></a>`;
   }
-  const tile = (pc, side) => `<a class="tile${isOut(pc.drop) ? ' out' : ''}" href="#/p/${pc.id}" tabindex="-1" style="--c:var(--h${pc.drop})">
+  const tile = (pc, side) => `<a class="tile${isOut(pc.drop) || stockLeft(pc) === 0 ? ' out' : ''}" href="#/p/${pc.id}" tabindex="-1" style="--c:var(--h${pc.drop})">
       <div class="tpic">${art(pc, side)}</div><span><i></i>${esc(pc.name)}</span></a>`;
   function renderMenu() {
-    const n = nextN(), shown = Object.keys(DROPS).filter(isOpen).sort().reverse();
-    const rows = `<a class="mdrow locked" href="#/drop/${n}" style="--c:#8d8580"><i></i><span class="scram" data-len="8">????????</span><small>${between ? 'Soon' : 'Locked'}</small></a>` +
-      shown.map(k => { const d = DROPS[k], on = k === current && !between;
-        return `<a class="mdrow ${on ? 'now' : 'out'}" href="#/drop/${k}" style="--c:var(--h${k});--ci:var(--hi${k})"><i></i><span>${esc(d.name)}</span><small>${on ? 'Live' : 'Sold out'}</small></a>`; }).join('');
+    const ld = liveDrop(), cd = S.drops.find(d => d.status === 'coming');
+    const shown = S.drops.filter(d => d.status === 'live' || d.status === 'archived').slice().reverse();
+    const rows = `<a class="mdrow locked" href="#/drop/${cd ? cd.id : 'next'}" style="--c:#8d8580"><i></i><span class="scram" data-len="8">????????</span><small>${cd ? 'Soon' : 'Locked'}</small></a>` +
+      shown.map(d => `<a class="mdrow ${d.status === 'live' ? 'now' : 'out'}" href="#/drop/${d.id}" style="--c:var(--h${d.id});--ci:var(--hi${d.id})"><i></i><span>${esc(d.name)}</span><small>${d.status === 'live' ? 'Live' : 'Sold out'}</small></a>`).join('');
     $('menuBody').innerHTML = `
       <a class="ml" href="#/">Home</a>
-      <a class="ml" href="#/new">New${between ? '' : ` <small>${esc(DROPS[current].name)}</small>`}</a>
+      <a class="ml" href="#/new">New${ld ? ` <small>${esc(ld.name)}</small>` : ''}</a>
       <a class="ml" href="#/all">All</a>
       <button class="ml mdrops" type="button" aria-expanded="false" aria-controls="mdlist">Drops <span class="pm" aria-hidden="true"></span></button>
       <div class="mdlist" id="mdlist"><div>${rows}</div></div>
@@ -592,14 +739,13 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
     });
     scramble();
   }
-
-  // ---- pages ----
   const ctas = cls => `<div class="row reveal ${cls}"><a class="cta" href="#/new">Shop new in →</a><a class="cta ghostbtn" href="#/all">All pieces</a></div>`;
+  const missed = () => { const ps = archived().flatMap(d => piecesOf(d.id)); return ps.length ? `<section class="sec wrap"><div class="sechead"><h2 class="reveal">Missed it?</h2><a class="mono" href="#/archive">Archive</a></div><div class="grid">${ps.map(card).join('')}</div></section>` : ''; };
   function home() {
-    if (between) return lockedPage(current);
-    const d = DROPS[current], pieces = live(), arc = archived();
-    const all = [...pieces, ...arc.flatMap(n => PIECES.filter(x => x.drop === n))];
-    let base = []; while (base.length < 14) base = base.concat(all);
+    const d = liveDrop();
+    if (!d) return lockedPage((onSite() || {}).id) + missed();
+    const pieces = live(), all = [...pieces, ...archived().flatMap(x => piecesOf(x.id))];
+    let base = []; if (all.length) while (base.length < 14) base = base.concat(all);
     const row = (list, flip) => list.concat(list).map((pc, i) => tile(pc, (i + flip) % 3 === 2 ? 'back' : 'front')).join('');
     return `
       <section class="bhero">
@@ -608,79 +754,82 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
           <h1 class="word" id="word" aria-label="Egoist">${[...'EGOIST'].map((ch, i) => `<span aria-hidden="true" style="animation-delay:${.1 + i * .06}s, ${2.4 + i * .1}s">${ch}</span>`).join('')}</h1>
           <div class="motto mono reveal">Protect the ego<em>.</em></div>
         </div>
-        <div class="rack" aria-hidden="true"><div class="rrow">${row(base, 0)}</div><div class="rrow">${row([...base].reverse(), 1)}</div></div>
+        ${base.length ? `<div class="rack" aria-hidden="true"><div class="rrow">${row(base, 0)}</div><div class="rrow">${row([...base].reverse(), 1)}</div></div>` : ''}
         <div class="wrap">${ctas('narrow')}</div>
       </section>
       ${tape(d.line)}
       <section class="sec wrap"><div class="sechead"><h2 class="reveal">New in</h2><a class="mono" href="#/all">Shop all</a></div>
-        <div class="grid">${pieces.map(card).join('')}</div></section>
-      ${arc.length ? `<section class="sec wrap"><div class="sechead"><h2 class="reveal">Missed it?</h2><a class="mono" href="#/archive">Archive</a></div>
-        <div class="grid">${arc.flatMap(n => PIECES.filter(x => x.drop === n)).map(card).join('')}</div></section>` : ''}`;
+        <div class="grid">${pieces.length ? pieces.map(card).join('') : '<p class="empty">No pieces in this drop yet.</p>'}</div></section>
+      ${missed()}`;
   }
-  function dropPage(n) {
-    if (n === 'current') n = current;
-    if (!isOpen(n)) return lockedPage(n);
-    const d = DROPS[n], out = isOut(n), pieces = PIECES.filter(x => x.drop === n);
+  function dropPage(id) {
+    if (id === 'current') id = (liveDrop() || onSite() || {}).id;
+    if (!isOpen(id)) return lockedPage(id);
+    const d = dropById(id), out = isOut(id), pieces = piecesOf(id);
     return `
-      <section class="wrap drophead" style="--drop:var(--d${n});--drop-hi:var(--h${n});--ink:var(--i${n})">
+      <section class="wrap drophead" style="--drop:var(--d${id});--drop-hi:var(--h${id});--ink:var(--i${id})">
         <span class="mono reveal" style="color:var(--ash)">${out ? 'Archive · sold out' : 'Live now'}</span>
         <h1 class="title dropname">${words(d.name)}</h1>
-        <span class="swatch mono reveal"><i></i>${pieces.length} piece${pieces.length > 1 ? 's' : ''}</span>
+        <span class="swatch mono reveal"><i></i>${pieces.length} piece${pieces.length === 1 ? '' : 's'}</span>
       </section>
-      <div style="--drop:var(--d${n});--ink:var(--i${n})">${tape(d.line)}</div>
+      <div style="--drop:var(--d${id});--ink:var(--i${id})">${tape(d.line)}</div>
       <section class="sec wrap"><div class="grid">${pieces.map(card).join('')}</div></section>`;
   }
   let filter = 'All';
   function shop(kind) {
-    const all = live();
+    const all = live(), ld = liveDrop();
     const types = ['All', ...new Set(all.map(x => x.type))];
     if (!types.includes(filter)) filter = 'All';
     const shown = all.filter(x => filter === 'All' || x.type === filter);
+    const empty = ld ? 'Nothing here yet.' : onSite() ? 'Nothing out right now. <a href="#/" style="color:var(--drop-hi)">The next drop is coming →</a>' : 'Nothing out right now. <a href="#/archive" style="color:var(--drop-hi)">See the archive →</a>';
     return `<section class="sec wrap" style="padding-top:18px">
-      <div class="sechead"><h1 class="title" style="font-size:clamp(40px,11vw,96px)">${words(kind === 'new' ? 'New' : 'All')}</h1><span class="mono">${kind === 'new' && !between ? esc(DROPS[current].name) + ' · ' : ''}${all.length} piece${all.length === 1 ? '' : 's'}</span></div>
-      ${all.length > 1 ? `<div class="filters" role="group" aria-label="Filter">${types.map(t => `<button type="button" data-f="${t}" aria-pressed="${t === filter}">${t}</button>`).join('')}</div>` : ''}
-      <div class="grid">${shown.length ? shown.map(card).join('') : `<p class="empty">${between ? 'Nothing out right now. <a href="#/" style="color:var(--drop-hi)">The next drop is counting down →</a>' : 'Nothing here yet.'}</p>`}</div></section>`;
+      <div class="sechead"><h1 class="title" style="font-size:clamp(40px,11vw,96px)">${words(kind === 'new' ? 'New' : 'All')}</h1><span class="mono">${kind === 'new' && ld ? esc(ld.name) + ' · ' : ''}${all.length} piece${all.length === 1 ? '' : 's'}</span></div>
+      ${all.length > 1 ? `<div class="filters" role="group" aria-label="Filter">${types.map(t => `<button type="button" data-f="${esc(t)}" aria-pressed="${t === filter}">${esc(t)}</button>`).join('')}</div>` : ''}
+      <div class="grid">${shown.length ? shown.map(card).join('') : `<p class="empty">${empty}</p>`}</div></section>`;
   }
   function archive() {
     const arc = archived();
     return `<section class="sec wrap" style="padding-top:18px">
       <h1 class="title" style="font-size:clamp(40px,11vw,96px);margin-bottom:24px">${words('Archive')}</h1>
-      ${arc.length ? arc.map(n => { const d = DROPS[n], ps = PIECES.filter(x => x.drop === n); return `<article class="plate reveal" style="--c:var(--h${n})">
-        <div><h3>${esc(d.name)}</h3><span class="swatch mono" style="--drop-hi:var(--h${n})"><i></i>Sold out · ${ps.length} piece${ps.length > 1 ? 's' : ''}</span></div>
+      ${arc.length ? arc.map(d => { const ps = piecesOf(d.id); return `<article class="plate reveal" style="--c:var(--h${d.id})">
+        <div><h3>${esc(d.name)}</h3><span class="swatch mono" style="--drop-hi:var(--h${d.id})"><i></i>Sold out · ${ps.length} piece${ps.length === 1 ? '' : 's'}</span></div>
         <div class="grid">${ps.map(card).join('')}</div></article>`; }).join('')
       : '<p class="empty">Nothing here yet. Every drop lands here once it sells out, so people can see what they missed.</p>'}</section>`;
   }
   function product(id) {
-    const pc = PIECES.find(x => x.id === id); if (!pc) return notFound();
+    const pc = pieceById(id); if (!pc) return notFound();
     if (!isOpen(pc.drop)) return lockedPage(pc.drop);
-    const d = DROPS[pc.drop], out = isOut(pc.drop), sizes = pc.sizes || ['S', 'M', 'L', 'XL', 'XXL'];
-    return `<section class="wrap pdp" style="--drop:var(--d${d.n});--drop-hi:var(--h${d.n});--ink:var(--i${d.n})">
+    const d = dropById(pc.drop), out = isOut(pc.drop) || stockLeft(pc) === 0;
+    let sizes = sizesOf(pc); if (!sizes.length) sizes = ['One size'];
+    const can = z => !out && (+(pc.stock || {})[z] || 0) > 0;
+    const only = sizes.filter(can).length === 1 && sizes.length === 1;
+    return `<section class="wrap pdp" style="--drop:var(--d${d.id});--drop-hi:var(--h${d.id});--ink:var(--i${d.id})">
       <div class="reveal"><div class="flip" id="flip"><div class="faces">${art(pc, 'front')}${art(pc, 'back')}</div></div>
         <div class="sides" role="group" aria-label="Side"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div></div>
       <div class="buy reveal">
-        <a class="from mono" href="#/drop/${d.n}">From <b>${esc(d.name)}</b></a>
+        <a class="from mono" href="#/drop/${d.id}">From <b>${esc(d.name)}</b></a>
         <h1>${esc(pc.name)}</h1><div class="price">${naira(pc.price)}</div>
-        <fieldset class="sizes"><legend class="vh">Size</legend>${sizes.map(z => `<input type="radio" name="size" id="z-${z}" value="${z}"${out ? ' disabled' : ''}${sizes.length === 1 && !out ? ' checked' : ''}><label for="z-${z}">${z}</label>`).join('')}</fieldset>
-        <button class="cta add" id="addBtn" type="button"${out ? ' disabled style="background:none;color:var(--ash);border:1px solid var(--line)"' : ''}>${out ? 'Sold out' : 'Add to bag'}</button>
+        <fieldset class="sizes"><legend class="vh">Size</legend>${sizes.map((z, i) => `<input type="radio" name="size" id="z-${i}" value="${esc(z)}"${can(z) ? '' : ' disabled'}${only && can(z) ? ' checked' : ''}><label for="z-${i}">${esc(z)}</label>`).join('')}</fieldset>
+        <button class="cta add" id="addBtn" type="button"${out ? ' disabled style="background:none;color:var(--ash);border:1px solid var(--line);box-shadow:none"' : ''}>${out ? 'Sold out' : 'Add to bag'}</button>
         <p class="note" id="note" aria-live="polite"></p>
         <div class="info">
-          <details><summary>Description</summary><div class="body"><ul>${pc.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></details>
+          <details><summary>Description</summary><div class="body"><ul>${(pc.points || []).map(x => `<li>${esc(x)}</li>`).join('') || '<li>Description coming soon</li>'}</ul></div></details>
           <details><summary>Size guide</summary><div class="body">Measurements from your owner page.</div></details>
           <details><summary>Delivery information</summary><div class="body">Your delivery policy, as on the live site.</div></details>
           <details><summary>Return &amp; exchange policy</summary><div class="body">Your returns policy, as on the live site.</div></details>
         </div>
       </div></section>`;
   }
-  // a drop that isn't out yet: between drops it counts down; further ahead it's just locked
+  // a drop that isn't out yet
   let clockTimer = 0;
-  function lockedPage(n) {
-    const counting = between && n === current;
-    const teaserPiece = counting ? PIECES.find(x => x.drop === n) : null;
+  function lockedPage(id) {
+    const d = dropById(id), coming = d && d.status === 'coming', counting = coming && d.dropAt > Date.now();
+    const teaserPiece = coming ? piecesOf(d.id)[0] : null;
     return `<section class="between wrap">
-      <span class="live mono reveal" style="justify-content:center"><b></b>Next drop${counting ? '' : ' · locked'}</span>
+      <span class="live mono reveal" style="justify-content:center"><b></b>Next drop${coming ? '' : ' · locked'}</span>
       <div class="teaser">${teaserPiece ? art(teaserPiece) : '<div class="mark"></div>'}</div>
-      <h1 class="title" style="font-size:clamp(34px,10vw,84px)">${counting ? `${words('Something is')} <em>${words('coming.')}</em>` : `${words('Next drop')} <em>${words('is locked.')}</em>`}</h1>
-      ${counting ? `<div class="clock reveal" id="clock">${['Days', 'Hrs', 'Min', 'Sec'].map(u => `<div><b data-u="${u}">00</b><small class="mono">${u}</small></div>`).join('')}</div>` : '<p class="mono reveal" style="color:var(--ash);margin:0">No date yet. The list hears first.</p>'}
+      <h1 class="title" style="font-size:clamp(34px,10vw,84px)">${coming ? `${words('Something is')} <em>${words('coming.')}</em>` : `${words('Next drop')} <em>${words('is locked.')}</em>`}</h1>
+      ${counting ? `<div class="clock reveal" id="clock" data-end="${d.dropAt}">${['Days', 'Hrs', 'Min', 'Sec'].map(u => `<div><b data-u="${u}">00</b><small class="mono">${u}</small></div>`).join('')}</div>` : '<p class="mono reveal" style="color:var(--ash);margin:0">No date yet. The list hears first.</p>'}
       <form class="wl reveal" onsubmit="event.preventDefault();this.innerHTML='<p class=&quot;mono&quot; style=&quot;grid-column:1/-1;color:var(--drop-hi)&quot;>You\\'re on the list.</p>'">
         <input type="text" placeholder="WhatsApp or email" aria-label="WhatsApp number or email"><button class="cta" type="submit">Notify me</button></form>
       ${archived().length ? '<a class="mono reveal" href="#/archive" style="color:var(--ash)">Meanwhile: the archive →</a>' : ''}
@@ -688,7 +837,8 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
   }
   function startClock() {
     clearInterval(clockTimer);
-    const end = Date.now() + ((3 * 24 + 14) * 3600 + 22 * 60 + 9) * 1000;
+    const el0 = $('clock'); if (!el0) return;
+    const end = +el0.dataset.end;
     const tick = () => {
       const el = $('clock'); if (!el) return clearInterval(clockTimer);
       const s = Math.max(0, Math.round((end - Date.now()) / 1000));
@@ -699,7 +849,198 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
   }
   const notFound = () => `<section class="sec wrap"><h1 class="title">Lost.</h1><p><a class="cta" href="#/">Home</a></p></section>`;
 
-  // ---- motion that runs while a page is open ----
+  // ================= the owner page (mock-up) =================
+  const SW = ['#fbce0e', '#e5322b', '#e9e2d0', '#1f2d5c', '#2e5e3e', '#8a8a86', '#141414', '#7b3fe4'];
+  const when = t => t ? new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'no date set';
+  const toInput = t => { if (!t) return ''; const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  function siteLine(d) {
+    const pw = d.ask && d.password ? `password <b>${esc(d.password)}</b>` : 'open to everyone';
+    if (d.status === 'coming') return `Site locked with a countdown to <b>${esc(when(d.dropAt))}</b>, then ${pw}.`;
+    if (d.status === 'live') return `Live · ${pw}.`;
+    if (d.status === 'archived') return 'Sold out · showing in the archive.';
+    return 'Draft · only you can see it.';
+  }
+  const statusNote = s => ({
+    draft: 'Hidden from the site while you set it up.',
+    coming: 'Locks the site with the countdown. When the timer hits zero it goes live by itself.',
+    live: 'People can shop it now.',
+    archived: 'Sold out. It moves to the archive.',
+  })[s];
+  const colourNote = c => `Text and the crest on this colour: <b>${inkOn(c) === '#000000' ? 'black' : 'off-white'}</b>, picked for you.`;
+  function gp(d) {
+    let mid = '';
+    if (d.status === 'coming') { if (d.dropAt) { const t = split(Math.max(0, Math.round((d.dropAt - Date.now()) / 1000))); mid = `${pad(t.d)}:${pad(t.h)}:${pad(t.m)}`; } else mid = 'SOON'; }
+    else if (d.status === 'live') mid = d.ask && d.password ? '<i>PASSWORD</i>' : '<i>OPEN</i>';
+    return `<div class="gp" style="--gp:${d.color};--gi:${inkOn(d.color)}"><div class="gp-mark"></div>${mid ? `<b>${mid}</b>` : ''}</div>`;
+  }
+  const pill = d => `<span class="pill ${d.status}">${STATUS[d.status]}</span>`;
+  const ownTop = back => `<div class="own-top">${back ? `<a href="${back.href}">← ${esc(back.label)}</a>` : '<span>Egoist · Owner</span>'}<span class="saved" id="oSaved">Saved</span><a href="#/" data-view>View site →</a></div>`;
+  const dropRow = d => `<a class="orow" href="#/owner/drop/${d.id}"><i style="background:${d.color}"></i><span class="oname">${esc(d.name)}</span>${pill(d)}<small>${piecesOf(d.id).length}</small><b>→</b></a>`;
+  const pieceRow = pc => { const n = stockLeft(pc); return `<a class="orow piece" href="#/owner/piece/${pc.id}"><span class="othumb">${art(pc)}</span><span class="oname">${esc(pc.name)}<small>${naira(pc.price)} · ${n ? n + ' left' : 'sold out'}</small></span><b>→</b></a>`; };
+  function ownerHome() {
+    const d = onSite();
+    return `<div class="own">${ownTop()}
+      <p class="own-note">Mock-up: changes save in this browser only. Your real owner page would look like this, behind your password.</p>
+      <h2>On the site now</h2>
+      ${d ? `<a class="ocard" href="#/owner/drop/${d.id}">${gp(d)}<div>${pill(d)}<h3>${esc(d.name)}</h3><p>${siteLine(d)}</p><p class="muted" style="margin-top:6px">${piecesOf(d.id).length} piece${piecesOf(d.id).length === 1 ? '' : 's'} · Edit →</p></div></a>`
+        : `<div class="ocard" style="grid-template-columns:1fr"><p>No drop on the site. Visitors see the archive and can join the list.</p></div>`}
+      <h2>Drops</h2>
+      <div class="olist">${S.drops.slice().reverse().map(dropRow).join('')}</div>
+      <button class="obtn ghost" id="oNewDrop" type="button">+ New drop</button>
+      <h2>Everything else</h2>
+      <div class="olist">${['Orders', 'Waitlist', 'Order alerts', 'Contact', 'Policies', 'Delivery setup', 'Giveaway codes'].map(x => `<div class="orow dim"><span>${x}</span><small>As on your current owner page</small></div>`).join('')}</div>
+      <div class="odanger"><button class="olink" id="oReset" type="button">Reset the mock-up</button></div>
+    </div>`;
+  }
+  function ownerDrop(id) {
+    const d = dropById(id); if (!d) return ownerHome();
+    const ps = piecesOf(id);
+    return `<div class="own">${ownTop({ href: '#/owner', label: 'Owner' })}
+      <div class="ohead"><div id="oGp">${gp(d)}</div><div><span id="oPill">${pill(d)}</span><h1 class="oh1" id="oTitle">${esc(d.name)}</h1><p id="oLine">${siteLine(d)}</p></div></div>
+      <label class="ofield"><span>Name</span><input id="fName" value="${esc(d.name)}" maxlength="40" autocomplete="off"></label>
+      <label class="ofield"><span>Banner line</span><input id="fLine" value="${esc(d.line)}" maxlength="40" placeholder="PROTECT THE EGO." autocomplete="off"><small>Scrolls across the site in the drop's colour.</small></label>
+      <div class="ofield"><span>Colour</span>
+        <div class="oswatches">${SW.map(c => `<button type="button" class="osw" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c === d.color.toLowerCase()}" style="background:${c}"></button>`).join('')}<label class="osw pickc" aria-label="Pick any colour"><input type="color" id="fColor" value="${d.color}"></label></div>
+        <small id="fColorNote">${colourNote(d.color)}</small></div>
+      <div class="ofield"><span>Status</span>
+        <div class="oseg" role="group" aria-label="Status">${Object.entries(STATUS).map(([k, v]) => `<button type="button" data-status="${k}" aria-pressed="${d.status === k}">${v}</button>`).join('')}</div>
+        <small id="fStatusNote">${statusNote(d.status)} Only one drop can be on the site at a time.</small></div>
+      <label class="ofield"><span>Drop date and time</span><input type="datetime-local" id="fWhen" value="${toInput(d.dropAt)}"><small>The countdown runs to this.</small></label>
+      <div class="ofield"><span>Password</span>
+        <label class="ocheck"><input type="checkbox" id="fAsk"${d.ask ? ' checked' : ''}><span>Ask for a password when it drops</span></label>
+        <input id="fPw" value="${esc(d.password)}" placeholder="e.g. EGO" autocapitalize="characters" spellcheck="false" autocomplete="off"${d.ask ? '' : ' disabled'}>
+        <small>Send it to your list and post it at drop time. Capitals don't matter.</small></div>
+      <h2>Pieces · ${ps.length}</h2>
+      <div class="olist">${ps.map(pieceRow).join('') || '<p class="muted" style="padding:14px 0;margin:0">No pieces yet.</p>'}</div>
+      <button class="obtn" id="oAddPiece" type="button">+ Add a piece</button>
+      <div class="odanger">${d.status === 'draft' ? '<button class="olink" id="oDelDrop" type="button">Delete this drop</button>' : '<small class="muted">Only drafts can be deleted. Drops that have been on the site stay in the archive.</small>'}</div>
+    </div>`;
+  }
+  function ownerPiece(id) {
+    const pc = pieceById(id); if (!pc) return ownerHome();
+    const d = dropById(pc.drop);
+    return `<div class="own">${ownTop({ href: '#/owner/drop/' + d.id, label: d.name })}
+      <h1 class="oh1" id="pTitle">${esc(pc.name)}</h1>
+      <div class="ophotos">${['front', 'back'].map(side => `<label class="ophoto" id="ph-${side}"><input type="file" accept="image/*" data-photo="${side}"><span class="opic">${art(pc, side)}</span><small>${side === 'front' ? 'Front' : 'Back'} · tap to ${pc[side] ? 'change' : 'add a'} photo</small></label>`).join('')}</div>
+      <label class="ofield"><span>Name</span><input id="pName" value="${esc(pc.name)}" maxlength="50" autocomplete="off"></label>
+      <div class="otwo">
+        <label class="ofield"><span>Price (₦)</span><input id="pPrice" inputmode="numeric" value="${pc.price || ''}" placeholder="30000" autocomplete="off"></label>
+        <label class="ofield"><span>Type</span><input id="pType" list="oTypes" value="${esc(pc.type)}" autocomplete="off"><datalist id="oTypes">${TYPES.map(t => `<option value="${t}">`).join('')}</datalist></label>
+      </div>
+      <div class="ofield"><span>Sizes and stock</span>
+        <div class="osizes">${ALLSIZES.map(z => { const on = !!pc.stock && z in pc.stock; return `<div class="osz${on ? ' on' : ''}"><button type="button" data-size="${z}" aria-pressed="${on}">${z}</button><input inputmode="numeric" data-stock="${z}" value="${on ? pc.stock[z] : ''}"${on ? '' : ' disabled'} aria-label="${z} in stock" placeholder="–"></div>`; }).join('')}</div>
+        <small>Tap a size to sell it, then type how many you have. At 0 it shows as sold out.</small></div>
+      <label class="ofield"><span>Description · one point per line</span><textarea id="pPoints" rows="4">${esc((pc.points || []).join('\n'))}</textarea></label>
+      <label class="ofield"><span>Drop</span><select id="pDrop">${S.drops.map(x => `<option value="${x.id}"${x.id === pc.drop ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+      <a class="obtn ghost" href="#/p/${pc.id}" data-view>See it on the site →</a>
+      <div class="odanger"><button class="olink" id="pDel" type="button">Delete this piece</button></div>
+    </div>`;
+  }
+  let saveT = 0;
+  function saveSoon() {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => { save(); const s = $('oSaved'); if (s) { s.textContent = saveOk ? 'Saved' : 'Couldn\'t save'; s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('on'), 1400); } }, 250);
+  }
+  function refreshDropHead(d) {
+    $('oGp').innerHTML = gp(d); $('oPill').innerHTML = pill(d); $('oLine').innerHTML = siteLine(d); $('oTitle').textContent = d.name;
+  }
+  function wireOwner(view, id) {
+    document.querySelectorAll('[data-view]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault(); save();
+      try { sessionStorage.removeItem('egoist-in'); } catch (_) {}
+      pendingGate = true; const h = a.getAttribute('href');
+      if (location.hash === h) go(); else location.hash = h;
+    }));
+    if (view === 'home') {
+      $('oNewDrop').addEventListener('click', () => {
+        const d = { id: uid('d'), name: 'New drop', line: '', color: '#e9e2d0', status: 'draft', dropAt: nextSat6(), ask: true, password: '' };
+        S.drops.push(d); save(); paintColours(); location.hash = '#/owner/drop/' + d.id;
+      });
+      $('oReset').addEventListener('click', () => {
+        if (!confirm('Put the mock-up back to how it started? Drops and pieces you made here will go.')) return;
+        S = seed(); save(); paintColours(); renderMenu(); render();
+      });
+    }
+    if (view === 'drop') {
+      const d = dropById(id); if (!d) return;
+      const setColor = c => {
+        d.color = c.toLowerCase(); paintColours(); refreshDropHead(d);
+        document.querySelectorAll('.osw[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === d.color)));
+        $('fColorNote').innerHTML = colourNote(d.color); $('fColor').value = d.color; saveSoon();
+      };
+      $('fName').addEventListener('input', e => { d.name = e.target.value.trim() || 'Untitled drop'; refreshDropHead(d); renderMenu(); saveSoon(); });
+      $('fLine').addEventListener('input', e => { d.line = e.target.value; saveSoon(); });
+      document.querySelectorAll('.osw[data-c]').forEach(b => b.addEventListener('click', () => setColor(b.dataset.c)));
+      $('fColor').addEventListener('input', e => setColor(e.target.value));
+      document.querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () => {
+        const k = b.dataset.status; if (k === d.status) return;
+        if (k === 'coming' || k === 'live') {
+          const other = onSite();
+          if (other && other.id !== d.id) { if (!confirm(`"${other.name}" is on the site now. Move it to the archive and put "${d.name}" on instead?`)) return; other.status = 'archived'; }
+          if (k === 'coming' && (!d.dropAt || d.dropAt <= Date.now())) d.dropAt = nextSat6();
+        }
+        d.status = k; save(); paintColours(); renderMenu(); render();
+      }));
+      $('fWhen').addEventListener('change', e => {
+        const t = e.target.value ? new Date(e.target.value).getTime() : null;
+        d.dropAt = t; if (d.status === 'live' && t && t > Date.now()) d.status = 'coming';
+        settle(); save(); paintColours(); renderMenu(); render();
+      });
+      $('fAsk').addEventListener('change', e => { d.ask = e.target.checked; $('fPw').disabled = !d.ask; refreshDropHead(d); saveSoon(); });
+      $('fPw').addEventListener('input', e => { d.password = e.target.value.trim().toUpperCase(); refreshDropHead(d); saveSoon(); });
+      $('oAddPiece').addEventListener('click', () => {
+        const pc = { id: uid('p'), drop: d.id, type: 'Tees', name: 'New piece', price: 0, stock: { S: 0, M: 0, L: 0, XL: 0, XXL: 0 }, points: [] };
+        S.pieces.push(pc); save(); location.hash = '#/owner/piece/' + pc.id;
+      });
+      const del = $('oDelDrop');
+      if (del) del.addEventListener('click', () => {
+        if (!confirm(`Delete "${d.name}" and its ${piecesOf(d.id).length} pieces?`)) return;
+        piecesOf(d.id).forEach(p => [p.front, p.back].forEach(r => r && r.startsWith('idb:') && idb.del(r.slice(4)).catch(() => {})));
+        S.pieces = S.pieces.filter(p => p.drop !== d.id); S.drops = S.drops.filter(x => x.id !== d.id);
+        save(); paintColours(); renderMenu(); location.hash = '#/owner';
+      });
+    }
+    if (view === 'piece') {
+      const pc = pieceById(id); if (!pc) return;
+      document.querySelectorAll('[data-photo]').forEach(inp => inp.addEventListener('change', async () => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        const side = inp.dataset.photo, box = $('ph-' + side); box.classList.add('busy');
+        try {
+          const blob = await shrink(f), key = pc.id + '-' + side + '-' + Date.now().toString(36);
+          await idb.put(key, blob);
+          const old = pc[side]; if (old && old.startsWith('idb:')) { idb.del(old.slice(4)).catch(() => {}); }
+          pc[side] = 'idb:' + key; pc.tint = false; IMG[pc[side]] = URL.createObjectURL(blob);
+          save(); box.querySelector('.opic').innerHTML = art(pc, side);
+          box.querySelector('small').textContent = (side === 'front' ? 'Front' : 'Back') + ' · tap to change photo';
+          const other = side === 'front' ? 'back' : 'front', ob = $('ph-' + other); if (ob && !pc[other]) ob.querySelector('.opic').innerHTML = art(pc, other);
+          saveSoon();
+        } catch (_) { alert('That photo couldn\'t be saved in this browser. Try a smaller one.'); }
+        box.classList.remove('busy'); inp.value = '';
+      }));
+      $('pName').addEventListener('input', e => { pc.name = e.target.value.trim() || 'Untitled piece'; $('pTitle').textContent = pc.name; saveSoon(); });
+      $('pPrice').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, ''); e.target.value = v; pc.price = +v || 0; saveSoon(); });
+      $('pType').addEventListener('input', e => { pc.type = e.target.value.trim() || 'Other'; saveSoon(); });
+      $('pPoints').addEventListener('input', e => { pc.points = e.target.value.split('\n').map(x => x.trim()).filter(Boolean); saveSoon(); });
+      $('pDrop').addEventListener('change', e => { pc.drop = e.target.value; save(); render(); });
+      document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
+        const z = b.dataset.size; pc.stock = pc.stock || {};
+        if (z in pc.stock) delete pc.stock[z];
+        else { if (z === 'One size') pc.stock = {}; else delete pc.stock['One size']; pc.stock[z] = 0; }
+        save(); render();
+        setTimeout(() => { const inp = document.querySelector(`[data-stock="${z}"]`); if (inp && !inp.disabled) inp.focus(); }, 30);
+      }));
+      document.querySelectorAll('[data-stock]').forEach(inp => inp.addEventListener('input', e => {
+        const v = e.target.value.replace(/\D/g, ''); e.target.value = v; pc.stock[inp.dataset.stock] = +v || 0; saveSoon();
+      }));
+      $('pDel').addEventListener('click', () => {
+        if (!confirm(`Delete "${pc.name}"?`)) return;
+        [pc.front, pc.back].forEach(r => r && r.startsWith('idb:') && idb.del(r.slice(4)).catch(() => {}));
+        S.pieces = S.pieces.filter(p => p.id !== pc.id); save(); location.hash = '#/owner/drop/' + pc.drop;
+      });
+    }
+  }
+
+  // ================= motion that runs while a page is open =================
   let scramTimer = 0, rackRAF = 0;
   function scramble() {
     clearInterval(scramTimer);
@@ -725,38 +1066,43 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
       if (!rows[0].isConnected) return;
       const dt = Math.min(.05, (t - (st.t || t)) / 1000); st.t = t;
       const dy = scrollY - st.y; st.y = scrollY;
-      st.v += (Math.min(900, Math.abs(dy) / Math.max(dt, .001) * .6) - st.v) * .08;   // scroll makes the rack run faster
+      st.v += (Math.min(900, Math.abs(dy) / Math.max(dt, .001) * .6) - st.v) * .08;
       const sp = reduce ? 0 : (26 + st.v) * dt;
       st.x[0] = (st.x[0] + sp) % half[0]; st.x[1] = (st.x[1] + sp) % half[1];
       rows[0].style.transform = `translateX(${-st.x[0]}px)`;
       rows[1].style.transform = `translateX(${st.x[1] - half[1]}px)`;
-      if (word) {   // the wordmark squeezes as you scroll away from it
-        const q = Math.min(1, scrollY / 420);
-        word.style.fontStretch = (125 - 55 * q) + '%';
-        word.style.opacity = 1 - .55 * q;
-      }
+      if (word) { const q = Math.min(1, scrollY / 420); word.style.fontStretch = (125 - 55 * q) + '%'; word.style.opacity = 1 - .55 * q; }
       rackRAF = requestAnimationFrame(frame);
     };
     rackRAF = requestAnimationFrame(frame);
   }
 
-  // ---- router, with the wipe in the drop's colour ----
+  // ================= router =================
   let first = true;
-  function render() {
+  function render(quiet) {
     const h = location.hash.replace(/^#/, '') || '/';
-    const [, a, b] = h.split('/');
+    const [, a, b, c] = h.split('/');
+    if (a === 'owner') {
+      document.body.classList.add('owner-mode');
+      const view = b === 'drop' ? 'drop' : b === 'piece' ? 'piece' : 'home';
+      $('app').innerHTML = view === 'drop' ? ownerDrop(c) : view === 'piece' ? ownerPiece(c) : ownerHome();
+      if (!quiet) window.scrollTo(0, 0);
+      wireOwner(view, c);
+      return;
+    }
+    document.body.classList.remove('owner-mode');
+    settle();
     const html = !a ? home() : a === 'drop' ? dropPage(b) : a === 'new' ? shop('new') : (a === 'all' || a === 'shop') ? shop('all') : a === 'archive' ? archive() : a === 'p' ? product(b) : notFound();
-    $('app').innerHTML = html + `<footer class="end mono"><span>Egoist © 2026</span><a href="#/archive">Archive</a><button type="button" id="replay">Lock the site again</button>
-      <div class="mockbar"><span>Mock-up · live drop:</span>${Object.values(DROPS).map(d => `<button type="button" data-drop="${d.n}" aria-pressed="${d.n === current && !between}"><i style="background:var(--d${d.n})"></i>${esc(d.name)}</button>`).join('')}</div>
-      <div class="mockbar"><span>${esc(DROPS['02'].name)} in any colour:</span>${SWATCHES.map(([nm, c]) => `<button type="button" data-colour="${c}" aria-pressed="${DROPS['02'].color.toLowerCase() === c}"><i style="background:${c}"></i>${nm}</button>`).join('')}
-        <label class="pick"><input type="color" id="anyColour" value="${DROPS['02'].color}"><span>Pick any</span></label></div></footer>`;
-    window.scrollTo(0, 0);
+    $('app').innerHTML = html + `<footer class="end mono"><span>Egoist © 2026</span><a href="#/archive">Archive</a><button type="button" id="replay">Lock the site again</button><a href="#/owner" class="ownlink">Owner page (mock-up) →</a></footer>`;
+    if (!quiet) window.scrollTo(0, 0);
     wire();
+    if (pendingGate) { pendingGate = false; showGate(entryGate()); return; }
     if (!document.body.classList.contains('locked')) reveal();
   }
   function go() {
     $('menu').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false');
-    if (first || reduce) { first = false; render(); return; }
+    const toOwner = location.hash.startsWith('#/owner');
+    if (first || reduce || toOwner || pendingGate || document.body.classList.contains('owner-mode')) { first = false; render(); return; }
     const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
     setTimeout(render, 420);
   }
@@ -772,11 +1118,8 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
       document.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     }));
     const add = $('addBtn'); if (add) add.addEventListener('click', () => addToBag());
-    $('replay').addEventListener('click', () => showGate('countdown'));
-    document.querySelectorAll('.mockbar [data-colour]').forEach(b => b.addEventListener('click', () => recolour(b.dataset.colour)));
-    const any = $('anyColour'); if (any) any.addEventListener('input', () => recolour(any.value, true));
-    document.querySelectorAll('.mockbar [data-drop]').forEach(b => b.addEventListener('click', () => { between = false; setDrop(b.dataset.drop); filter = 'All'; location.hash === '' || location.hash === '#/' ? go() : (location.hash = '#/'); }));
-    clearInterval(clockTimer); if ($('clock')) startClock();
+    $('replay').addEventListener('click', () => { try { sessionStorage.removeItem('egoist-in'); } catch (_) {} showGate(entryGate()); });
+    clearInterval(clockTimer); startClock();
     fitWord(); scramble(); motion();
   }
   addEventListener('resize', () => { fitWord(); motion(); });
@@ -807,16 +1150,20 @@ footer.end .mockbar button[aria-pressed="true"] { border-color: var(--bone); }
   }
 
   // ---- menu, bag ----
+  let bag = 0;
   $('menuBtn').addEventListener('click', () => { const o = $('menu').classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded', String(o)); });
   $('menuClose').addEventListener('click', () => { $('menu').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); });
   $('bagBtn').addEventListener('click', () => { const t = $('toast'); t.textContent = bag ? `${bag} IN THE BAG · CHECKOUT AS ON THE LIVE SITE` : 'YOUR BAG IS EMPTY.'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); });
 
-  setDrop('02');
-  render();
-  try { history.scrollRestoration = 'manual'; } catch (_) {}
-  // first visit: the gate. Already let in this session: the colour slides up and away.
-  let inside = false; try { inside = sessionStorage.getItem('egoist-in') === '1'; } catch (_) {}
-  showGate(inside ? 'open' : 'countdown');
+  // ================= start =================
+  (async () => {
+    try { history.scrollRestoration = 'manual'; } catch (_) {}
+    settle();
+    await loadImages();
+    paintColours(); renderMenu(); render();
+    if (location.hash.startsWith('#/owner')) { gate.classList.add('gone'); document.body.classList.remove('locked'); return; }
+    showGate(entryGate());
+  })();
 })();
 </script>
 </body>
