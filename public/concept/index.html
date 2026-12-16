@@ -420,7 +420,6 @@ a.orow:hover .oname { color: var(--drop-hi); }
 .ofield .osz input { min-height: 42px; padding: 0; border: 0; text-align: center; }
 
 /* ================= reactive layer ================= */
-:root { --sv: 0; --sva: 0; }
 .flip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: zoom-in; }
 /* 2. the loupe */
 .holdhint { margin: 8px 0 0; text-align: center; color: var(--ash); font: 500 10px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
@@ -436,8 +435,8 @@ a.orow:hover .oname { color: var(--drop-hi); }
 .sizes input:checked + label.low em { color: var(--ink); }
 @keyframes lowpulse { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--drop-hi) 35%, transparent); } }
 .sizes label.cross { opacity: 1 !important; animation: crossfade .6s .5s forwards; }
-.sizes label.cross::after { content: ""; position: absolute; left: 8%; right: 8%; top: 50%; height: 2px; background: var(--drop-hi); transform: rotate(-24deg) scaleX(0); transform-origin: left center; animation: cross .45s cubic-bezier(.6,0,.2,1) forwards; }
-@keyframes cross { to { transform: rotate(-24deg) scaleX(1); } }
+.sizes label.cross::after { content: ""; position: absolute; left: 50%; top: 50%; width: 92%; height: 2px; background: var(--drop-hi); transform: translate(-50%, -50%) rotate(-24deg); clip-path: inset(0 100% 0 0); animation: cross .45s cubic-bezier(.6,0,.2,1) forwards; }
+@keyframes cross { to { clip-path: inset(0 0 0 0); } }
 @keyframes crossfade { to { opacity: .4; } }
 /* 6. the bag */
 .bagicon { overflow: visible; }
@@ -489,8 +488,8 @@ a.orow:hover .oname { color: var(--drop-hi); }
 .pmsg, .pdone { opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .4s; margin: 0; }
 .pmsg { color: var(--ash); text-align: center; }
 .pack.p-done .pmsg, .pack.p-done .pdone { opacity: 1; transform: none; }
-/* 7. the banner bends with scroll speed */
-.tape { transform: rotate(-1.6deg) skewX(calc(var(--sv) * -14deg)) scaleY(calc(1 + var(--sva) * .35)); }
+/* 7. the banner bends with scroll speed (moved directly from script) */
+.tape { will-change: transform; }
 /* 9. laptop cursor + magnets */
 .cur { position: fixed; left: 0; top: 0; z-index: 80; width: 30px; height: 23px; pointer-events: none; background: #fff; mix-blend-mode: difference;
   -webkit-mask: url(/crest-flat.webp) center / contain no-repeat; mask: url(/crest-flat.webp) center / contain no-repeat; transition: opacity .2s; }
@@ -1145,6 +1144,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
     const st = { x: [0, 0], v: 0, y: scrollY, t: 0 };
     const frame = t => {
       if (!rows[0].isConnected) return;
+      if (scrollY > innerHeight * 1.5) { st.t = 0; rackRAF = requestAnimationFrame(frame); return; }
       const dt = Math.min(.05, (t - (st.t || t)) / 1000); st.t = t;
       const dy = scrollY - st.y; st.y = scrollY;
       st.v += (Math.min(900, Math.abs(dy) / Math.max(dt, .001) * .6) - st.v) * .08;
@@ -1152,7 +1152,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
       st.x[0] = (st.x[0] + sp) % half[0]; st.x[1] = (st.x[1] + sp) % half[1];
       rows[0].style.transform = `translateX(${-st.x[0]}px)`;
       rows[1].style.transform = `translateX(${st.x[1] - half[1]}px)`;
-      if (word) { const q = Math.min(1, scrollY / 420); word.style.fontStretch = (125 - 55 * q) + '%'; word.style.opacity = 1 - .55 * q; }
+      if (word) { const q = Math.round(Math.min(1, scrollY / 420) * 200) / 200; if (q !== st.q) { st.q = q; word.style.fontStretch = (125 - 55 * q) + '%'; word.style.opacity = 1 - .55 * q; } }
       rackRAF = requestAnimationFrame(frame);
     };
     rackRAF = requestAnimationFrame(frame);
@@ -1362,17 +1362,24 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
   $('pdone').addEventListener('click', () => { BAG = []; keepBag(); paintBag(); $('pack').className = 'pack'; });
 
   // ---- 7. the banner bends with how fast you scroll ----
-  const sv = { y: scrollY, v: 0, raf: 0 };
+  const sv = { y: scrollY, v: 0, raf: 0, tapes: [], rate: 1 };
   function svLoop() {
     const dy = scrollY - sv.y; sv.y = scrollY;
     sv.v += (clamp(dy / 35) - sv.v) * .14;
-    const r = document.documentElement.style, a = Math.abs(sv.v);
-    r.setProperty('--sv', sv.v.toFixed(3)); r.setProperty('--sva', a.toFixed(3));
-    document.querySelectorAll('.tape > div').forEach(el => { const an = el.getAnimations && el.getAnimations()[0]; if (an) an.playbackRate = 1 + a * 5; });
-    if (a > .003 || dy) sv.raf = requestAnimationFrame(svLoop);
-    else { sv.raf = 0; r.setProperty('--sv', 0); r.setProperty('--sva', 0); }
+    const a = Math.abs(sv.v), done = a < .004 && !dy;
+    const tf = done ? '' : `rotate(-1.6deg) skewX(${(sv.v * -14).toFixed(2)}deg) scaleY(${(1 + a * .35).toFixed(3)})`;
+    const rate = done ? 1 : Math.round((1 + a * 5) * 4) / 4;
+    for (const t of sv.tapes) { t.el.style.transform = tf; if (t.an && rate !== sv.rate) t.an.playbackRate = rate; }
+    sv.rate = rate;
+    sv.raf = done ? 0 : requestAnimationFrame(svLoop);
   }
-  addEventListener('scroll', () => { if (!sv.raf && !reduce) sv.raf = requestAnimationFrame(svLoop); }, { passive: true });
+  addEventListener('scroll', () => {
+    if (sv.raf || reduce) return;
+    sv.y = scrollY;
+    sv.tapes = [...document.querySelectorAll('.tape')].filter(el => { const r = el.getBoundingClientRect(); return r.bottom > -200 && r.top < innerHeight + 200; })
+      .map(el => ({ el, an: el.firstElementChild && el.firstElementChild.getAnimations ? el.firstElementChild.getAnimations()[0] : null }));
+    if (sv.tapes.length) sv.raf = requestAnimationFrame(svLoop);
+  }, { passive: true });
 
   // ---- 9. laptop: a crest cursor, and buttons that pull towards it ----
   if (finePointer && !reduce) {
@@ -1385,17 +1392,23 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
       raf = Math.abs(mx - cx) + Math.abs(my - cy) + Math.abs(ts - sc) > .05 ? requestAnimationFrame(loop) : 0;
     };
     const MAG = '.cta, header.top button, .spin, .filters button, .sides button';
-    addEventListener('mousemove', e => {
-      mx = e.clientX; my = e.clientY;
-      const t = e.target instanceof Element ? e.target : document.body;
-      ts = t.closest('.pic, .tpic, .flip') ? 2.6 : t.closest('a, button, label, summary') ? 1.8 : 1;
-      cur.classList.toggle('hide', !!t.closest('input, textarea, select, .own') || document.body.classList.contains('owner-mode'));
-      document.querySelectorAll(MAG).forEach(el => {
-        const r = el.getBoundingClientRect(); if (!r.width) return;
+    let tgt = document.body, magRaf = 0;
+    const magnets = () => {
+      magRaf = 0;
+      const els = [...document.querySelectorAll(MAG)], rects = els.map(el => el.getBoundingClientRect());
+      els.forEach((el, i) => {
+        const r = rects[i]; if (!r.width) return;
         const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2), d = Math.hypot(dx, dy), Rr = Math.max(r.width, r.height) / 2 + 50;
-        el.style.translate = d < Rr ? `${(dx * (1 - d / Rr) * .35).toFixed(1)}px ${(dy * (1 - d / Rr) * .35).toFixed(1)}px` : '';
+        const v = d < Rr ? `${(dx * (1 - d / Rr) * .35).toFixed(1)}px ${(dy * (1 - d / Rr) * .35).toFixed(1)}px` : '';
+        if (el.style.translate !== v) el.style.translate = v;
       });
+      ts = tgt.closest('.pic, .tpic, .flip') ? 2.6 : tgt.closest('a, button, label, summary') ? 1.8 : 1;
+      cur.classList.toggle('hide', !!tgt.closest('input, textarea, select, .own') || document.body.classList.contains('owner-mode'));
       if (!raf) raf = requestAnimationFrame(loop);
+    };
+    addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY; tgt = e.target instanceof Element ? e.target : document.body;
+      if (!magRaf) magRaf = requestAnimationFrame(magnets);
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => cur.classList.add('hide'));
   }
