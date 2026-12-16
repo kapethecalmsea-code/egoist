@@ -498,7 +498,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
 .cta, header.top button, .spin, .filters button, .sides button { transition: translate .3s cubic-bezier(.2,.8,.2,1), background .25s, color .25s, border-color .25s; }
 
 /* blurred pieces: teasers */
-.blurred .face { filter: blur(14px) brightness(.8) !important; transform: scale(1.06); }
+.blurred .face { filter: var(--tf, contrast(1)) blur(14px) brightness(.8) !important; transform: scale(1.06); }
 .blurred .meta, .tile.blurred > span { filter: blur(5px); user-select: none; }
 .card.blurred, .tile.blurred { cursor: default; }
 .card.blurred .pic::after { display: none; }
@@ -576,9 +576,17 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
         { id: 'red-cap', drop: 'd02', type: 'Headwear', name: 'Ego Cap', price: 22000, flat: 'cap', stock: { 'One size': 20 }, points: [EX, 'Sketch: the product photo goes here'] },
       ] };
   }
-  const blurAllButFirst = s => { if (!s.blurV1) { s.pieces.forEach(p => { p.blur = p.id !== 'ego-tee'; }); s.blurV1 = true; } return s; };
+  const blurAllButFirst = s => { if (!s.blurV1) { s.pieces.forEach(p => { p.blur = p.id !== 'ego-tee'; }); s.blurV1 = true; } return redOnly(s); };
+  // the red set only: the yellow drop and its tee are gone; the red Protect the Ego tee is the one piece shown clearly
+  const redOnly = s => {
+    if (s.redV1) return s;
+    s.drops = s.drops.filter(d => d.id !== 'd01');
+    s.pieces = s.pieces.filter(p => p.drop !== 'd01');
+    s.pieces.forEach(p => { p.blur = p.id !== 'red-tee'; if (p.id === 'red-tee') p.name = 'Protect the Ego Tee'; });
+    s.redV1 = true; return s;
+  };
   function load() {
-    try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 2 && Array.isArray(j.drops) && Array.isArray(j.pieces)) { const had = j.blurV1; blurAllButFirst(j); if (!had) localStorage.setItem(KEY, JSON.stringify(j)); return j; } } catch (_) {}
+    try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 2 && Array.isArray(j.drops) && Array.isArray(j.pieces)) { const had = j.blurV1 && j.redV1; blurAllButFirst(j); if (!had) localStorage.setItem(KEY, JSON.stringify(j)); return j; } } catch (_) {}
     const s = blurAllButFirst(seed()); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} return s;
   }
   let S = load(), saveOk = true;
@@ -655,7 +663,7 @@ body.cursor-on:not(.owner-mode), body.cursor-on:not(.owner-mode) a, body.cursor-
   }
   function art(pc, side = 'front') {
     const ref = side === 'back' ? (pc.back || pc.front) : (pc.front || pc.back), url = srcOf(ref);
-    if (url) return `<img class="face" ${pc.tint ? `style="filter:url(#tint-${pc.drop})" ` : ''}src="${esc(url)}" alt="${esc(pc.name)}, ${side}" loading="lazy" draggable="false">`;
+    if (url) return `<img class="face" ${pc.tint ? `style="filter:url(#tint-${pc.drop});--tf:url(#tint-${pc.drop})" ` : ''}src="${esc(url)}" alt="${esc(pc.name)}, ${side}" loading="lazy" draggable="false">`;
     if (pc.flat) return `<svg class="face" viewBox="0 0 400 500" role="img" aria-label="${esc(pc.name)}, ${side} (sketch)">${flat(pc.flat, `var(--d${pc.drop})`, side)}</svg>`;
     return `<div class="face nophoto"><div class="mark"></div><span>Photo needed</span></div>`;
   }
