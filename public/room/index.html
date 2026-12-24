@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Egoist · Test room</title>
+  <script type="module" crossorigin src="/room/assets/index-DQ4g5Us7.js"></script>
+  <link rel="stylesheet" crossorigin href="/room/assets/index-Dsxoj2iX.css">
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <header class="bar">
+    <button class="bar-btn" type="button">Menu</button>
+    <div class="logo">EGOIST</div>
+    <div class="bar-right">
+      <button class="bar-btn sound-btn" id="sound" type="button" aria-label="Turn sound off">
+        <span class="eq"><i></i><i></i><i></i></span><span class="sound-label">Sound on</span>
+      </button>
+      <button class="bar-btn" type="button">Bag <span class="bag-count">0</span></button>
+    </div>
+  </header>
+
+  <button class="nav prev" type="button" aria-label="Look left">‹</button>
+  <button class="nav next" type="button" aria-label="Look right">›</button>
+
+  <div class="hint">‹ &nbsp;Drag to look around · tap anything&nbsp; ›</div>
+  <div class="label" id="label"></div>
+  <div class="skip">Tap to skip</div>
+  <footer class="credits">
+    Pistol: "Compact Pistol" by <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">vinish.dev</a>,
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (recoloured)
+  </footer>
+
+  <aside class="panel" id="panel" aria-hidden="true">
+    <button class="panel-close" id="panel-close" type="button" aria-label="Close">×</button>
+    <p class="panel-kicker" id="panel-kicker"></p>
+    <h2 class="panel-title" id="panel-title"></h2>
+    <p class="panel-body" id="panel-body"></p>
+    <a class="panel-cta" id="panel-cta" href="#">Shop the drop</a>
+  </aside>
+
+  <div class="loader" id="loader">
+    <div class="loader-logo">EGOIST</div>
+    <div class="loader-bar"><span id="loader-fill"></span></div>
+    <!-- Shown only if the browser blocks sound until a tap. -->
+    <button class="enter" id="enter" type="button">Tap to enter</button>
+  </div>
+
+  <audio id="music" src="audio/egoist-theme.mp3" loop preload="auto"></audio>
+
+</body>
+</html>
